@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>計算機</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="計算機">
+    </head>
+    <body>
+        <header class="board">
+            <div class="board-left">
+                <nav class="board-links" aria-label="頁面">
+                    <a href="help.html">說明</a>
+                    <button class="link-button" type="button" data-theme-toggle>切換深色</button>
+                </nav>
+                <h1>計算機</h1>
+                <div class="modes" role="tablist" aria-label="模式">
+                    <button type="button" role="tab" id="tab-standard" data-mode="standard" aria-controls="panel-standard">標準</button>
+                    <button type="button" role="tab" id="tab-cost" data-mode="cost" aria-controls="panel-cost">交易成本</button>
+                    <button type="button" role="tab" id="tab-scenario" data-mode="scenario" aria-controls="panel-scenario">情境試算</button>
+                    <button type="button" role="tab" id="tab-change" data-mode="change" aria-controls="panel-change">漲跌幅</button>
+                    <button type="button" role="tab" id="tab-retire" data-mode="retire" aria-controls="panel-retire">退休金</button>
+                </div>
+            </div>
+            <div class="readout" aria-live="polite">
+                <p class="readout-label" id="readout-label"></p>
+                <output class="readout-main" id="readout-main">0</output>
+                <p class="readout-sub" id="readout-sub"></p>
+            </div>
+        </header>
+
+        <main>
+            <!-- 標準：鍵盤｜紀錄｜快速計算 -->
+            <section class="panel-grid" id="panel-standard" role="tabpanel" aria-labelledby="tab-standard" data-panel="standard">
+                <div class="card keypad-card">
+                    <h2>輸入鍵盤</h2>
+                    <div class="keypad" id="keypad">
+                        <button type="button" class="key key-fn" data-key="AC">AC</button>
+                        <button type="button" class="key key-fn key-back" data-key="back" aria-label="退位"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="m12.5 9.5 5 5m0-5-5 5"/></svg></button>
+                        <button type="button" class="key key-fn" data-key="%">%</button>
+                        <button type="button" class="key key-op" data-key="/" aria-label="除">÷</button>
+                        <button type="button" class="key" data-key="7">7</button>
+                        <button type="button" class="key" data-key="8">8</button>
+                        <button type="button" class="key" data-key="9">9</button>
+                        <button type="button" class="key key-op" data-key="*" aria-label="乘">×</button>
+                        <button type="button" class="key" data-key="4">4</button>
+                        <button type="button" class="key" data-key="5">5</button>
+                        <button type="button" class="key" data-key="6">6</button>
+                        <button type="button" class="key key-op" data-key="-" aria-label="減">−</button>
+                        <button type="button" class="key" data-key="1">1</button>
+                        <button type="button" class="key" data-key="2">2</button>
+                        <button type="button" class="key" data-key="3">3</button>
+                        <button type="button" class="key key-op" data-key="+" aria-label="加">+</button>
+                        <button type="button" class="key key-fn" data-key="sign" aria-label="正負">±</button>
+                        <button type="button" class="key" data-key="0">0</button>
+                        <button type="button" class="key" data-key=".">.</button>
+                        <button type="button" class="key key-eq" data-key="=">=</button>
+                    </div>
+                    <p class="hint keys-hint">可用鍵盤：數字、+ − * /、Enter、Esc、Backspace</p>
+                </div>
+
+                <div class="card history-card">
+                    <div class="card-head">
+                        <div>
+                            <h2>計算紀錄</h2>
+                            <p class="hint">點一筆把結果帶回計算</p>
+                        </div>
+                        <button type="button" class="link-button" id="clear-history">清除紀錄</button>
+                    </div>
+                    <ol class="history" id="history"></ol>
+                    <p class="empty" id="history-empty">按「=」算出的結果會列在這裡。</p>
+                    <button type="button" class="link-button more-history" id="more-history" hidden>查看全部</button>
+                </div>
+
+                <div class="quick">
+                    <div class="quick-head">
+                        <h2>快速計算</h2>
+                        <p class="hint">常用試算與市場提示</p>
+                    </div>
+                    <button type="button" class="card quick-card" data-go="cost">
+                        <span class="tag tag-cost">成本</span>
+                        <strong>交易成本試算</strong>
+                        <span class="hint">手續費、證交稅與折扣</span>
+                    </button>
+                    <button type="button" class="card quick-card" data-go="change">
+                        <span class="tag tag-move">漲跌</span>
+                        <strong>漲跌幅</strong>
+                        <span class="hint">從成本到目前價格</span>
+                    </button>
+                    <button type="button" class="card quick-card" data-go="retire">
+                        <span class="tag tag-cost">退休</span>
+                        <strong>退休金試算</strong>
+                        <span class="hint">勞保、勞退與每月要存多少</span>
+                    </button>
+                    <button type="button" class="card quick-card" data-go="scenario">
+                        <span class="tag tag-move">情境</span>
+                        <strong>交易價情境試算</strong>
+                        <span class="hint">賣在哪裡賺多少、要賺多少賣哪裡</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 交易成本：輸入｜明細｜回本與成本 -->
+            <section class="panel-grid" id="panel-cost" role="tabpanel" aria-labelledby="tab-cost" data-panel="cost" hidden>
+                <form class="card form-card" id="cost-form" autocomplete="off">
+                    <h2>輸入</h2>
+                    <div class="row-inline">
+                        <span class="label">類別</span>
+                        <div class="seg" role="radiogroup" aria-label="類別">
+                            <button type="button" role="radio" data-kind="stock">股票</button>
+                            <button type="button" role="radio" data-kind="etf">ETF</button>
+                        </div>
+                    </div>
+                    <div class="fields two">
+                        <label class="field"><span class="label">買進價</span><span class="input-wrap"><input name="buy" inputmode="decimal"><em>元</em></span></label>
+                        <label class="field"><span class="label">賣出價</span><span class="input-wrap"><input name="sell" inputmode="decimal"><em>元</em></span></label>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="cost-quantity">數量</label>
+                        <div class="qty-row">
+                            <span class="input-wrap"><input id="cost-quantity" name="quantity" inputmode="decimal"><em class="qty-unit">張</em></span>
+                            <div class="seg" role="radiogroup" aria-label="數量單位">
+                                <button type="button" role="radio" data-unit="lot">張</button>
+                                <button type="button" role="radio" data-unit="share">股</button>
+                            </div>
+                        </div>
+                        <span class="hint" id="qty-hint"></span>
+                    </div>
+                    <div class="fields two">
+                        <label class="field"><span class="label">手續費率</span><span class="input-wrap"><input name="feeRate" inputmode="decimal"><em>%</em></span></label>
+                        <label class="field"><span class="label">折數</span><span class="input-wrap"><input name="discount" inputmode="decimal"><em>折</em></span></label>
+                        <label class="field"><span class="label">最低手續費</span><span class="input-wrap"><input name="minFee" inputmode="decimal"><em>元</em></span></label>
+                        <label class="field"><span class="label">證交稅率</span><span class="input-wrap"><input name="taxRate" inputmode="decimal"><em>%</em></span></label>
+                    </div>
+                    <p class="hint">證交稅率依類別自動帶入（股票 0.3%、ETF 0.1%），可自行修改。折數填 10 代表不打折。</p>
+                    <p class="form-error" id="cost-error" hidden></p>
+                </form>
+
+                <div class="card detail-card">
+                    <div class="card-head"><h2>明細</h2><span class="hint">金額（元）</span></div>
+                    <dl class="detail" id="cost-detail"></dl>
+                    <p class="hint detail-note">試算結果未含融資、借券與股利稅務</p>
+                </div>
+
+                <div class="side" aria-label="回本與成本">
+                    <div class="card side-card">
+                        <span class="tag tag-cost">回本</span>
+                        <strong>損益兩平價</strong>
+                        <output class="big-number" id="break-even">—</output>
+                        <span class="hint" id="break-even-note"></span>
+                    </div>
+                    <div class="card side-card">
+                        <span class="tag tag-tip">提示</span>
+                        <strong>手續費計算規則</strong>
+                        <span class="hint" id="fee-rule"></span>
+                    </div>
+                    <div class="card side-card">
+                        <span class="tag tag-cost">成本</span>
+                        <strong>總交易成本 <span id="total-cost">—</span></strong>
+                        <span class="hint">買進手續費＋賣出手續費＋證交稅</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 情境試算：輸入｜情境表｜反推賣出價。買進價、數量與費率和交易成本共用 -->
+            <section class="panel-grid" id="panel-scenario" role="tabpanel" aria-labelledby="tab-scenario" data-panel="scenario" hidden>
+                <form class="card form-card" id="scenario-form" autocomplete="off">
+                    <h2>輸入</h2>
+                    <div class="row-inline">
+                        <span class="label">類別</span>
+                        <div class="seg" role="radiogroup" aria-label="類別">
+                            <button type="button" role="radio" data-kind="stock">股票</button>
+                            <button type="button" role="radio" data-kind="etf">ETF</button>
+                        </div>
+                    </div>
+                    <label class="field"><span class="label">買進價</span><span class="input-wrap"><input name="buy" inputmode="decimal"><em>元</em></span></label>
+                    <div class="field">
+                        <label class="label" for="scenario-quantity">數量</label>
+                        <div class="qty-row">
+                            <span class="input-wrap"><input id="scenario-quantity" name="quantity" inputmode="decimal"><em class="qty-unit">張</em></span>
+                            <div class="seg" role="radiogroup" aria-label="數量單位">
+                                <button type="button" role="radio" data-unit="lot">張</button>
+                                <button type="button" role="radio" data-unit="share">股</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="hint fee-summary" id="scenario-fees"></p>
+                    <div class="sub-head"><strong>情境</strong></div>
+                    <div class="seg seg-fill" role="radiogroup" aria-label="情境產生方式">
+                        <button type="button" role="radio" data-method="pct">百分比</button>
+                        <button type="button" role="radio" data-method="tick">升降檔位</button>
+                        <button type="button" role="radio" data-method="list">自訂價格</button>
+                    </div>
+                    <div class="fields three" data-method-panel="pct">
+                        <label class="field"><span class="label">從</span><span class="input-wrap"><input name="from" inputmode="decimal"><em>%</em></span></label>
+                        <label class="field"><span class="label">到</span><span class="input-wrap"><input name="to" inputmode="decimal"><em>%</em></span></label>
+                        <label class="field"><span class="label">每</span><span class="input-wrap"><input name="step" inputmode="decimal"><em>%</em></span></label>
+                    </div>
+                    <label class="field" data-method-panel="tick"><span class="label">買進價上下各幾檔</span><span class="input-wrap"><input name="ticks" inputmode="numeric"><em>檔</em></span></label>
+                    <label class="field" data-method-panel="list"><span class="label">賣出價（以逗號分隔）</span><span class="input-wrap"><input name="list" inputmode="decimal" placeholder="例如 1000, 1080, 1150"><em>元</em></span></label>
+                    <p class="hint" id="scenario-method-hint"></p>
+                    <p class="form-error" id="scenario-error" hidden></p>
+                </form>
+
+                <div class="card detail-card scenario-card">
+                    <div class="card-head"><h2>情境表</h2><span class="hint">點一列看細節</span></div>
+                    <div class="scn-head" aria-hidden="true"><span>賣出價</span><span>漲跌幅</span><span class="scn-net">淨收入</span><span>損益</span><span>報酬率</span></div>
+                    <ol class="scn-rows" id="scenario-rows"></ol>
+                    <p class="hint detail-note">價格已對齊升降單位；損益已扣買賣手續費與證交稅</p>
+                </div>
+
+                <div class="side" aria-label="反推賣出價">
+                    <label class="card side-card reverse-card">
+                        <span class="tag tag-cost">獲利</span>
+                        <strong>想賺多少，至少要賣</strong>
+                        <span class="reverse-row"><span class="input-wrap"><input name="targetProfit" inputmode="decimal" aria-label="想賺的金額"><em>元</em></span><output class="big-number" id="reverse-profit">—</output></span>
+                        <span class="hint" id="reverse-profit-note"></span>
+                    </label>
+                    <label class="card side-card reverse-card">
+                        <span class="tag tag-tip">停損</span>
+                        <strong>最多賠多少，停損價</strong>
+                        <span class="reverse-row"><span class="input-wrap"><input name="maxLoss" inputmode="decimal" aria-label="最多賠的金額"><em>元</em></span><output class="big-number is-down" id="reverse-loss">—</output></span>
+                        <span class="hint" id="reverse-loss-note"></span>
+                    </label>
+                    <label class="card side-card reverse-card">
+                        <span class="tag tag-move">報酬率</span>
+                        <strong>目標報酬率，至少要賣</strong>
+                        <span class="reverse-row"><span class="input-wrap"><input name="targetRate" inputmode="decimal" aria-label="目標報酬率"><em>%</em></span><output class="big-number" id="reverse-rate">—</output></span>
+                        <span class="hint" id="reverse-rate-note"></span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- 漲跌幅：兩個價格｜目標價｜回本表 -->
+            <section class="panel-grid" id="panel-change" role="tabpanel" aria-labelledby="tab-change" data-panel="change" hidden>
+                <form class="card form-card" id="change-form" autocomplete="off">
+                    <h2>兩個價格</h2>
+                    <label class="field"><span class="label">原價</span><span class="input-wrap"><input name="from" inputmode="decimal"><em>元</em></span></label>
+                    <label class="field"><span class="label">現價</span><span class="input-wrap"><input name="to" inputmode="decimal"><em>元</em></span></label>
+                    <dl class="detail result-list">
+                        <div><dt>漲跌</dt><dd id="change-diff">—</dd></div>
+                        <div><dt>漲跌幅</dt><dd id="change-rate">—</dd></div>
+                    </dl>
+                    <p class="hint">台股習慣：上漲、獲利用紅色，下跌用綠色。</p>
+                </form>
+
+                <form class="card form-card" id="target-form" autocomplete="off">
+                    <h2>目標價</h2>
+                    <label class="field"><span class="label">基準價</span><span class="input-wrap"><input name="base" inputmode="decimal"><em>元</em></span></label>
+                    <label class="field"><span class="label">漲跌百分比</span><span class="input-wrap"><input name="percent" inputmode="decimal"><em>%</em></span></label>
+                    <div class="target-box up"><span id="target-up-label">漲</span><output id="target-up">—</output></div>
+                    <div class="target-box down"><span id="target-down-label">跌</span><output id="target-down">—</output></div>
+                    <p class="hint">同一個百分比，往上和往下的目標價一起列出。</p>
+                </form>
+
+                <div class="card recovery-card">
+                    <h2>跌多少要漲多少才回本</h2>
+                    <div class="recovery-head"><span>下跌</span><span>回本需漲</span></div>
+                    <ol class="recovery" id="recovery"></ol>
+                    <label class="recovery-custom">
+                        <span>自訂下跌</span>
+                        <span class="input-wrap"><input id="recovery-input" inputmode="decimal" aria-label="自訂下跌百分比"><em>%</em></span>
+                        <output id="recovery-custom">—</output>
+                    </label>
+                    <p class="note">正 2 ETF 波動大，跌深後回本更難</p>
+                </div>
+            </section>
+            <!-- 退休金：退休計畫｜勞保與勞退｜明細 -->
+            <section class="panel-grid" id="panel-retire" role="tabpanel" aria-labelledby="tab-retire" data-panel="retire" hidden>
+                <form class="card form-card" id="retire-form" autocomplete="off">
+                    <h2>退休計畫</h2>
+                    <div class="fields two">
+                        <label class="field"><span class="label">目前年齡</span><span class="input-wrap"><input name="age" inputmode="decimal"><em>歲</em></span></label>
+                        <label class="field"><span class="label">退休年齡</span><span class="input-wrap"><input name="retireAge" inputmode="decimal"><em>歲</em></span></label>
+                        <label class="field"><span class="label">預計活到</span><span class="input-wrap"><input name="lifeAge" inputmode="decimal"><em>歲</em></span></label>
+                        <label class="field"><span class="label">退休每月生活費</span><span class="input-wrap"><input name="monthlyExpense" inputmode="decimal"><em>元</em></span></label>
+                        <label class="field"><span class="label">通膨率</span><span class="input-wrap"><input name="inflation" inputmode="decimal"><em>%</em></span></label>
+                        <label class="field"><span class="label">已存退休資產</span><span class="input-wrap"><input name="assets" inputmode="decimal"><em>元</em></span></label>
+                        <label class="field"><span class="label">退休前報酬率</span><span class="input-wrap"><input name="preReturn" inputmode="decimal"><em>%</em></span></label>
+                        <label class="field"><span class="label">退休後報酬率</span><span class="input-wrap"><input name="postReturn" inputmode="decimal"><em>%</em></span></label>
+                    </div>
+                    <p class="hint">生活費用現在的物價填，報酬率是年化。退休資產不含勞退專戶。</p>
+                    <p class="form-error" id="retire-error" hidden></p>
+                </form>
+
+                <form class="card form-card" id="pension-form" autocomplete="off">
+                    <h2>勞保與勞退</h2>
+                    <div class="sub-head"><strong>勞保老年年金</strong><span class="hint">投保薪資上限 45,800</span></div>
+                    <div class="fields two">
+                        <label class="field"><span class="label">平均月投保薪資</span><span class="input-wrap"><input name="laborSalary" inputmode="decimal"><em>元</em></span></label>
+                        <label class="field"><span class="label">投保年資</span><span class="input-wrap"><input name="laborYears" inputmode="decimal"><em>年</em></span></label>
+                        <label class="field"><span class="label">請領年齡</span><span class="input-wrap"><input name="laborClaimAge" inputmode="decimal"><em>歲</em></span></label>
+                        <div class="field"><span class="label" id="labor-label">月領（現在的錢）</span><output class="mini-result" id="labor-monthly" aria-labelledby="labor-label">—</output></div>
+                    </div>
+                    <div class="sub-head"><strong>勞退個人專戶</strong><span class="hint">雇主 6%，工資上限 150,000</span></div>
+                    <div class="fields two">
+                        <label class="field"><span class="label">月提繳工資</span><span class="input-wrap"><input name="pensionWage" inputmode="decimal"><em>元</em></span></label>
+                        <label class="field"><span class="label">自提比率</span><span class="input-wrap"><input name="pensionSelf" inputmode="decimal"><em>%</em></span></label>
+                        <label class="field"><span class="label">目前專戶餘額</span><span class="input-wrap"><input name="pensionBalance" inputmode="decimal"><em>元</em></span></label>
+                        <label class="field"><span class="label">專戶報酬率</span><span class="input-wrap"><input name="pensionReturn" inputmode="decimal"><em>%</em></span></label>
+                    </div>
+                    <p class="hint" id="pension-note"></p>
+                </form>
+
+                <div class="card detail-card">
+                    <div class="card-head"><h2>明細</h2><span class="hint">退休那年的錢（含通膨）</span></div>
+                    <dl class="detail" id="retire-detail"></dl>
+                    <ul class="retire-notes" id="retire-notes"></ul>
+                </div>
+            </section>
+        </main>
+    </body>
+</html>

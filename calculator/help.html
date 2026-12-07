@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>計算機操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="計算機">
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟計算機</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>計算機操作說明</h1>
+            <p class="docs-intro">一般計算、台股買賣的手續費與證交稅、交易價情境、漲跌幅與回本、退休金試算，五種模式用上方的分頁切換。</p>
+            <section id="standard" class="doc-section">
+                <h2>標準</h2>
+                <ul>
+                    <li><strong>鍵盤</strong>：數字、<code>+ - * /</code>、<code>%</code>、<code>Enter</code> 或 <code>=</code> 算結果、<code>Esc</code> 全部清除、<code>Backspace</code> 退一位。游標在輸入框裡時不會觸發。</li>
+                    <li><strong>先乘除後加減</strong>：<code>2 + 3 × 4</code> = 14。</li>
+                    <li><strong>%</strong>：乘除時代表除以 100（<code>2,100,000 × 0.1425%</code>）；加減時代表前面數字的百分比（<code>1,000 + 10%</code> = 1,100）。</li>
+                    <li><strong>重複運算</strong>：算完再按一次 <code>=</code>，會再做一次上一個運算，例如 <code>2 × 3 = = =</code> 得 54。</li>
+                    <li><strong>計算紀錄</strong>：每按一次 <code>=</code> 記一筆，最新的在最上面，最多 50 筆。點一筆會把結果帶回來接著算。手機上只顯示最新 2 筆，按「查看全部」展開。</li>
+                </ul>
+            </section>
+            <section id="cost" class="doc-section">
+                <h2>交易成本</h2>
+                <ul>
+                    <li>輸入買進價、賣出價、數量（可切換張或股，切換時總股數不變），上方大字就是預估損益與報酬率。</li>
+                    <li><strong>手續費</strong>：成交金額 × 0.1425% × 折數，無條件捨去到元；未滿最低手續費（預設 20 元）以最低手續費計。折數填 10 代表不打折。</li>
+                    <li><strong>證交稅</strong>：賣出時收，股票 0.3%、ETF 0.1%，切換類別會自動帶入，也可以自己改（例如當沖）。</li>
+                    <li><strong>損益兩平價</strong>：至少要賣到這個價格才不虧，已依台股升降單位往上進位。</li>
+                    <li>試算不含融資利息、借券費用與股利所得稅。</li>
+                </ul>
+            </section>
+            <section id="scenario" class="doc-section">
+                <h2>情境試算</h2>
+                <ul>
+                    <li>一次列出多個賣出價的淨損益。類別、買進價、數量和手續費設定跟「交易成本」分頁共用，改一邊另一邊也會變；費率請到交易成本分頁修改。</li>
+                    <li><strong>情境方式</strong>：「百分比」以買進價為準，填從、到、每幾 %（最多 41 列）；「升降檔位」從買進價往上往下各走幾檔（最多 20 檔）；「自訂價格」直接輸入想試的價格，用逗號分隔。</li>
+                    <li>價格都會對齊台股升降單位。表裡會自動加上「買進」和「兩平」（損益兩平價）兩列。</li>
+                    <li>點表裡任一列，上方大字就顯示賣在那個價格的損益、報酬率和淨收入。</li>
+                    <li><strong>反推賣出價</strong>：填「想賺多少」「最多賠多少」「目標報酬率」，右邊列出至少要賣多少（停損價是再低一檔就會超過的價格）。都已扣買賣手續費與證交稅。</li>
+                </ul>
+            </section>
+            <section id="change" class="doc-section">
+                <h2>漲跌幅</h2>
+                <ul>
+                    <li><strong>兩個價格</strong>：原價到現價漲跌多少、漲跌幅幾 %。</li>
+                    <li><strong>目標價</strong>：基準價漲、跌某個百分比後的價格，兩個一起列出。</li>
+                    <li><strong>回本表</strong>：跌了多少 % 之後要漲多少 % 才回到原價，例如跌 50% 要漲 100%。可以在「自訂下跌」輸入其他數字。</li>
+                    <li>顏色照台股習慣：上漲、獲利紅色，下跌、虧損綠色。</li>
+                </ul>
+            </section>
+            <section id="retire" class="doc-section">
+                <h2>退休金</h2>
+                <ul>
+                    <li><strong>退休計畫</strong>：生活費用現在的物價填，會依通膨率換算成退休那年的金額。已存退休資產不含勞退專戶。</li>
+                    <li><strong>勞保老年年金</strong>：平均月投保薪資（上限 45,800 元）× 年資 × 1.55%，或 × 0.775% ＋ 3,000 元，取較高的。65 歲請領，提前或延後每年少或多 4%，最多 5 年。年資未滿 15 年只能一次領。</li>
+                    <li><strong>勞退個人專戶</strong>：雇主每月提繳工資的 6%，自己可以再提 0～6%，工資上限 150,000 元。60 歲起把專戶餘額攤到「預計活到」的年齡月領，金額固定。</li>
+                    <li><strong>每月還要存</strong>：退休後每年「生活費 − 勞保 − 勞退」不夠的部分加總，扣掉現有資產滾到退休那年的金額，就是缺口；再算出退休前每個月要存多少才補得上。</li>
+                    <li>明細下面另外列出 4% 法則的對照、晚 1 年退休要存多少、只靠現有資產大約幾歲用完。</li>
+                    <li>法規數字是 2026 年現行規定。試算只供參考，實際金額以勞保局核定為準；勞退月領實際依平均餘命與預定利率計算。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>計算紀錄、目前的模式和各欄位輸入存在這個瀏覽器（localStorage），重新整理後還在。無痕模式下不會保存，但仍可正常計算。</p>
+            </section>
+        </main>
+    </body>
+</html>
