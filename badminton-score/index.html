@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#f5f6f2">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="羽球計分">
+        <title>羽球計分</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+    </head>
+    <body>
+        <header class="bar">
+            <div class="bar-status">
+                <ol id="game-strip" class="game-strip" aria-label="每局比分"></ol>
+                <span id="clock" class="clock" aria-label="比賽時間">00:00</span>
+            </div>
+            <div class="bar-actions">
+                <button id="undo-button" class="tool" type="button" aria-keyshortcuts="Backspace">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                    <span>復原</span>
+                </button>
+                <button id="swap-button" class="tool" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/></svg>
+                    <span>換邊</span>
+                </button>
+                <button id="voice-button" class="tool" type="button" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="m16 9 6 6M22 9l-6 6"/></svg>
+                    <span>報分</span>
+                </button>
+                <button id="menu-button" class="tool" type="button" aria-haspopup="dialog">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    <span>選單</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="court" class="court" aria-label="計分板">
+            <!-- 左右兩半各是一個大按鈕，點哪一邊那一邊就得 1 分。哪一隊在左邊由 app.js 決定。 -->
+            <button class="side" type="button" data-side="left" data-team="a">
+                <span class="side-head">
+                    <span class="side-name" data-name>A 隊</span>
+                    <span class="side-games" data-games aria-hidden="true"></span>
+                </span>
+                <span class="side-score" data-score>0</span>
+                <span class="side-foot">
+                    <span class="serve" data-serve>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 12 5 3h14l-3.5 9"/><path d="M9.5 3l1.5 9M14.5 3 13 12"/><path class="cork" d="M8.5 12h7v2a3.5 3.5 0 0 1-7 0z"/></svg>
+                        <span data-serve-text>發球</span>
+                    </span>
+                    <span class="flag" data-flag></span>
+                </span>
+            </button>
+            <div class="net" aria-hidden="true"></div>
+            <button class="side" type="button" data-side="right" data-team="b">
+                <span class="side-head">
+                    <span class="side-name" data-name>B 隊</span>
+                    <span class="side-games" data-games aria-hidden="true"></span>
+                </span>
+                <span class="side-score" data-score>0</span>
+                <span class="side-foot">
+                    <span class="serve" data-serve>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 12 5 3h14l-3.5 9"/><path d="M9.5 3l1.5 9M14.5 3 13 12"/><path class="cork" d="M8.5 12h7v2a3.5 3.5 0 0 1-7 0z"/></svg>
+                        <span data-serve-text>發球</span>
+                    </span>
+                    <span class="flag" data-flag></span>
+                </span>
+            </button>
+        </main>
+
+        <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+        <dialog id="setup-dialog" class="sheet" aria-labelledby="setup-title">
+            <form id="setup-form" method="dialog">
+                <header class="sheet-head">
+                    <h2 id="setup-title">新比賽</h2>
+                    <button class="close" type="button" data-close aria-label="關閉">×</button>
+                </header>
+                <div class="setup-grid">
+                    <fieldset class="field">
+                        <legend>類型</legend>
+                        <div class="seg">
+                            <label><input type="radio" name="mode" value="singles" checked><span>單打</span></label>
+                            <label><input type="radio" name="mode" value="doubles"><span>雙打</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="field">
+                        <legend>每局</legend>
+                        <div class="seg">
+                            <label><input type="radio" name="points" value="21" checked><span>21 分</span></label>
+                            <label><input type="radio" name="points" value="15"><span>15 分</span></label>
+                            <label><input type="radio" name="points" value="11"><span>11 分</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="field team-field" data-team="a">
+                        <legend>A 隊</legend>
+                        <input name="a0" type="text" maxlength="16" placeholder="選手名（可空白）" autocomplete="off">
+                        <input name="a1" type="text" maxlength="16" placeholder="隊友" autocomplete="off" data-doubles>
+                    </fieldset>
+                    <fieldset class="field team-field" data-team="b">
+                        <legend>B 隊</legend>
+                        <input name="b0" type="text" maxlength="16" placeholder="選手名（可空白）" autocomplete="off">
+                        <input name="b1" type="text" maxlength="16" placeholder="隊友" autocomplete="off" data-doubles>
+                    </fieldset>
+                    <fieldset class="field">
+                        <legend>局數</legend>
+                        <div class="seg">
+                            <label><input type="radio" name="games" value="3" checked><span>三戰兩勝</span></label>
+                            <label><input type="radio" name="games" value="1"><span>一局</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="field">
+                        <legend>先發球</legend>
+                        <div class="seg">
+                            <label><input type="radio" name="firstServer" value="a" checked><span>A 隊</span></label>
+                            <label><input type="radio" name="firstServer" value="b"><span>B 隊</span></label>
+                        </div>
+                    </fieldset>
+                    <label class="check"><input type="checkbox" name="deuce" checked><span>延長賽：<span data-deuce-text>20 平要領先 2 分，最多到 30 分</span></span></label>
+                    <label class="check"><input type="checkbox" name="voice" checked><span>語音報分</span></label>
+                </div>
+                <footer class="sheet-foot">
+                    <button class="primary" type="submit">開始比賽</button>
+                </footer>
+            </form>
+        </dialog>
+
+        <dialog id="result-dialog" class="sheet" aria-labelledby="result-title">
+            <header class="sheet-head">
+                <h2 id="result-title">比賽結束</h2>
+                <button class="close" type="button" data-close aria-label="關閉">×</button>
+            </header>
+            <p id="result-winner" class="result-winner"></p>
+            <table class="result-table">
+                <thead><tr><th scope="col">局</th><th scope="col" data-result-name="a">A</th><th scope="col" data-result-name="b">B</th><th scope="col">時間</th></tr></thead>
+                <tbody id="result-body"></tbody>
+            </table>
+            <p id="result-meta" class="muted"></p>
+            <footer class="sheet-foot">
+                <button id="undo-last" class="ghost" type="button">復原最後一球</button>
+                <button id="new-from-result" class="ghost" type="button">新比賽</button>
+                <button id="rematch" class="primary" type="button">再來一場</button>
+            </footer>
+        </dialog>
+
+        <dialog id="menu-dialog" class="sheet sheet-small" aria-labelledby="menu-title">
+            <header class="sheet-head">
+                <h2 id="menu-title">選單</h2>
+                <button class="close" type="button" data-close aria-label="關閉">×</button>
+            </header>
+            <div class="menu-list">
+                <button id="menu-new" class="menu-item" type="button">新比賽</button>
+                <button id="menu-history" class="menu-item" type="button">比賽紀錄</button>
+                <button class="menu-item" type="button" data-theme-toggle>切換深色</button>
+                <a class="menu-item" href="help.html">操作說明</a>
+            </div>
+        </dialog>
+
+        <dialog id="history-dialog" class="sheet" aria-labelledby="history-title">
+            <header class="sheet-head">
+                <h2 id="history-title">比賽紀錄</h2>
+                <button class="close" type="button" data-close aria-label="關閉">×</button>
+            </header>
+            <p class="muted">最近 30 場，只存在這台裝置的瀏覽器裡。</p>
+            <ol id="history-list" class="history-list"></ol>
+            <footer class="sheet-foot">
+                <button id="history-clear" class="ghost" type="button">清除紀錄</button>
+            </footer>
+        </dialog>
+    </body>
+</html>

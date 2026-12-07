@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>羽球計分操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟計分板</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>羽球計分操作說明</h1>
+            <p class="docs-intro">手機橫放在場邊，哪一隊得分就點哪一邊。局點、賽點、延長賽、換場和發球位置都會自動判斷。</p>
+            <section id="score" class="doc-section">
+                <h2>計分</h2>
+                <ul>
+                    <li><strong>點左右半邊</strong>：那一邊加 1 分。直立手機是上下兩半。剛得分後約 0.35 秒內再點不算，避免連點。</li>
+                    <li><strong>復原</strong>：拿掉最後一球，可以一直往回退，也能退回上一局或比賽結束前。</li>
+                    <li><strong>換邊</strong>：畫面左右對調，讓畫面和球場實際站位一致。每局結束和決勝局換場時，畫面會自動對調。</li>
+                    <li><strong>報分</strong>：開啟時每一球用中文語音報分，發球方的分數先講，例如「15 比 12」「20 平」「20 比 18，局點」。</li>
+                    <li>鍵盤：← ↑ 給左邊（上方）加分，→ ↓ 給右邊（下方）加分，Backspace 或 Z 復原。</li>
+                </ul>
+            </section>
+            <section id="rules" class="doc-section">
+                <h2>規則</h2>
+                <ul>
+                    <li><strong>21 分制</strong>：每球得分，先到 21 分贏一局；20 平之後要領先 2 分，29 平時先到 30 分獲勝。</li>
+                    <li><strong>15 分制</strong>：14 平後要領先 2 分，最多到 21 分。<strong>11 分制</strong>：10 平後要領先 2 分，最多到 15 分。</li>
+                    <li>關掉「延長賽」時，先到 21（15、11）分就贏。</li>
+                    <li><strong>發球</strong>：得分的一方發下一球。發球方分數是雙數從右區發、單數從左區發。上一局的勝方在下一局先發球。</li>
+                    <li><strong>休息與換場</strong>：21、15 分制一方先到 11（8）分時提示局中休息；每局結束交換場地；決勝局一方先到 11（8、6）分時再交換一次。</li>
+                    <li>雙打第一版只標示哪一隊發球、從哪一區發，不追蹤是哪一位選手。</li>
+                </ul>
+            </section>
+            <section id="result" class="doc-section">
+                <h2>比賽結果與紀錄</h2>
+                <p>比賽結束會顯示每局比分和時間，可以「再來一場」（同樣設定）或開新比賽。打完的比賽存在「選單 → 比賽紀錄」，最多 30 場。</p>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>資料與離線</h2>
+                <ul>
+                    <li>比分、設定與紀錄都只存在這台裝置的瀏覽器裡，重新整理或關掉頁面後會接著記。</li>
+                    <li>計分時會盡量讓螢幕保持不關（瀏覽器支援時）。</li>
+                    <li>網路版第一次開過之後，沒有網路也能用；也可以用瀏覽器的「加入主畫面」當成 App。</li>
+                </ul>
+            </section>
+        </main>
+    </body>
+</html>
