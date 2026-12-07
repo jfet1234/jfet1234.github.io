@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>小工具</title>
+    <style>
+        :root { color-scheme: light dark; --bg: #f4f6f5; --card: #ffffff; --line: #dfe5e3; --ink: #1d2a2a; --muted: #5c6b6a; --accent: #0d7a83; }
+        @media (prefers-color-scheme: dark) { :root { --bg: #11181b; --card: #1a2428; --line: #2c3a3f; --ink: #e4eef0; --muted: #9db0b3; --accent: #5fd4da; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 40px 20px 56px; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif; }
+        main { max-width: 880px; margin: 0 auto; }
+        h1 { margin: 0 0 6px; font-size: 26px; }
+        .lead { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+        ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+        a { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; height: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: inherit; text-decoration: none; }
+        a:hover, a:focus-visible { border-color: var(--accent); outline: none; }
+        img { width: 52px; height: 52px; border-radius: 12px; }
+        strong { display: block; font-size: 16px; }
+        span { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>小工具</h1>
+        <p class="lead">點一下打開；在手機上可以「加入主畫面」，離線也能用。</p>
+        <ul>
+            <li><a href="calculator/"><img src="calculator/icons/icon.svg" alt=""><div><strong>計算機</strong><span>標準計算機＋台股交易成本、交易價情境、漲跌幅與退休金試算。</span></div></a></li>
+        </ul>
+    </main>
+</body>
+</html>
