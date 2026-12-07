@@ -924,7 +924,7 @@ h2 {
     --app-b: var(--hub-app-prompt-command-b);
 }
 
-/* netlify-deploy：Netlify 部署台，青綠到深海藍漸層＋白色雲朵、深藍上傳箭頭、琥珀額度條 */
+/* netlify-deploy：APP部署管理（原名 Netlify 部署台），青綠到深海藍漸層＋白色雲朵、深藍上傳箭頭、琥珀額度條 */
 [data-kind="netlify-deploy"] .tool-icon {
     --app-bg: linear-gradient(150deg, var(--hub-app-netlify-deploy-from), var(--hub-app-netlify-deploy-to));
     --app-glyph: var(--hub-app-netlify-deploy-glyph);
