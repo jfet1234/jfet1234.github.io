@@ -1,4 +1,4 @@
-const CACHE = "badminton-score-eff87675f0";
+const CACHE = "badminton-score-ce1c50b85d";
 const FILES = ["./", "app.js", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css"];
 
 self.addEventListener("install", (event) => {

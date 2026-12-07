@@ -85,7 +85,7 @@
     --hub-net-heat-3: #dc8a55;
     --hub-net-heat-4: #b9553a;
     --hub-net-heat-5: #7d2c22;
-    /* Netlify 部署台（tools/netlify-deploy）：儀表駕駛艙＋列表，用途見工具 README 的「專用顏色」 */
+    /* APP部署管理（tools/netlify-deploy，原名 Netlify 部署台）：儀表駕駛艙＋列表，用途見工具 README 的「專用顏色」 */
     --hub-netlify-bg: #edf2f3; --hub-netlify-panel: #ffffff; --hub-netlify-panel-2: #f3f7f8; --hub-netlify-head: #e5edef;
     --hub-netlify-line: #d0dde0; --hub-netlify-line-strong: #a3b8bd; --hub-netlify-text: #13252b; --hub-netlify-muted: #50656b;
     --hub-netlify-accent: #0d7a83; --hub-netlify-accent-soft: #e0f2f3; --hub-netlify-on-accent: #ffffff; --hub-netlify-fill: #22a9b2;
