@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>猜價錢操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="猜價錢">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>猜價錢操作說明</h1>
+            <p class="docs-intro">聚會估價遊戲。每題一樣臺灣常見的東西（小吃、超商飲料、生活用品、3C、票價、經典物價），附規格。大家偷偷估價，全部送出後一起揭曉，看誰最接近。價格都是參考價，實際依店家、地區與時間而定。</p>
+            <section id="rules" class="doc-section">
+                <h2>規則</h2>
+                <ul>
+                    <li><strong>最接近但不超過</strong>（預設）：沒超過答案的人裡，最接近的得 1 分；猜到一模一樣再 +2（共 3 分）。全部超過這題沒人得分。</li>
+                    <li><strong>最接近（超過也算）</strong>：差距最小的人得 1 分，猜中一樣共 3 分。</li>
+                    <li>差距一樣的人都得分；沒送出的人這題 0 分。</li>
+                    <li>一局 5／10／15 題，題目不重複；出過的題目會記住，下一局先出沒出過的。</li>
+                </ul>
+            </section>
+            <section id="setup" class="doc-section">
+                <h2>設定</h2>
+                <ul>
+                    <li>玩家 2～12 人，點名字就能改，× 移除。</li>
+                    <li>分類可複選。</li>
+                    <li><strong>編輯題庫</strong>（<kbd>E</kbd>）：用新分頁開「題庫管理」並選好猜價錢，可以新增、修改、刪除題目。改完存檔後，重新整理這一頁就會用新題目。（原本的「自訂題目」已經合併進題庫。）</li>
+                    <li><strong>舊的自訂題目</strong>：以前用「自訂題目」寫過題目的話，打開遊戲時會問要不要匯入題庫。匯入時類別先放「生活用品」、沒寫規格的填「一份」、參考區間就是價格本身、小知識寫「原本的自訂題目」，和題庫重複（名稱＋規格一樣）的略過；之後可以在題庫管理改。沒通過題庫檢查的（例如名稱超過 16 字）會列出原因、先留著，下次開再問。也可以選「先不要」（下次開再問）或「直接刪掉」（會再確認一次）。匯入要從工具中心（127.0.0.1:8765）開這個遊戲。</li>
+                </ul>
+            </section>
+            <section id="phone" class="doc-section">
+                <h2>手機估價</h2>
+                <ol>
+                    <li>打開「用手機估價」。手機要從聚會手機服務（連接埠 <strong>8769</strong>）開這個遊戲才連得上：從工具中心開時按「啟動手機連線」，設定會一起帶過去。</li>
+                    <li>手機和電腦連同一個 Wi-Fi，掃 QR code，點自己的名字。</li>
+                    <li>手機上看得到題目和規格，用數字鍵盤輸入估價（整數元）後送出；送出後還可以改，揭曉前都算。</li>
+                    <li>大螢幕的價格籤只顯示「已送出／等待中」，揭曉前看不到任何人的金額，手機也拿不到答案。</li>
+                    <li>揭曉後手機會顯示答案、自己的估價、差多少與這題得分。</li>
+                </ol>
+            </section>
+            <section id="host" class="doc-section">
+                <h2>主持人代打（沒手機也能玩）</h2>
+                <ul>
+                    <li>按「主持人代打」（<kbd>H</kbd>）或點某人的價格籤，用數字鍵盤或實體數字鍵輸入，按送出。送出後會自動換到下一位還沒送出的人。</li>
+                    <li>已送出的人也可以改（金額不顯示，送出會蓋掉），或按「清掉這人的估價」。</li>
+                    <li>題目卡右上角的<strong>這題有問題</strong>：用新分頁開題庫管理並跳到這一題，可以馬上改價格或刪掉。改完存檔後要重新整理遊戲頁才會用到。</li>
+                </ul>
+            </section>
+            <section id="flow" class="doc-section">
+                <h2>揭曉、換題與結束</h2>
+                <ul>
+                    <li><strong>揭曉</strong>：全部送出前也能按，會先確認誰還沒送。價格牌翻開，超過的人價格籤打叉，贏家亮起、標上得分；猜中有彩帶。下面會顯示參考區間與小知識。</li>
+                    <li><strong>換一題</strong>：估價中題目不好猜時換掉，已送出的估價會清掉（有人送出時先確認）。</li>
+                    <li><strong>結束</strong>：還沒揭曉的那題不算，直接看結算。結算有排行、每人贏幾題、最準的一次與每題答案。</li>
+                </ul>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <ul>
+                    <li>設定：<kbd>Enter</kbd> 開始；<kbd>E</kbd> 編輯題庫（新分頁）。</li>
+                    <li>估價中：<kbd>Enter</kbd> 揭曉；<kbd>C</kbd> 換一題；<kbd>H</kbd> 主持人代打；<kbd>1</kbd>～<kbd>9</kbd> 直接替第 1～9 位代打；<kbd>Q</kbd> 結束（再按 <kbd>Enter</kbd> 確定）。</li>
+                    <li>代打對話框：數字鍵輸入、<kbd>Backspace</kbd> 退格、<kbd>Delete</kbd> 清除、<kbd>←</kbd> <kbd>→</kbd> 換玩家、<kbd>Enter</kbd> 送出、<kbd>Esc</kbd> 關閉。</li>
+                    <li>揭曉後：<kbd>N</kbd>、<kbd>Enter</kbd>、<kbd>→</kbd> 下一題。</li>
+                    <li>結算：<kbd>R</kbd> 再玩；<kbd>Esc</kbd> 或 <kbd>S</kbd> 回設定。</li>
+                    <li><kbd>M</kbd> 音效開關；<kbd>?</kbd> 快速鍵一覽。開著注音輸入法也可以用。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>玩家、玩法、題數、分類、手機設定、出過的題目與音效存在這個瀏覽器（localStorage <code>price_guess_v1</code>），不會上傳。進行中的一局不保存。手機服務只把狀態放在電腦的記憶體裡，關掉就清空。</p>
+            </section>
+        </main>
+    </body>
+</html>

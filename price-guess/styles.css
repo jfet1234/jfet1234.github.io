@@ -1,0 +1,1745 @@
+/*
+ * 猜價錢：版面依 ui demo/price-*.png（夜市木頭攤子＋紅白遮陽棚＋大紅價格牌＋一排紙板價格籤）。
+ * 顏色只用 --hub-price-*（assets/theme.css）。
+ */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--hub-price-bg) url("assets/market.jpg") center / cover fixed no-repeat;
+    color: var(--hub-price-ink);
+    font-family: var(--hub-font-sans);
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+:focus-visible {
+    outline: 3px solid var(--hub-price-focus);
+    outline-offset: 3px;
+}
+
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icon {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- 頂列 ---------- */
+
+.topbar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 76px;
+    padding: 0 48px;
+}
+
+.brand {
+    margin: 0;
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-shadow: 0 3px 14px var(--hub-price-shadow);
+}
+
+.top-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.link-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--hub-price-line);
+    border-radius: 999px;
+    background: var(--hub-price-veil);
+    color: var(--hub-price-ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.link-pill:hover {
+    background: var(--hub-price-wood-hover);
+}
+
+#sound.is-off {
+    color: var(--hub-price-muted);
+}
+
+.round-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 150px;
+    min-height: 46px;
+    margin: 0;
+    padding: 0 22px;
+    border: 2px solid var(--hub-price-paper);
+    border-radius: 999px;
+    background: var(--hub-price-gold);
+    color: var(--hub-price-on-gold);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px var(--hub-price-shadow);
+}
+
+.corner-note {
+    position: fixed;
+    right: 40px;
+    bottom: 12px;
+    margin: 0;
+    color: var(--hub-price-muted);
+    font-size: 14px;
+    font-weight: 700;
+    text-shadow: 0 1px 6px var(--hub-price-shadow);
+}
+
+/* ---------- 按鈕 ---------- */
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 22px;
+    border: 2px solid var(--hub-price-gold);
+    border-radius: 999px;
+    background: var(--hub-price-wood);
+    color: var(--hub-price-ink);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px var(--hub-price-shadow);
+}
+
+.pill:hover:not(:disabled) {
+    background: var(--hub-price-wood-hover);
+}
+
+.pill:disabled {
+    opacity: 0.45;
+}
+
+.pill-gold {
+    border-color: var(--hub-price-paper);
+    background: var(--hub-price-gold);
+    color: var(--hub-price-on-gold);
+}
+
+.pill-gold:hover:not(:disabled) {
+    background: var(--hub-price-gold-hover);
+}
+
+.big-pill {
+    min-height: 56px;
+    min-width: 190px;
+    font-size: 20px;
+}
+
+/* ---------- 快速鍵 ---------- */
+
+kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.7em;
+    padding: 1px 6px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-family: var(--hub-font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+    opacity: 0.85;
+}
+
+.keys-dialog kbd {
+    color: var(--hub-price-gold);
+    opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+    kbd.key,
+    [data-keys-open] {
+        display: none !important;
+    }
+}
+
+/* ---------- 木框面板 ---------- */
+
+.panel {
+    border: 2px solid var(--hub-price-line);
+    border-radius: 26px;
+    background: var(--hub-price-panel);
+    box-shadow: 0 18px 50px var(--hub-price-shadow);
+}
+
+.field-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 10px;
+    color: var(--hub-price-gold);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.field-title small {
+    color: var(--hub-price-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.bank-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+.bank-note {
+    margin: 0;
+    color: var(--hub-price-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.field-note {
+    margin: -2px 0 14px;
+    color: var(--hub-price-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ---------- 設定 ---------- */
+
+.setup {
+    padding: 0 48px 40px;
+}
+
+.setup-panel {
+    width: min(1300px, 100%);
+    margin: 4px auto 0;
+    padding: 24px 36px 28px;
+}
+
+.setup-title {
+    margin: 0 0 20px;
+    font-size: 30px;
+    font-weight: 900;
+}
+
+.setup-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.1fr 0.85fr;
+    gap: 36px;
+    align-items: stretch;
+}
+
+.setup-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.setup-col > .field-title:not(:first-child) {
+    margin-top: 6px;
+}
+
+.player-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 14px;
+}
+
+.player-tag {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 8px 6px;
+    border: 3px solid var(--hub-price-paper-edge);
+    border-radius: 12px;
+    background: var(--hub-price-paper);
+    color: var(--hub-price-paper-ink);
+    box-shadow: 0 4px 10px var(--hub-price-shadow);
+}
+
+.player-input {
+    width: 100%;
+    min-height: 30px;
+    padding: 0 18px;
+    border: 0;
+    border-bottom: 2px dashed transparent;
+    background: transparent;
+    color: var(--hub-price-paper-ink);
+    font-size: 19px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.player-input:hover,
+.player-input:focus {
+    border-bottom-color: var(--hub-price-paper-muted);
+    outline: none;
+}
+
+.player-input:focus-visible {
+    outline: 3px solid var(--hub-price-focus);
+    outline-offset: 2px;
+}
+
+.player-status {
+    color: var(--hub-price-paper-muted);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.player-status.is-on {
+    color: var(--hub-price-ok);
+}
+
+.player-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--hub-price-paper-muted);
+}
+
+.player-remove:hover:not(:disabled) {
+    background: var(--hub-price-wait);
+    color: var(--hub-price-on-plate);
+}
+
+.player-remove:disabled {
+    visibility: hidden;
+}
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 24px;
+    border: 2px solid var(--hub-price-gold);
+    border-radius: 999px;
+    background: var(--hub-price-wood);
+    color: var(--hub-price-ink);
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.chip:hover {
+    background: var(--hub-price-wood-hover);
+}
+
+.chip[aria-checked="true"] {
+    border-color: var(--hub-price-paper);
+    background: var(--hub-price-gold);
+    color: var(--hub-price-on-gold);
+}
+
+.check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 14px;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--hub-price-chip);
+    color: var(--hub-price-muted);
+    font-size: 16px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.check:hover {
+    background: var(--hub-price-chip-hover);
+}
+
+.check .icon {
+    visibility: hidden;
+    color: var(--hub-price-gold);
+    stroke-width: 3;
+}
+
+.check[aria-checked="true"] {
+    border-color: var(--hub-price-line);
+    color: var(--hub-price-ink);
+}
+
+.check[aria-checked="true"] .icon {
+    visibility: visible;
+}
+
+.phone-col {
+    align-items: stretch;
+    min-height: 100%;
+}
+
+.phone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.phone-head .field-title {
+    margin: 0;
+}
+
+.switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--hub-price-ink);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.switch-knob {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border: 2px solid var(--hub-price-gold);
+    border-radius: 999px;
+    background: var(--hub-price-wood);
+}
+
+.switch-knob::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--hub-price-muted);
+    transition: transform 0.15s;
+}
+
+.switch[aria-checked="true"] .switch-knob {
+    background: var(--hub-price-gold);
+}
+
+.switch[aria-checked="true"] .switch-knob::after {
+    background: var(--hub-price-on-gold);
+    transform: translateX(20px);
+}
+
+.phone-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.qr-box {
+    display: grid;
+    place-items: center;
+    width: 220px;
+    height: 220px;
+    padding: 12px;
+    border: 4px solid var(--hub-price-gold);
+    border-radius: 18px;
+    background: var(--hub-price-qr);
+    color: var(--hub-price-paper-ink);
+    font-size: 14px;
+}
+
+.qr-box svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.qr-url {
+    margin: 0;
+    color: var(--hub-price-muted);
+    font-family: var(--hub-font-mono);
+    font-size: 14px;
+    word-break: break-all;
+}
+
+.joined-count {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.phone-note {
+    margin: 0;
+    color: var(--hub-price-ink);
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.phone-note.small {
+    color: var(--hub-price-muted);
+    font-size: 14px;
+}
+
+.phone-rules {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--hub-price-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    text-align: left;
+}
+
+.start-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+.setup-error {
+    min-height: 1.4em;
+    margin: 0;
+    color: var(--hub-price-error);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.start-box .big-pill {
+    width: 100%;
+}
+
+/* ---------- 遊戲：攤位招牌 ---------- */
+
+.game {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: calc(100vh - 76px);
+    min-height: 640px;
+    padding: 0 24px 12px;
+}
+
+.board {
+    --board-h: clamp(300px, calc(100vh - 384px), 450px);
+    position: relative;
+    flex: none;
+    width: min(calc(var(--board-h) * 800 / 387), calc(100vw - 80px));
+    aspect-ratio: 800 / 387;
+    margin-top: -4px;
+    background: url("assets/board.png") center / 100% 100% no-repeat;
+    filter: drop-shadow(0 16px 26px var(--hub-price-shadow));
+}
+
+.board-inner {
+    position: absolute;
+    top: 32%;
+    right: 8.5%;
+    bottom: 11%;
+    left: 8.5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4%;
+    perspective: 1100px;
+}
+
+.item-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 56%;
+    height: 92%;
+    padding: 12px 20px;
+    border: 4px solid var(--hub-price-paper-edge);
+    border-radius: 16px;
+    background: var(--hub-price-paper);
+    color: var(--hub-price-paper-ink);
+    text-align: center;
+    box-shadow: 0 8px 18px var(--hub-price-shadow);
+}
+
+/* 題卡右上角的「這題有問題」：小、不搶眼，按了開題庫管理（新分頁） */
+.report-btn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    min-height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--hub-price-paper-edge);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--hub-price-paper-muted);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.75;
+}
+
+.report-btn:hover,
+.report-btn:focus-visible {
+    opacity: 1;
+    background: var(--hub-price-chip);
+}
+
+.item-cat {
+    margin: 0 0 6px;
+    color: var(--hub-price-paper-muted);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.item-name {
+    margin: 0;
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.item-name[data-size="1"] { font-size: 44px; }
+.item-name[data-size="2"] { font-size: 36px; }
+.item-name[data-size="3"] { font-size: 30px; }
+
+.item-spec {
+    margin: 10px 0 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+/* 價格牌：正面「？」，揭曉時翻到背面紅牌 */
+.plate {
+    position: relative;
+    width: 34%;
+    height: 96%;
+    transform-style: preserve-3d;
+}
+
+.plate[data-open="true"] {
+    transform: rotateY(180deg);
+}
+
+.plate.is-animate {
+    animation: plate-flip 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes plate-flip {
+    0% { transform: rotateY(0) scale(1); }
+    45% { transform: rotateY(120deg) scale(1.08); }
+    100% { transform: rotateY(180deg) scale(1); }
+}
+
+.plate-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: 0 10px 22px var(--hub-price-shadow);
+}
+
+.plate-front {
+    border: 5px solid var(--hub-price-gold);
+    background: var(--hub-price-paper);
+    color: var(--hub-price-paper-ink);
+    font-size: 120px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.board[data-state="guessing"] .plate-front span {
+    animation: wobble 2.4s ease-in-out infinite;
+}
+
+@keyframes wobble {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+}
+
+.plate-back {
+    gap: 6px;
+    border: 6px solid var(--hub-price-plate-edge);
+    background: var(--hub-price-plate);
+    color: var(--hub-price-on-plate);
+    transform: rotateY(180deg);
+}
+
+.plate-back small {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.plate-back strong {
+    font-size: 84px;
+    font-weight: 900;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.plate-back strong[data-size="1"] { font-size: 64px; }
+.plate-back strong[data-size="2"] { font-size: 48px; }
+.plate-back strong[data-size="3"] { font-size: 38px; }
+
+/* 猜中的彩帶 */
+.confetti {
+    position: absolute;
+    inset: 0 0 -60% 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.confetti i {
+    position: absolute;
+    top: 20%;
+    left: var(--x);
+    width: 12px;
+    height: 18px;
+    border-radius: 3px;
+    background: var(--hub-price-confetti-a);
+    opacity: 0;
+    animation: confetti var(--t) ease-out var(--d) forwards;
+}
+
+.confetti i[data-c="b"] { background: var(--hub-price-confetti-b); }
+.confetti i[data-c="c"] { background: var(--hub-price-confetti-c); }
+.confetti i[data-c="d"] { background: var(--hub-price-confetti-d); }
+
+@keyframes confetti {
+    0% { opacity: 1; transform: translate(0, -40px) rotate(0); }
+    100% { opacity: 0; transform: translate(var(--dx), 360px) rotate(var(--r)); }
+}
+
+/* ---------- 遊戲：櫃台（狀態與按鈕） ---------- */
+
+.counter {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: min(1300px, 100%);
+    margin: auto 0 0;
+    padding-top: 12px;
+}
+
+.counter-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.fact {
+    max-width: 100%;
+    margin: 0;
+    padding: 4px 16px;
+    border-radius: 999px;
+    background: var(--hub-price-veil);
+    color: var(--hub-price-gold);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    text-shadow: 0 1px 6px var(--hub-price-shadow);
+}
+
+.status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 6px 22px;
+    border: 2px solid var(--hub-price-line);
+    border-radius: 999px;
+    background: var(--hub-price-veil);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.controls {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.controls .pill {
+    padding: 0 18px;
+}
+
+/* ---------- 遊戲：紙板價格籤 ---------- */
+
+.tags {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
+    gap: 14px;
+    width: min(1360px, 100%);
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tags[data-count="2"] { --cols: 2; width: min(560px, 100%); }
+.tags[data-count="3"] { --cols: 3; width: min(800px, 100%); }
+.tags[data-count="4"] { --cols: 4; width: min(1000px, 100%); }
+.tags[data-count="5"] { --cols: 5; width: min(1160px, 100%); }
+.tags[data-count="7"] { --cols: 7; }
+.tags[data-count="8"] { --cols: 8; }
+.tags[data-count="9"] { --cols: 9; }
+.tags[data-count="10"] { --cols: 10; }
+.tags[data-count="11"] { --cols: 11; }
+.tags[data-count="12"] { --cols: 12; gap: 10px; }
+
+.tag-wrap {
+    min-width: 0;
+}
+
+.tag {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    height: 118px;
+    padding: 8px 6px;
+    border: 3px solid var(--hub-price-paper-edge);
+    border-radius: 12px;
+    background: var(--hub-price-paper);
+    color: var(--hub-price-paper-ink);
+    box-shadow: 0 6px 14px var(--hub-price-shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+    container-type: inline-size;
+}
+
+.tag:disabled {
+    cursor: default;
+}
+
+.tag:not(:disabled):hover {
+    transform: translateY(-3px);
+}
+
+.tag-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+}
+
+.tag-name {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.tag-name[data-size="1"] { font-size: 18px; }
+.tag-name[data-size="2"] { font-size: 16px; }
+.tag-name[data-size="3"] { font-size: 14px; }
+
+.tag-price {
+    position: relative;
+    /* 依價格籤寬度與字數縮小，12 人、七位數也放得下 */
+    font-size: min(36px, calc((100cqi - 8px) / (var(--len, 4) * 0.62)));
+    font-weight: 900;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+
+.tag-price.tag-mask {
+    color: var(--hub-price-paper-muted);
+    font-size: 26px;
+}
+
+.tag-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.tag-score {
+    color: var(--hub-price-paper-muted);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tag[data-tone="wait"] .tag-status,
+.tag[data-tone="over"] .tag-status,
+.tag[data-tone="over-soft"] .tag-status {
+    color: var(--hub-price-wait);
+}
+
+.tag[data-tone="sent"] .tag-status,
+.tag[data-tone="ok"] .tag-status {
+    color: var(--hub-price-ok);
+}
+
+.tag[data-tone="none"] {
+    opacity: 0.7;
+}
+
+.tag-x {
+    font-size: 16px;
+}
+
+/* 超過：價格上畫一道紅色斜線，價格本身仍看得到 */
+.tag-cross {
+    position: absolute;
+    top: 50%;
+    left: 18%;
+    width: 64%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--hub-price-over);
+    transform: translateY(-6px) rotate(-14deg);
+    opacity: 0.85;
+}
+
+.tag[data-tone="over"] .tag-price {
+    color: var(--hub-price-paper-muted);
+}
+
+.tag[data-tone="win"] {
+    border-color: var(--hub-price-win);
+    box-shadow: 0 0 0 4px var(--hub-price-win), 0 0 34px 8px var(--hub-price-win-glow);
+    transform: translateY(-8px);
+}
+
+/* 得分章：貼在價格籤上緣外面，不蓋住名字和金額 */
+.tag-points {
+    position: absolute;
+    top: -25px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 46px;
+    height: 28px;
+    padding: 0 10px;
+    border: 2px solid var(--hub-price-paper);
+    border-radius: 999px;
+    background: var(--hub-price-plate);
+    color: var(--hub-price-on-plate);
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1;
+    transform: rotate(6deg);
+}
+
+.tag.is-flip {
+    animation: tag-flip 0.5s ease-out var(--delay) both;
+}
+
+.tag.is-flip[data-tone="win"] {
+    animation: tag-flip 0.5s ease-out var(--delay) both, tag-glow 1.2s ease-in-out calc(var(--delay) + 0.5s) 2;
+}
+
+@keyframes tag-flip {
+    0% { opacity: 0.2; transform: rotateX(90deg); }
+    100% { opacity: 1; }
+}
+
+@keyframes tag-glow {
+    50% { box-shadow: 0 0 0 6px var(--hub-price-win), 0 0 50px 16px var(--hub-price-win-glow); }
+}
+
+/* ---------- 結算 ---------- */
+
+.result {
+    padding: 0 48px 48px;
+}
+
+.result-panel {
+    width: min(1120px, 100%);
+    margin: 18px auto 0;
+    padding: 26px 56px 34px;
+}
+
+.result-title {
+    margin: 0 0 18px;
+    font-size: 34px;
+    font-weight: 900;
+    text-align: center;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start;
+}
+
+.rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rank-row {
+    display: grid;
+    grid-template-columns: 40px 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 12px;
+    background: var(--hub-price-chip);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.rank-row.is-top {
+    background: var(--hub-price-gold);
+    color: var(--hub-price-on-gold);
+}
+
+.rank-meta {
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.rank-score {
+    font-size: 20px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+.result-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding-top: 40px;
+}
+
+.best-card {
+    width: 100%;
+    padding: 20px 24px;
+    border: 4px solid var(--hub-price-gold);
+    border-radius: 20px;
+    background: var(--hub-price-paper);
+    color: var(--hub-price-paper-ink);
+    text-align: center;
+}
+
+.best-card p {
+    margin: 0;
+}
+
+.best-label {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.best-main {
+    margin: 8px 0 !important;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1.25;
+}
+
+.best-sub {
+    color: var(--hub-price-wait);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.rule-recap {
+    margin: 0;
+    color: var(--hub-price-muted);
+    font-size: 15px;
+    text-align: center;
+}
+
+.result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+}
+
+.history {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--hub-price-line);
+}
+
+.history-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.history-row {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    align-items: baseline;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--hub-price-chip);
+    font-size: 15px;
+}
+
+.history-no {
+    color: var(--hub-price-muted);
+    font-size: 14px;
+}
+
+.history-name {
+    font-weight: 700;
+}
+
+.history-price {
+    color: var(--hub-price-gold);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+.history-win {
+    grid-column: 2 / 4;
+    color: var(--hub-price-muted);
+    font-size: 14px;
+}
+
+/* ---------- 對話框 ---------- */
+
+.dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    padding: 26px 30px;
+    border: 2px solid var(--hub-price-line);
+    border-radius: 24px;
+    background: var(--hub-price-panel-solid);
+    color: var(--hub-price-ink);
+    box-shadow: 0 24px 60px var(--hub-price-shadow);
+}
+
+.dialog::backdrop {
+    background: var(--hub-price-veil);
+}
+
+.dialog-title {
+    margin: 0 0 10px;
+    color: var(--hub-price-gold);
+    font-size: 28px;
+    font-weight: 900;
+    text-align: center;
+}
+
+.dialog-text {
+    margin: 0 0 16px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.dialog-text code {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--hub-price-chip);
+    font-family: var(--hub-font-mono);
+}
+
+.dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.proxy-dialog {
+    width: min(560px, calc(100vw - 32px));
+    padding: 22px 30px 24px;
+}
+
+.proxy-players {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.proxy-chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 70px;
+    min-height: 44px;
+    padding: 2px 10px;
+    border: 2px solid var(--hub-price-line);
+    border-radius: 12px;
+    background: var(--hub-price-wood);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.proxy-chip small {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--hub-price-muted);
+}
+
+.proxy-chip small.is-sent {
+    color: var(--hub-price-confetti-d);
+}
+
+.proxy-chip[aria-checked="true"] {
+    border-color: var(--hub-price-paper);
+    background: var(--hub-price-gold);
+    color: var(--hub-price-on-gold);
+}
+
+.proxy-chip[aria-checked="true"] small {
+    color: var(--hub-price-on-gold);
+}
+
+.proxy-for {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.proxy-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 62px;
+    margin-bottom: 14px;
+    border: 3px solid var(--hub-price-gold);
+    border-radius: 14px;
+    background: var(--hub-price-paper);
+    color: var(--hub-price-paper-ink);
+    font-size: 34px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.key-btn {
+    min-height: 50px;
+    border: 2px solid var(--hub-price-gold);
+    border-radius: 999px;
+    background: var(--hub-price-wood);
+    color: var(--hub-price-ink);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.key-btn:hover {
+    background: var(--hub-price-wood-hover);
+}
+
+.key-btn.is-clear {
+    border-color: var(--hub-price-paper);
+    background: var(--hub-price-gold);
+    color: var(--hub-price-on-gold);
+    font-size: 18px;
+}
+
+.proxy-note {
+    min-height: 1.4em;
+    margin: 10px 0 0;
+    color: var(--hub-price-gold);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.proxy-dialog .dialog-actions {
+    margin-top: 8px;
+}
+
+.import-dialog {
+    width: min(640px, calc(100vw - 32px));
+}
+
+.import-status {
+    margin: 10px 0 0;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.import-status:empty {
+    display: none;
+}
+
+.import-status.is-bad {
+    color: var(--hub-price-error);
+}
+
+.import-errors {
+    max-height: 180px;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    list-style: none;
+}
+
+.import-errors li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 4px 0;
+    color: var(--hub-price-error);
+    font-size: 14px;
+}
+
+.import-errors strong {
+    color: var(--hub-price-ink);
+}
+
+.keys-dialog {
+    width: min(920px, calc(100vw - 32px));
+}
+
+.keys-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.keys-grid h4 {
+    margin: 0 0 8px;
+    color: var(--hub-price-gold);
+    font-size: 17px;
+}
+
+.keys-grid p {
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 150px;
+    z-index: 20;
+    margin: 0;
+    padding: 12px 22px;
+    border: 2px solid var(--hub-price-gold);
+    border-radius: 999px;
+    background: var(--hub-price-panel-solid);
+    font-size: 17px;
+    font-weight: 800;
+    transform: translateX(-50%);
+    box-shadow: 0 10px 30px var(--hub-price-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plate.is-animate,
+    .tag.is-flip,
+    .board[data-state="guessing"] .plate-front span {
+        animation: none !important;
+    }
+}
+
+/* ---------- 窄螢幕 ---------- */
+
+@media (max-width: 1100px) {
+    .setup-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .phone-col {
+        grid-column: 1 / -1;
+    }
+
+    .controls {
+        flex-wrap: wrap;
+        max-width: 420px;
+    }
+}
+
+@media (max-width: 760px) {
+    body {
+        background-attachment: scroll;
+        background-position: center top;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        height: auto;
+        gap: 10px;
+        padding: 12px 16px 8px;
+    }
+
+    .brand {
+        font-size: 34px;
+    }
+
+    .round-pill {
+        min-width: 0;
+        min-height: 38px;
+        margin-left: auto;
+        padding: 0 16px;
+        font-size: 16px;
+    }
+
+    .top-links {
+        order: 3;
+        width: 100%;
+        margin: 0;
+        gap: 6px;
+    }
+
+    .link-pill {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 14px;
+    }
+
+    .corner-note {
+        position: static;
+        padding: 12px 16px 0;
+        text-align: right;
+    }
+
+    .setup,
+    .result {
+        padding: 0 16px 100px;
+    }
+
+    .setup-panel,
+    .result-panel {
+        padding: 18px 16px 20px;
+        border-radius: 20px;
+    }
+
+    .setup-title {
+        font-size: 22px;
+    }
+
+    .setup-grid,
+    .result-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .player-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chip {
+        padding: 0 16px;
+        font-size: 16px;
+    }
+
+    .start-box {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 5;
+        margin: 0;
+        padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+        background: var(--hub-price-veil);
+    }
+
+    .start-box .setup-error:empty {
+        display: none;
+    }
+
+    .game {
+        height: auto;
+        min-height: 0;
+        padding: 0 16px 170px;
+    }
+
+    .board {
+        width: 100%;
+        aspect-ratio: auto;
+        min-height: 330px;
+        margin-top: 4px;
+        background: none;
+        border-style: solid;
+        border-width: 64px 26px 22px;
+        border-image: url("assets/board.png") 132 70 50 70 fill / 64px 26px 22px stretch;
+    }
+
+    .board-inner {
+        position: static;
+        flex-direction: column;
+        gap: 10px;
+        height: 100%;
+        padding: 6px 0 0;
+    }
+
+    .item-card {
+        width: 100%;
+        height: auto;
+        padding: 10px 12px;
+    }
+
+    .report-btn {
+        position: static;
+        align-self: flex-end;
+        margin-bottom: 2px;
+    }
+
+    .item-cat {
+        font-size: 15px;
+    }
+
+    .item-name {
+        font-size: 32px;
+    }
+
+    .item-name[data-size="1"] { font-size: 28px; }
+    .item-name[data-size="2"],
+    .item-name[data-size="3"] { font-size: 24px; }
+
+    .item-spec {
+        margin-top: 4px;
+        font-size: 16px;
+    }
+
+    .plate {
+        width: 70%;
+        height: 104px;
+    }
+
+    .plate-front {
+        font-size: 64px;
+    }
+
+    .plate-back small {
+        font-size: 15px;
+    }
+
+    .plate-back strong {
+        font-size: 52px;
+    }
+
+    .plate-back strong[data-size="1"] { font-size: 44px; }
+    .plate-back strong[data-size="2"],
+    .plate-back strong[data-size="3"] { font-size: 32px; }
+
+    .counter {
+        flex-direction: column;
+        margin-top: 12px;
+    }
+
+    .fact {
+        font-size: 14px;
+    }
+
+    .status-bar {
+        border-radius: 16px;
+        font-size: 16px;
+    }
+
+    .controls {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 5;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        max-width: none;
+        padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+        background: var(--hub-price-veil);
+    }
+
+    .controls .pill {
+        min-height: 50px;
+        padding: 0 12px;
+    }
+
+    #proxy,
+    #quit {
+        grid-column: span 1;
+    }
+
+    .tags,
+    .tags[data-count] {
+        --cols: 2;
+        width: 100%;
+        gap: 12px 10px;
+        margin-top: 22px;
+    }
+
+    .tag {
+        height: auto;
+        min-height: 96px;
+        padding: 10px 6px;
+    }
+
+    .tag-name {
+        font-size: 18px;
+    }
+
+    .tag-price {
+        font-size: min(28px, calc((100cqi - 8px) / (var(--len, 4) * 0.62)));
+    }
+
+    .result-side {
+        padding-top: 0;
+    }
+
+    .result-actions {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 5;
+        padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+        background: var(--hub-price-veil);
+    }
+
+    .result-actions .big-pill {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .history-list {
+        grid-template-columns: 1fr;
+    }
+
+    .keys-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .toast {
+        bottom: 140px;
+        max-width: calc(100vw - 32px);
+        text-align: center;
+    }
+}
+
+/* 打包成獨立網站時（data-standalone）沒有手機連線與題庫管理，這些區塊不顯示。 */
+[data-standalone] [data-hub-only] {
+    display: none !important;
+}
