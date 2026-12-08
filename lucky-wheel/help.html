@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>隨機輪盤操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="隨機輪盤">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟輪盤</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>隨機輪盤操作說明</h1>
+            <p class="docs-intro">選不出來的時候，交給輪盤決定：午餐吃什麼、喝什麼飲料、誰去倒垃圾、懲罰遊戲都可以。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼用</h2>
+                <ol>
+                    <li>在「選主題」點一個預設主題，或點「我的輪盤」裡自己做的輪盤。</li>
+                    <li>按「轉一下」、輪盤正中間的「轉」，或按鍵盤空白鍵。</li>
+                    <li>輪盤停下後，指針指到的那格就是結果，會放大顯示並記到「最近結果」。</li>
+                </ol>
+                <p>結果在開始轉之前就用瀏覽器的加密亂數決定好，動畫只是把輪盤轉到那一格；停的位置一定在格子中間，不會壓線。</p>
+            </section>
+            <section id="presets" class="doc-section">
+                <h2>預設主題</h2>
+                <p>午餐吃什麼、晚餐吃什麼、宵夜吃什麼、喝什麼飲料、週末去哪裡、做什麼運動、家事分配、懲罰遊戲、要不要、擲骰子。預設主題在這裡不能直接改，按「複製後修改」會複製一份到「我的輪盤」再編輯。</p>
+            </section>
+            <section id="exclude" class="doc-section">
+                <h2>暫時排除與不重複</h2>
+                <ul>
+                    <li>點「項目」裡的任一項，它會劃線並從輪盤拿掉（例如昨天才吃過）；再點一次放回去。「全部恢復」一次放回全部。</li>
+                    <li>勾選「抽中後移出（不重複）」，每次抽中的項目會自動排除，適合排順序或分配工作。剩最後一項時不會再移出。</li>
+                    <li>排除的項目每個輪盤分開記，重新整理後仍然保留。</li>
+                </ul>
+            </section>
+            <section id="custom" class="doc-section">
+                <h2>自訂輪盤</h2>
+                <ul>
+                    <li>按「新增輪盤」，填名稱與項目：一行一個，也可以用逗號或頓號隔開。至少 2 個、最多 60 個，每個最多 20 字；重複的會自動略過。</li>
+                    <li>想讓某一項比較容易中，在後面加「*2」～「*10」，例如「滷肉飯 *3」就是 3 倍機率，輪盤上那格也會變成 3 倍大。</li>
+                    <li>自訂輪盤可以再按「編輯」修改或刪除，最多 30 個。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>選的輪盤、自訂輪盤、排除的項目、音效與不重複設定、最近 30 筆結果，都存在這個瀏覽器（localStorage <code>lucky_wheel_v1</code>），不會上傳。系統設定「減少動態效果」時，輪盤會快速轉完。</p>
+            </section>
+        </main>
+    </body>
+</html>

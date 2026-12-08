@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>隨機輪盤</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="隨機輪盤">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <h1>隨機輪盤</h1>
+            <a class="ghost" href="help.html">說明</a>
+            <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+        </header>
+
+        <main class="layout">
+            <section class="stage" aria-labelledby="wheel-title">
+                <div class="wheel-wrap">
+                    <div class="wheel-clip"><canvas id="wheel" class="wheel" role="img" aria-label="輪盤"></canvas></div>
+                    <svg class="pointer" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 46 4 10a16 16 0 1 1 32 0Z"/><circle cx="20" cy="15" r="5"/></svg>
+                    <button id="hub-button" class="hub-button" type="button" aria-label="轉輪盤">轉</button>
+                </div>
+                <div class="result-row">
+                    <div class="result-box">
+                        <h2 id="wheel-title" class="wheel-title"></h2>
+                        <p id="result" class="result" aria-live="polite"></p>
+                    </div>
+                    <button id="spin-button" class="spin-button" type="button">轉一下</button>
+                </div>
+                <div class="spin-options">
+                    <label class="switch"><input id="eliminate-toggle" type="checkbox"> 抽中後移出（不重複）</label>
+                    <label class="switch"><input id="sound-toggle" type="checkbox"> 音效</label>
+                    <span class="keys"><kbd>空白鍵</kbd> 轉輪盤</span>
+                </div>
+            </section>
+
+            <div class="side">
+                <section class="panel" aria-labelledby="pick-title">
+                    <div class="panel-head">
+                        <h2 id="pick-title">選主題</h2>
+                        <div class="panel-actions">
+                        </div>
+                    </div>
+                    <div id="preset-list" class="chip-grid" role="radiogroup" aria-label="預設主題"></div>
+                    <div class="mine-head">
+                        <h3>我的輪盤</h3>
+                        <button id="new-button" class="link-button" type="button">＋ 新增輪盤</button>
+                    </div>
+                    <div id="custom-list" class="chip-grid" role="radiogroup" aria-label="我的輪盤"></div>
+                    <p id="custom-empty" class="muted small">還沒有自訂輪盤。按「新增輪盤」自己寫，或把預設主題「複製後修改」。</p>
+                </section>
+
+                <section id="items-panel" class="panel" aria-labelledby="items-title">
+                    <div class="panel-head">
+                        <h2 id="items-title">項目</h2>
+                        <div class="panel-actions">
+                            <button id="restore-button" class="link-button" type="button">全部恢復</button>
+                            <button id="edit-button" class="link-button" type="button">編輯</button>
+                        </div>
+                    </div>
+                    <p class="muted small">點一下項目可以暫時排除（例如昨天才吃過），再點一次放回輪盤。</p>
+                    <ul id="item-list" class="item-list"></ul>
+                    <p id="items-info" class="muted small" aria-live="polite"></p>
+                </section>
+
+                <section id="editor" class="panel editor" aria-labelledby="editor-title" hidden>
+                    <h2 id="editor-title">編輯輪盤</h2>
+                    <label class="field">
+                        <span>名稱</span>
+                        <input id="editor-name" type="text" maxlength="16" autocomplete="off">
+                    </label>
+                    <label class="field">
+                        <span>項目</span>
+                        <textarea id="editor-items" rows="9" placeholder="一行一個，例如：&#10;小明&#10;小華&#10;阿美 *2"></textarea>
+                    </label>
+                    <p class="muted small">一行一個，也可以用逗號或頓號隔開；至少 2 個、最多 60 個，每個最多 20 字。結尾加「*2」～「*10」代表機率變成 2～10 倍，扇區也會跟著變大。</p>
+                    <p id="editor-status" class="editor-status small" aria-live="polite"></p>
+                    <div class="editor-actions">
+                        <button id="delete-button" class="danger-link" type="button">刪除這個輪盤</button>
+                        <span class="spacer"></span>
+                        <button id="cancel-button" class="secondary-button" type="button">取消</button>
+                        <button id="save-button" class="primary-button" type="button">儲存</button>
+                    </div>
+                </section>
+
+                <section class="panel" aria-labelledby="history-title">
+                    <div class="panel-head">
+                        <h2 id="history-title">最近結果</h2>
+                        <div class="panel-actions">
+                            <button id="clear-history" class="link-button" type="button">清除</button>
+                        </div>
+                    </div>
+                    <ol id="history-list" class="history-list"></ol>
+                    <p id="history-empty" class="muted small">轉過的結果會記在這裡（最多 30 筆）。</p>
+                </section>
+            </div>
+        </main>
+
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>
