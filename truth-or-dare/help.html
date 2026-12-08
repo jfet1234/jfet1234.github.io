@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>真心話大冒險操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="真心話">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>真心話大冒險操作說明</h1>
+            <p class="docs-intro">聚會抽題工具。主持人用電腦操作、畫面投到電視：輪到的人選「真心話」或「大冒險」，翻開一張題卡，做到了就 +1 分。</p>
+            <section id="setup" class="doc-section">
+                <h2>開始前</h2>
+                <ol>
+                    <li>輸入玩家名字（2～12 人，名字最多 10 字、不能重複）。拖曳左邊的 ⠿ 調整順序；把手上按 ↑ ↓ 也可以。</li>
+                    <li>選<strong>尺度</strong>：家庭（全家都能玩，完全沒有喝酒題）、朋友、同事、派對（搞笑大膽，但不碰性暗示、受傷、對外傳訊或霸凌）。</li>
+                    <li>選<strong>抽人方式</strong>：輪流照名單順序；隨機每次抽一位，不會連續抽到同一個人。</li>
+                    <li><strong>不含喝酒</strong>（預設開）：拿掉跟喝酒有關的題目。</li>
+                                        <li>按「開始」（或 Enter）。</li>
+                </ol>
+            </section>
+            <section id="play" class="doc-section">
+                <h2>遊戲中</h2>
+                <ol>
+                    <li>畫面問「某某，真心話還是大冒險？」，直接點紅色（真心話）或藍色（大冒險）那疊牌，題卡會飛到中央翻開。</li>
+                    <li>題卡底部標示這題的尺度。</li>
+                    <li>按鈕：
+                        <ul>
+                            <li><strong>完成（+1 分）</strong>：記一分，自動換下一位。</li>
+                            <li><strong>換一題</strong>：換同種類的另一題，<strong>每人每局 1 次</strong>；用過會變成灰色「已用過」。</li>
+                            <li><strong>不敢做</strong>：記一次不敢做、換下一位。</li>
+                            <li><strong>下一位</strong>：略過這個人，不計分也不記不敢做（例如有人去上廁所）。</li>
+                        </ul>
+                    </li>
+                    <li>桌邊的名牌是每個人的完成次數，發亮的是現在輪到的人。所有人都輪過一次算一回合。</li>
+                    <li>按「結束這局」（或 Q）確認後看排行。</li>
+                </ol>
+            </section>
+            <section id="ranking" class="doc-section">
+                <h2>排行</h2>
+                <ul>
+                    <li>完成次數多的排前面；同分時不敢做比較少的排前面；兩個都一樣就並列。</li>
+                    <li>下方顯示「最常不敢做」的人與次數（並列時都列出）。</li>
+                    <li>「再玩一局」用同樣設定重新開始，分數歸零；出過的題目會接著避開。</li>
+                </ul>
+            </section>
+            <section id="custom" class="doc-section" hidden>
+                <h2>編輯題庫</h2>
+                <p>題目放在題庫裡，用「題庫管理」新增、修改、刪除。設定頁按「編輯題庫」（或 <kbd>E</kbd>）會在新分頁打開題庫管理、選好真心話大冒險。<strong>改完存檔後重新整理這一頁就會用新題目。</strong></p>
+                <p>舊版的「自訂題目」功能已經拿掉，改成都放在題庫裡。如果這個瀏覽器還存著以前的自訂題目，打開這一頁時會問一次要不要匯入：</p>
+                <ul>
+                    <li><strong>匯入</strong>：加進題庫（尺度一律是「朋友」，之後可以在題庫管理改；真心話沒有問號的會補上「？」，提到喝、酒、乾杯的會標成喝酒題）。題庫已經有的同一題不會重複加。沒通過題庫檢查的（例如超過 40 字）會列出原因、先留著，下次打開再問。</li>
+                    <li><strong>先不要</strong>：這次不問，下次打開這一頁再問。</li>
+                    <li><strong>不要匯入，直接刪掉</strong>：再確認一次後刪掉。</li>
+                </ul>
+                <p>匯入要從工具中心（<code>http://127.0.0.1:8765</code>）打開這個遊戲。</p>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <ul>
+                    <li>設定：<kbd>Enter</kbd> 開始。</li>
+                    <li>選牌：<kbd>T</kbd> 或 <kbd>←</kbd> 真心話，<kbd>D</kbd> 或 <kbd>→</kbd> 大冒險。</li>
+                    <li>題卡翻開後：<kbd>Enter</kbd> 完成、<kbd>S</kbd> 換一題、<kbd>X</kbd> 不敢做、<kbd>N</kbd> 下一位。</li>
+                    <li>遊戲中：<kbd>Q</kbd> 結束這局（再按 <kbd>Enter</kbd> 或 <kbd>Q</kbd> 看排行，<kbd>Esc</kbd> 繼續玩）。</li>
+                    <li>排行：<kbd>R</kbd> 或 <kbd>Enter</kbd> 再玩一局，<kbd>Esc</kbd> 或 <kbd>S</kbd> 回設定。</li>
+                    <li><kbd>?</kbd> 打開快速鍵一覽。開著注音輸入法也能用；手機、平板不顯示按鍵提示。</li>
+                </ul>
+            </section>
+            <section id="bank" class="doc-section">
+                <h2>題庫</h2>
+                <p>內建 257 題：四個尺度各有真心話、大冒險約 32 題。出過的題目會記下來，先抽沒出過的（下一局、關掉再開也一樣）；某一疊全部出過時會重新洗牌。</p>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>玩家名單、尺度、抽人方式、兩個開關與出過的題目存在這個瀏覽器（localStorage <code>truth_dare_v1</code>），不會上傳。進行中的一局存在這個分頁（sessionStorage），所以重新整理會接著玩；結束這局後清掉。</p>
+            </section>
+        </main>
+    </body>
+</html>

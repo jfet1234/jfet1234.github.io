@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#2a1016">
+        <title>真心話大冒險</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <link rel="preload" href="assets/deck-truth.png" as="image">
+        <link rel="preload" href="assets/deck-dare.png" as="image">
+        <script src="hub/theme.js"></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="真心話">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup">
+        <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7M12 17v.2"/></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+            <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></symbol>
+            <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+            <symbol id="i-crown" viewBox="0 0 24 24"><path class="fill" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M8 5v14l11-7Z"/></symbol>
+            <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></symbol>
+        </svg>
+
+        <div class="table-bg" aria-hidden="true"></div>
+
+        <!-- 設定 -->
+        <main id="setup" class="setup">
+            <header class="topbar">
+                <p class="pill pill-gold"><strong>真心話大冒險</strong><span class="pill-sep">｜</span>設定</p>
+                <nav class="top-links" aria-label="頁面連結">
+                    <a class="link-chip" href="help.html"><svg class="icon"><use href="#i-help"/></svg>說明</a>
+                    <button class="link-chip" type="button" data-theme-toggle><svg class="icon"><use href="#i-moon"/></svg><span data-theme-label>切換深色</span></button>
+                    <button class="link-chip keys-open" type="button" data-keys-open><kbd>?</kbd>快速鍵</button>
+                </nav>
+            </header>
+
+            <div class="setup-grid">
+                <section class="panel players-panel" aria-labelledby="players-title">
+                    <div class="panel-head">
+                        <h1 id="players-title">玩家名單</h1>
+                        <p id="player-note" class="panel-note"></p>
+                    </div>
+                    <ol id="player-list" class="player-list"></ol>
+                    <button id="add-player" class="btn btn-blue add-player" type="button"><svg class="icon"><use href="#i-plus"/></svg>新增玩家</button>
+                    <div class="rules-box">
+                        <h2>怎麼玩</h2>
+                        <ol>
+                            <li>輪到的人選真心話或大冒險，翻開一張題卡</li>
+                            <li>做到了按「完成」，完成次數 +1</li>
+                            <li>不喜歡這題可以換一題，每人每局 1 次</li>
+                            <li>不敢做會記一次</li>
+                        </ol>
+                    </div>
+                </section>
+
+                <section class="panel options-panel" aria-labelledby="options-title">
+                    <div class="panel-head">
+                        <h2 id="options-title">遊戲設定</h2>
+                        <p class="panel-note">題目不重複，換下一局也接著抽沒出過的題目</p>
+                    </div>
+
+                    <div class="option-group">
+                        <h3 class="option-label" id="level-label">尺度</h3>
+                        <div id="level-list" class="level-list" role="radiogroup" aria-labelledby="level-label"></div>
+                    </div>
+
+                    <div class="option-group">
+                        <h3 class="option-label" id="pick-label">抽人方式</h3>
+                        <div id="pick-list" class="segmented" role="radiogroup" aria-labelledby="pick-label"></div>
+                    </div>
+
+                    <div class="switch-list">
+                        <label class="switch-row">
+                            <span><strong>不含喝酒</strong><small>拿掉跟喝酒有關的題目</small></span>
+                            <input id="no-drink" class="switch" type="checkbox" role="switch">
+                        </label>
+                        <label class="switch-row">
+                            <span><strong>不敢做時接懲罰輪盤</strong><small>按「不敢做」直接去轉懲罰輪盤</small></span>
+                            <input id="penalty-link" class="switch" type="checkbox" role="switch">
+                        </label>
+                    </div>
+
+                    <p id="pool-info" class="pool-info"></p>
+
+                    <div class="setup-actions">
+                        <button id="start-button" class="btn btn-coral btn-big" type="button"><svg class="icon"><use href="#i-play"/></svg>開始<kbd class="key">Enter</kbd></button>
+                    </div>
+                    <p id="setup-problem" class="setup-problem" role="alert"></p>
+                </section>
+            </div>
+        </main>
+
+        <!-- 遊戲中 -->
+        <main id="play" class="play" hidden>
+            <header class="play-top">
+                <p id="round-pill" class="pill pill-gold"></p>
+                <p id="turn-pill" class="pill pill-coral" aria-live="polite"></p>
+            </header>
+
+            <section class="seats-wrap" aria-labelledby="seats-title">
+                <h2 id="seats-title" class="seats-title">完成次數</h2>
+                <ol id="seats" class="seats"></ol>
+            </section>
+
+            <section id="stage" class="stage" data-phase="choose">
+                <div id="ask" class="ask">
+                    <h1 id="ask-title" class="ask-title"></h1>
+                    <p class="ask-sub">請直接點選一疊牌</p>
+                </div>
+                <h1 id="card-title" class="card-title"></h1>
+
+                <div class="decks">
+                    <button id="deck-truth" class="deck deck-truth" type="button" data-type="truth">
+                        <img src="assets/deck-truth.png" alt="" width="560" height="560">
+                        <span class="deck-label">真心話<kbd class="key">T</kbd></span>
+                    </button>
+                    <button id="deck-dare" class="deck deck-dare" type="button" data-type="dare">
+                        <img src="assets/deck-dare.png" alt="" width="560" height="560">
+                        <span class="deck-label">大冒險<kbd class="key">D</kbd></span>
+                    </button>
+                </div>
+
+                <div id="card-wrap" class="card-wrap" hidden>
+                    <article id="card" class="card" data-type="truth" aria-live="polite">
+                        <div class="card-face card-front">
+                            <p id="card-tag" class="card-tag"></p>
+                            <p id="card-text" class="card-text"></p>
+                            <p id="card-level" class="card-level"></p>
+                            <button id="report-button" class="card-report" type="button" title="這題有問題：到題庫管理改或刪（新分頁）" aria-label="這題有問題：到題庫管理改或刪（新分頁）" hidden><svg class="icon"><use href="#i-flag"/></svg>這題有問題</button>
+                        </div>
+                        <div class="card-face card-back" aria-hidden="true"><span></span></div>
+                    </article>
+                </div>
+
+            </section>
+
+            <footer class="play-actions">
+                <div id="card-actions" class="action-row">
+                    <button id="done-button" class="btn btn-mint act" type="button">完成（+1 分）<kbd class="key">Enter</kbd></button>
+                    <button id="swap-button" class="btn btn-gold act" type="button"><span id="swap-label">換一題（每人每局 1 次）</span><kbd class="key">S</kbd></button>
+                    <button id="refuse-button" class="btn btn-coral act" type="button"><span id="refuse-label">不敢做（去轉懲罰輪盤）</span><kbd class="key">X</kbd></button>
+                    <button id="next-button" class="btn btn-blue act" type="button">下一位<kbd class="key">N</kbd></button>
+                </div>
+            </footer>
+
+            <footer class="play-foot">
+                <p class="brand">真心話大冒險</p>
+                <div class="foot-tools">
+                    <button class="link-chip keys-open" type="button" data-keys-open><kbd>?</kbd>快速鍵</button>
+                    <button id="end-button" class="link-chip" type="button"><svg class="icon"><use href="#i-stop"/></svg>結束這局<kbd class="key">Q</kbd></button>
+                </div>
+            </footer>
+        </main>
+
+        <!-- 結算 -->
+        <main id="result" class="result" hidden>
+            <header class="result-top">
+                <p class="pill pill-coral">本局結束</p>
+            </header>
+            <div class="result-head">
+                <h1>完成次數排行</h1>
+                <p id="result-sub" class="result-sub"></p>
+            </div>
+            <section class="panel ranking-panel" aria-label="排行">
+                <ol id="ranking" class="ranking"></ol>
+            </section>
+            <section class="refuse-box" aria-labelledby="refuse-title">
+                <h2 id="refuse-title">最常不敢做</h2>
+                <p id="refuse-top" class="refuse-top"></p>
+            </section>
+            <footer class="result-actions">
+                <button id="again-button" class="btn btn-mint btn-big" type="button">再玩一局<kbd class="key">R</kbd></button>
+                <button id="back-setup" class="btn btn-blue btn-big" type="button">回設定<kbd class="key">Esc</kbd></button>
+            </footer>
+        </main>
+
+        <!-- 舊版自訂題目：匯入題庫 -->
+        <dialog id="legacy-dialog" class="dialog legacy-dialog" aria-labelledby="legacy-title">
+            <section id="legacy-ask" class="legacy-step">
+                <h2 id="legacy-title">你有 <span id="legacy-count"></span> 題自訂題目，要匯入題庫嗎？</h2>
+                <p>自訂題目改成放在題庫裡（題庫管理可以看、改、停用）。原本自訂題在每個尺度都抽得到，匯入後尺度一律是「朋友」，之後可以在題庫管理改；真心話沒有問號的會補上「？」，提到喝酒的會標成喝酒題。</p>
+                <p id="legacy-note" class="legacy-note" hidden></p>
+                <div class="dialog-actions">
+                    <button id="legacy-delete" class="btn btn-ghost" type="button">不要匯入，直接刪掉</button>
+                    <button id="legacy-later" class="btn btn-ghost" type="button">先不要<kbd class="key">Esc</kbd></button>
+                    <button id="legacy-import" class="btn btn-mint" type="button">匯入</button>
+                </div>
+            </section>
+            <section id="legacy-confirm" class="legacy-step" hidden>
+                <h2>確定刪掉 <span id="legacy-confirm-count"></span> 題自訂題目？</h2>
+                <p>刪掉後就找不回來了，題庫裡的題目不受影響。</p>
+                <div class="dialog-actions">
+                    <button id="legacy-cancel" class="btn btn-ghost" type="button">不要刪</button>
+                    <button id="legacy-confirm-delete" class="btn btn-coral" type="button">確定刪掉</button>
+                </div>
+            </section>
+            <section id="legacy-done" class="legacy-step" hidden>
+                <h2 id="legacy-done-title"></h2>
+                <p id="legacy-done-text"></p>
+                <ul id="legacy-errors" class="legacy-errors" hidden></ul>
+                <div class="dialog-actions">
+                    <button id="legacy-close" class="btn btn-ghost" type="button" hidden>關閉</button>
+                    <button id="legacy-reload" class="btn btn-mint" type="button" hidden>重新整理，用新題庫</button>
+                </div>
+            </section>
+        </dialog>
+
+        <!-- 結束確認 -->
+        <dialog id="quit-dialog" class="dialog" aria-labelledby="quit-title">
+            <form method="dialog">
+                <h2 id="quit-title">結束這局，看排行？</h2>
+                <p>目前的完成次數會拿來排名，題目紀錄也會存起來，下一局不重複。</p>
+                <div class="dialog-actions">
+                    <button value="cancel" class="btn btn-ghost">繼續玩<kbd class="key">Esc</kbd></button>
+                    <button value="end" class="btn btn-coral">結束並看排行<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 快速鍵一覽 -->
+        <dialog id="keys-dialog" class="dialog keys-dialog" aria-labelledby="keys-title">
+            <h2 id="keys-title">快速鍵</h2>
+            <div class="keys-grid">
+                <section>
+                    <h3>設定</h3>
+                    <p><kbd>Enter</kbd> 開始</p>
+                    <p>玩家名單的 ⠿ 把手：<kbd>↑</kbd> <kbd>↓</kbd> 調整順序</p>
+                </section>
+                <section>
+                    <h3>選牌</h3>
+                    <p><kbd>T</kbd> 或 <kbd>←</kbd> 真心話</p>
+                    <p><kbd>D</kbd> 或 <kbd>→</kbd> 大冒險</p>
+                </section>
+                <section>
+                    <h3>題卡翻開後</h3>
+                    <p><kbd>Enter</kbd> 完成（+1 分）</p>
+                    <p><kbd>S</kbd> 換一題</p>
+                    <p><kbd>X</kbd> 不敢做</p>
+                    <p><kbd>N</kbd> 下一位（不計分）</p>
+                </section>
+                <section>
+                    <h3>遊戲中</h3>
+                    <p><kbd>Q</kbd> 結束這局（再按 <kbd>Enter</kbd> 或 <kbd>Q</kbd> 看排行、<kbd>Esc</kbd> 繼續玩）</p>
+                </section>
+                <section>
+                    <h3>排行</h3>
+                    <p><kbd>R</kbd> 或 <kbd>Enter</kbd> 再玩一局</p>
+                    <p><kbd>Esc</kbd> 或 <kbd>S</kbd> 回設定</p>
+                </section>
+                <section>
+                    <h3>其他</h3>
+                    <p><kbd>?</kbd> 打開／關閉這個一覽</p>
+                    <p>開著注音輸入法也可以用。</p>
+                </section>
+            </div>
+            <form method="dialog" class="dialog-actions">
+                <button class="btn btn-gold">知道了<kbd class="key">Esc</kbd></button>
+            </form>
+        </dialog>
+
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>
