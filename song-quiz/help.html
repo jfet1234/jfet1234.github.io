@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>猜歌名操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="猜歌名">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟猜歌名</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>猜歌名操作說明</h1>
+            <p class="docs-intro">隨機播一小段歌，猜出歌名。歌曲從 YouTube 播放，播放時用唱片封面蓋住影片，公布答案才露出 MV。需要連上網路。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li>選歌曲來源：「從歌單出題」或「YouTube 隨機探索」（見下方），再勾選歌單：經典老歌、2000 年代、2010 年後、2020 年後、台語歌、粵語金曲、影視主題曲、男女對唱，或「我的歌單」。</li>
+                    <li>選作答方式、題數（5～20 題）、每次播幾秒（3～15 秒）與從哪裡開始播。</li>
+                    <li>按「開始」。每題載入好之後按「播放片段」，時間到會自動停。還猜不出來可以「重複」「繼續播」或「換一段」（見下方）。</li>
+                    <li>作答後公布答案並播放 MV。預設「答完之後：自動播下一首」，停 2 秒讓你看答案，接著自動換下一首並開始播；想把這首聽完就按「停在這題」。設定改成「停在答案」時，自己按「下一題」。全部答完會列出每首歌的結果，點歌名可以到 YouTube 聽完整首。</li>
+                </ol>
+            </section>
+            <section id="modes" class="doc-section">
+                <h2>三種作答方式</h2>
+                <ul>
+                    <li><strong>四選一</strong>：從四個歌名裡選。錯誤選項優先從同一個歌單挑，不會太好猜。</li>
+                    <li><strong>自己打字</strong>：每題可以猜 3 次。空白、標點、大小寫、全半形都不計較；4 個字以上的歌名可以錯 1 個字，8 個字以上可以錯 2 個字。括號裡的副標可以不打。</li>
+                    <li><strong>主持人公布</strong>：聚會用。一台裝置接喇叭放歌，大家搶答；主持人按「公布答案」後，再按「有人猜對」或「沒人猜對」。</li>
+                </ul>
+            </section>
+            <section id="listen" class="doc-section">
+                <h2>還猜不出來時</h2>
+                <ul>
+                    <li><strong>↻ 重複</strong>：重播剛剛那一段，不扣分，想聽幾次都可以。</li>
+                    <li><strong>→ 繼續播</strong>：從剛剛停下的地方接著往下播一段（一樣長），像是接著聽下一句。扣 1 分，每題最多 3 次；播到歌曲結尾就不能再按。</li>
+                    <li><strong>⇄ 換一段</strong>：跳到這首歌裡還沒聽過的另一個段落（例如從主歌跳到副歌），扣 1 分，每題最多 3 次。</li>
+                </ul>
+                <p>按了「繼續播」或「換一段」之後，「重複」播的是最新的那一段。按鈕下方會顯示「答對可得幾分」與已經用了哪些輔助。公布答案時，MV 從最後聽的那一段接著放。</p>
+            </section>
+            <section id="score" class="doc-section">
+                <h2>提示與計分</h2>
+                <ul>
+                    <li>答對得 3 分；每用一次提示扣 1 分，答對最少還有 1 分。答錯或放棄 0 分。</li>
+                    <li>「提示」第一次顯示歌手，第二次顯示歌名字數與第一個字。</li>
+                    <li>「繼續播」「換一段」也各算一次提示；「重複」不扣分。</li>
+                    <li>每種題數各記一個最佳分數；提早按「結束這局」的局不列入紀錄。</li>
+                    <li>出過的歌會記下來，之後的局先出沒出過的；全部出過才重新洗牌。</li>
+                </ul>
+            </section>
+            <section id="explore" class="doc-section">
+                <h2>YouTube 隨機探索</h2>
+                <p>選「YouTube 隨機探索」時，出的歌都不在內建歌庫或我的歌單裡，每局都不一樣：</p>
+                <ol>
+                    <li>從勾選的歌單隨機挑幾首當起點，讀 YouTube 為每首歌產生的「合輯（Mix）」，裡面大約有 50 首相關的歌。</li>
+                    <li>從合輯裡隨機挑沒出過的影片，用影片標題判斷歌名與歌手。每個起點最多取三分之一，整局會混到不同風格。</li>
+                    <li>翻唱、現場版、伴奏、KTV、鋼琴版、合輯、反應影片等不出題；不能嵌入、短於 1 分半或長於 10 分鐘的影片會自動換掉。</li>
+                </ol>
+                <p>勾哪些歌單決定風格：只勾台語歌就會找到比較多台語歌，只勾 2010 年後就偏近年的歌。開始前要等幾秒找歌。</p>
+                <p>歌名是從影片標題判斷的，偶爾會不準；公布答案時會一起顯示原本的影片標題。遇到喜歡的歌可以按「加入我的歌單」，歌名不對可以在設定畫面的「我的歌單」修改。</p>
+            </section>
+            <section id="from" class="doc-section">
+                <h2>從哪裡開始播</h2>
+                <p>「隨機段落」從整首歌 25%～70% 之間隨機挑一段，避開前奏與 MV 開頭的戲劇橋段，通常會聽到主歌或副歌。「從頭」從影片開頭播，前奏很長或 MV 有開場劇情時會比較難。我的歌單可以替每首歌指定開始時間，指定了就照它播。</p>
+            </section>
+            <section id="custom" class="doc-section">
+                <h2>我的歌單</h2>
+                <p>打開「我的歌單」，一行一首，用 <code>|</code> 隔開：</p>
+                <pre><code>https://youtu.be/DYptgVvkVLQ | 晴天 | 周杰倫
+https://www.youtube.com/watch?v=bu7nU9Mhpyo | 告白氣球 | 周杰倫 | 1:10</code></pre>
+                <ul>
+                    <li>第一欄是影片網址（watch、youtu.be、shorts 都可以）或 11 碼影片 ID；第二欄是歌名（答案）；歌手與開始時間可以省略。</li>
+                    <li>開始時間寫成 <code>1:10</code> 或秒數，也可以直接用網址裡的 <code>t=70</code>。</li>
+                    <li>最多 300 首。按「儲存我的歌單」才會保存，第一次儲存會自動勾選「我的歌單」。</li>
+                </ul>
+            </section>
+            <section id="import" class="doc-section">
+                <h2>匯入 YouTube 播放清單</h2>
+                <p>在「從 YouTube 播放清單匯入」貼上含 <code>list=</code> 的網址，按「匯入」。清單要是「公開」或「不公開」，私人清單讀不到。匯入會：</p>
+                <ul>
+                    <li>把每支影片加到文字框，歌名從影片標題猜（例如「周杰倫【晴天】Official MV」會變成「晴天」）。網友上傳的標題常常歌手和歌名黏在一起，打字作答時任一段都算對，但最好還是改成乾淨的歌名。</li>
+                    <li>自動略過不允許在別的網站播放的影片，以及已經在歌單裡的影片。</li>
+                    <li>不會自動儲存：確認或修改歌名後，再按「儲存我的歌單」。</li>
+                </ul>
+            </section>
+            <section id="trouble" class="doc-section">
+                <h2>播不出來時</h2>
+                <ul>
+                    <li><strong>網址會自動從 127.0.0.1 換成 localhost</strong>：YouTube 不讓多數唱片公司的 MV 嵌在用 IP 位址開的網頁裡，同一個本機服務改用 localhost 開就能播。因為網址不同，這一頁的深淺色設定要另外切一次。</li>
+                    <li>有影片被下架或改成不能嵌入時，會自動換一首並記下來，之後不再出。</li>
+                    <li>顯示「連不上 YouTube」時，確認網路後按「重試」。</li>
+                    <li>有些影片會先播廣告，廣告期間片段會晚一點開始，封面一樣蓋著。</li>
+                </ul>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <p>桌機上每個按鈕旁邊都標著它的按鍵；遊戲中按 <kbd>?</kbd> 可以打開完整的快速鍵表。</p>
+                <ul>
+                    <li><strong>聽歌</strong>：空白鍵 播放／重複；C 繼續播；N 換一段；H 提示。</li>
+                    <li><strong>作答</strong>：1～4 選答案（四選一）；/ 跳到輸入框、Enter 送出、Esc 離開輸入框、G 放棄（打字）；A 公布答案、O 有人猜對、X 沒人猜對（主持人）。</li>
+                    <li><strong>換題</strong>：Enter 或 → 下一題（自動播下一首倒數時是馬上換）；S 停在這題；Q 結束這局。</li>
+                    <li><strong>設定與結算</strong>：設定畫面按 Enter 開始；結算畫面按 Enter 再玩一局、B 回到設定。</li>
+                </ul>
+                <p>游標在輸入框裡時，字母鍵是打字用的，不會觸發快速鍵；按 Esc 離開輸入框後才有作用。手機與平板直接點按鈕即可。</p>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>歌單勾選、玩法、我的歌單、出過的歌、不能播放的歌、最佳分數、是否用手機作答與玩家名單都存在這個瀏覽器（localStorage），不會上傳。進行中的局不保存。播放時瀏覽器會直接向 YouTube 讀取影片，匯入播放清單時會向 YouTube 查影片標題。</p>
+            </section>
+        </main>
+    </body>
+</html>

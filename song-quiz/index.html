@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#f5f6f2">
+        <meta name="referrer" content="strict-origin-when-cross-origin">
+        <title>猜歌名</title>
+        <script>
+            // YouTube 會擋「用 IP 開的網頁」嵌入多數唱片公司的 MV（錯誤 150），同一個本機服務改用 localhost 開就能播。
+            if (location.hostname === "127.0.0.1") {
+                location.replace(location.href.replace("//127.0.0.1", "//localhost"));
+            }
+        </script>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="猜歌名">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup">
+        <header class="topbar">
+            <h1>猜歌名</h1>
+            <a class="ghost" href="help.html">說明</a>
+            <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+        </header>
+
+        <main id="setup" class="setup">
+            <p class="lead">隨機播一小段歌，猜出歌名。歌曲從 YouTube 播放，需要連上網路。</p>
+
+            <div class="setup-col setup-left">
+                <section class="panel" aria-labelledby="cats-title">
+                    <div class="panel-head">
+                        <h2 id="cats-title">歌單</h2>
+                        <div class="panel-actions">
+                            <button id="all-cats" class="link-button" type="button">全選</button>
+                            <button id="clear-cats" class="link-button" type="button">清除</button>
+                        </div>
+                    </div>
+                    <div id="source-list" class="segmented source-list" role="radiogroup" aria-label="歌曲來源"></div>
+                    <div id="cat-list" class="chip-list"></div>
+                    <p id="pool-info" class="muted small" aria-live="polite"></p>
+                </section>
+
+                <details id="custom-panel" class="panel custom-panel">
+                    <summary><h2>我的歌單</h2><span id="custom-count" class="muted small"></span></summary>
+                    <p class="muted small">一行一首：<code>YouTube 網址 | 歌名 | 歌手 | 開始時間</code>。歌手與開始時間可以省略，開始時間寫成 <code>1:05</code>，也可以直接用網址裡的 <code>t=65</code>。</p>
+                    <textarea id="custom-input" rows="7" spellcheck="false" placeholder="例如：&#10;https://youtu.be/DYptgVvkVLQ | 晴天 | 周杰倫&#10;https://www.youtube.com/watch?v=bu7nU9Mhpyo | 告白氣球 | 周杰倫 | 1:10"></textarea>
+                    <div class="import-row">
+                        <label class="field">
+                            <span>從 YouTube 播放清單匯入</span>
+                            <input id="playlist-input" type="url" inputmode="url" autocomplete="off" placeholder="貼上播放清單網址（含 list=）">
+                        </label>
+                        <button id="playlist-button" class="secondary-button" type="button">匯入</button>
+                    </div>
+                    <p class="muted small">匯入會把清單裡的歌加到上面的文字框，歌名從影片標題猜，不一定準；確認或修改後再按「儲存」。</p>
+                    <div class="custom-actions">
+                        <span id="custom-status" class="muted small" aria-live="polite"></span>
+                        <button id="custom-save" class="secondary-button" type="button">儲存我的歌單</button>
+                    </div>
+                </details>
+
+                <section id="phone-panel" class="panel phone-panel" aria-labelledby="phone-title">
+                    <div class="panel-head">
+                        <h2 id="phone-title">手機連線</h2>
+                        <button id="phone-mode" class="switch" type="button" role="switch" aria-checked="false"><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>用手機作答</button>
+                    </div>
+                    <p id="phone-none" class="muted small phone-note">開了之後每個人用自己的手機同時作答、各自計分，歌只在這台播；主持人公布模式時手機變成搶答按鈕。</p>
+                    <div id="phone-on" class="phone-body" hidden>
+                        <div id="phone-ready" class="phone-ready" hidden>
+                            <div id="qr-box" class="qr-box"></div>
+                            <p id="joined-count" class="joined-count"></p>
+                            <p id="qr-url" class="qr-url muted"></p>
+                        </div>
+                        <div id="phone-off" class="phone-off" hidden>
+                            <button id="party-launch" class="secondary-button" type="button">啟動手機連線</button>
+                            <p class="muted phone-off-note">手機要從聚會手機服務（8769）開這一頁才連得上；按了會換過去，設定一起帶過去。</p>
+                            <p id="party-message" class="small party-message" role="alert"></p>
+                        </div>
+                        <div class="roster-box">
+                            <div class="roster-head">
+                                <h3 id="player-title">玩家名單</h3>
+                                <span id="player-note" class="muted small"></span>
+                                <button id="add-player" class="link-button" type="button">＋ 加玩家</button>
+                            </div>
+                            <div id="player-list" class="player-list" aria-labelledby="player-title"></div>
+                            <p id="phone-hint" class="muted small phone-note">一個名字一支手機。手機掃 QR code 點自己的名字；名單裡沒有就在手機上輸入名字加入（開始前才收）。</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="setup-col setup-right">
+                <section class="panel" aria-labelledby="rules-title">
+                    <h2 id="rules-title">玩法</h2>
+                    <div class="rule">
+                        <h3 id="mode-title">作答方式</h3>
+                        <div id="mode-list" class="segmented" role="radiogroup" aria-labelledby="mode-title"></div>
+                        <p id="mode-info" class="muted small"></p>
+                    </div>
+                    <div class="rule">
+                        <h3 id="count-title">題數</h3>
+                        <div id="count-list" class="segmented" role="radiogroup" aria-labelledby="count-title"></div>
+                    </div>
+                    <div class="rule">
+                        <h3 id="clip-title">每次播幾秒</h3>
+                        <div id="clip-list" class="segmented" role="radiogroup" aria-labelledby="clip-title"></div>
+                    </div>
+                    <div class="rule">
+                        <h3 id="from-title">從哪裡開始播</h3>
+                        <div id="from-list" class="segmented" role="radiogroup" aria-labelledby="from-title"></div>
+                    </div>
+                    <div class="rule">
+                        <h3 id="after-title">答完之後</h3>
+                        <div id="after-list" class="segmented" role="radiogroup" aria-labelledby="after-title"></div>
+                        <p id="after-info" class="muted small"></p>
+                    </div>
+                </section>
+                <div class="start-bar">
+                    <p id="best-info" class="muted small"></p>
+                    <button id="start-button" class="start-button" type="button">開始</button>
+            </div>
+            <p class="keys">
+                <span><kbd>Enter</kbd> 開始</span>
+                <button class="link-button shortcut-open" type="button"><kbd>?</kbd> 全部快速鍵</button>
+            </p>
+            </div>
+        </main>
+
+        <section id="play" class="play" aria-label="猜歌中" hidden>
+            <div class="play-bar">
+                <span id="play-progress" class="play-progress"></span>
+                <button id="report-button" class="link-button report-button" type="button" title="這題有問題：到題庫管理改或刪（新分頁）" aria-label="這題有問題：到題庫管理改或刪（新分頁）" hidden>這題有問題</button>
+                <span id="play-score-box" class="play-score">得分 <strong id="play-score">0</strong></span>
+                <button class="ghost shortcut-open key-only" type="button" aria-label="快速鍵說明">快速鍵 <kbd class="key">?</kbd></button>
+                <button id="end-button" class="ghost" type="button">結束這局 <kbd class="key">Q</kbd></button>
+            </div>
+
+            <div class="stage" id="stage" data-status="loading">
+                <div class="player-box">
+                    <div id="yt-player"></div>
+                </div>
+                <div class="cover" id="cover">
+                    <div class="disc" aria-hidden="true">
+                        <svg class="disc-progress" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" pathLength="100"/></svg>
+                        <span class="disc-label"></span>
+                    </div>
+                    <p id="stage-status" class="stage-status" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <div id="controls" class="controls">
+                <button id="play-button" class="play-button" type="button" disabled><span id="play-label">▶ 播放片段</span> <kbd class="key">空白</kbd></button>
+                <button id="continue-button" class="secondary-button" type="button" disabled>→ 繼續播 <kbd class="key">C</kbd></button>
+                <button id="jump-button" class="secondary-button" type="button" disabled>⇄ 換一段 <kbd class="key">N</kbd></button>
+                <button id="hint-button" class="secondary-button" type="button" disabled>提示 <kbd class="key">H</kbd></button>
+                <p id="worth" class="worth muted small" aria-live="polite"></p>
+            </div>
+            <p id="hints" class="hints" aria-live="polite"></p>
+
+            <div id="answer-choice" class="answer choice-grid" hidden></div>
+
+            <form id="answer-type" class="answer type-form" hidden>
+                <label class="sr-only" for="guess-input">歌名</label>
+                <input id="guess-input" type="text" autocomplete="off" enterkeyhint="send" placeholder="輸入歌名（按 / 跳到這裡）">
+                <button class="primary-button" type="submit">送出 <kbd class="key">Enter</kbd></button>
+                <button id="give-up" class="secondary-button" type="button">放棄 <kbd class="key">G</kbd></button>
+                <p id="type-info" class="muted small" aria-live="polite"></p>
+            </form>
+
+            <div id="answer-host" class="answer host-box" hidden>
+                <p id="host-note" class="muted small">大家搶答，主持人按「公布答案」後判定有沒有人猜對。</p>
+                <button id="host-reveal" class="primary-button" type="button">公布答案 <kbd class="key">A</kbd></button>
+            </div>
+
+            <section id="party-board" class="party-board" aria-labelledby="party-title" hidden>
+                <div class="party-head">
+                    <h3 id="party-title">大家的作答</h3>
+                    <span id="party-count" class="muted small" aria-live="polite"></span>
+                </div>
+                <ol id="buzz-list" class="buzz-list" aria-label="搶答順序" hidden></ol>
+                <ul id="party-list" class="party-list"></ul>
+            </section>
+
+            <div id="reveal" class="reveal" hidden>
+                <p id="reveal-result" class="reveal-result"></p>
+                <p class="reveal-title"><span id="reveal-title"></span><small id="reveal-artist"></small></p>
+                <p id="reveal-video" class="reveal-video muted small" hidden></p>
+                <div id="judge-players" class="judge-players" role="group" aria-label="誰答對（可以選好幾個）" hidden></div>
+                <div id="host-judge" class="host-judge" hidden>
+                    <button id="judge-wrong" class="secondary-button" type="button">沒人猜對 <kbd class="key">X</kbd></button>
+                    <button id="judge-right" class="primary-button" type="button"><span id="judge-right-label">有人猜對</span> <kbd class="key">O</kbd></button>
+                </div>
+                <div id="auto-next" class="auto-next" hidden>
+                    <span class="auto-bar" aria-hidden="true"><span id="auto-fill"></span></span>
+                    <span id="auto-text"></span>
+                    <button id="stay-button" class="link-button" type="button">停在這題 <kbd class="key">S</kbd></button>
+                </div>
+                <div id="reveal-actions" class="reveal-actions">
+                    <a id="reveal-link" class="link-button" target="_blank" rel="noopener">在 YouTube 開啟</a>
+                    <button id="keep-button" class="link-button" type="button" hidden>＋ 加入我的歌單</button>
+                    <button id="next-button" class="start-button" type="button"><span id="next-label">下一題</span> <kbd class="key">Enter</kbd></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="review" class="review" aria-labelledby="review-title" hidden>
+            <h2 id="review-title">這局結束</h2>
+            <p id="review-summary" class="review-summary"></p>
+            <p id="review-best" class="muted small"></p>
+            <ol id="review-rank" class="review-rank" aria-label="玩家排名" hidden></ol>
+            <ol id="review-list" class="review-list"></ol>
+            <div class="review-actions">
+                <button id="back-button" class="secondary-button" type="button">回到設定 <kbd class="key">B</kbd></button>
+                <button id="again-button" class="start-button" type="button">再玩一局 <kbd class="key">Enter</kbd></button>
+            </div>
+        </section>
+
+        <dialog id="shortcut-panel" class="shortcut-panel" aria-labelledby="shortcut-title">
+            <div class="shortcut-head">
+                <h2 id="shortcut-title">快速鍵</h2>
+                <button id="shortcut-close" class="ghost" type="button">關閉 <kbd class="key">Esc</kbd></button>
+            </div>
+            <div class="shortcut-groups">
+                <section>
+                    <h3>聽歌</h3>
+                    <dl>
+                        <dt><kbd>空白鍵</kbd></dt><dd>播放片段／重複這段</dd>
+                        <dt><kbd>C</kbd></dt><dd>繼續播（接著往下）</dd>
+                        <dt><kbd>N</kbd></dt><dd>換一段</dd>
+                        <dt><kbd>H</kbd></dt><dd>提示</dd>
+                    </dl>
+                </section>
+                <section>
+                    <h3>作答</h3>
+                    <dl>
+                        <dt><kbd>1</kbd>～<kbd>4</kbd></dt><dd>選答案（四選一）</dd>
+                        <dt><kbd>/</kbd></dt><dd>跳到輸入框（打字）</dd>
+                        <dt><kbd>Enter</kbd></dt><dd>送出（在輸入框裡）</dd>
+                        <dt><kbd>Esc</kbd></dt><dd>離開輸入框，回到快速鍵</dd>
+                        <dt><kbd>G</kbd></dt><dd>放棄這題（打字）</dd>
+                        <dt><kbd>A</kbd></dt><dd>公布答案（主持人）</dd>
+                        <dt><kbd>O</kbd>／<kbd>X</kbd></dt><dd>有人猜對／沒人猜對（主持人）</dd>
+                    </dl>
+                </section>
+                <section>
+                    <h3>換題與其他</h3>
+                    <dl>
+                        <dt><kbd>Enter</kbd> 或 <kbd>→</kbd></dt><dd>下一題（自動播下一首倒數時是馬上播）</dd>
+                        <dt><kbd>S</kbd></dt><dd>停在這題，不自動播下一首</dd>
+                        <dt><kbd>Q</kbd></dt><dd>結束這局</dd>
+                        <dt><kbd>Enter</kbd></dt><dd>開始（設定畫面）／再玩一局（結算畫面）</dd>
+                        <dt><kbd>B</kbd></dt><dd>回到設定（結算畫面）</dd>
+                        <dt><kbd>?</kbd></dt><dd>打開這張表</dd>
+                    </dl>
+                </section>
+            </div>
+            <p class="muted small">游標在輸入框裡時，字母鍵是打字用的；按 <kbd>Esc</kbd> 離開輸入框後快速鍵才有作用。</p>
+        </dialog>
+
+        <div id="import-player" class="import-player" aria-hidden="true"></div>
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>
