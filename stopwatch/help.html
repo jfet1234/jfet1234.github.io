@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>碼表操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="碼表">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟碼表</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>碼表操作說明</h1>
+            <p class="docs-intro">用鍵盤或按鈕計時，可記錄每一圈，並在五種外觀之間切換。</p>
+            <section id="keys" class="doc-section">
+                <h2>鍵盤操作</h2>
+                <ul>
+                    <li><strong>空白鍵</strong>：開始／停止。焦點停在任何按鈕上時，空白鍵一樣只切換碼表。</li>
+                    <li><strong>L</strong>：計圈（計時中才有作用）。</li>
+                    <li><strong>R</strong>：重設（停止後才有作用，避免計時中誤按）。</li>
+                    <li><strong>1～5</strong>：切換外觀；外觀列也可以用方向鍵切換。</li>
+                </ul>
+            </section>
+            <section id="skins" class="doc-section">
+                <h2>五種外觀</h2>
+                <ul>
+                    <li><strong>極簡</strong>：大字數字，下方顯示本圈時間，跟著工具中心的淺色／深色主題。</li>
+                    <li><strong>液晶</strong>：七段顯示器，左上 RUN 亮起代表計時中。</li>
+                    <li><strong>指針</strong>：大針一分鐘一圈，下方小錶盤三十分鐘一圈。</li>
+                    <li><strong>翻牌</strong>：分、秒以翻牌顯示，百分秒在下方。</li>
+                    <li><strong>霓虹</strong>：發光數字，外圈是這一分鐘的進度。</li>
+                </ul>
+            </section>
+            <section id="laps" class="doc-section">
+                <h2>計圈紀錄</h2>
+                <p>最上面一列是進行中的這一圈。兩圈以上時，單圈最快與最慢會另外標示。</p>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>時間、計圈與選的外觀存在這個瀏覽器（localStorage）。計時中重新整理或關掉分頁再打開，時間會接著算。無痕模式下不會保存，但仍可正常計時。</p>
+            </section>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>碼表</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="碼表">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <h1>碼表</h1>
+            <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+        </header>
+
+        <main>
+            <nav class="skins" aria-label="外觀風格">
+                <div id="skin-list" class="skin-list" role="radiogroup" aria-label="外觀風格"></div>
+            </nav>
+
+            <section id="stage" class="stage" data-skin="minimal" data-running="false" aria-label="碼表">
+                <!-- 五種外觀共用同一份時間，只顯示目前選的那一種。 -->
+                <div class="face face-minimal" data-face="minimal">
+                    <div class="minimal-readout"><span data-clock>00:00</span><span class="minimal-centis">.<span data-centis>00</span></span></div>
+                    <div class="minimal-lap">本圈 <span data-current-lap>00:00.00</span></div>
+                </div>
+
+                <div class="face face-lcd" data-face="lcd">
+                    <div class="lcd-panel">
+                        <div class="lcd-labels"><span class="lcd-run">RUN</span><span>STOPWATCH</span><span data-lcd-lap>LAP 00</span></div>
+                        <div class="lcd-digits" data-lcd-digits aria-hidden="true"></div>
+                    </div>
+                </div>
+
+                <div class="face face-analog" data-face="analog">
+                    <svg class="analog-dial" viewBox="0 0 200 200" aria-hidden="true">
+                        <circle class="dial-rim" cx="100" cy="100" r="96"/>
+                        <g data-analog-ticks></g>
+                        <g class="subdial">
+                            <circle cx="100" cy="134" r="22"/>
+                            <g data-analog-subticks></g>
+                            <line data-minute-hand x1="100" y1="134" x2="100" y2="117"/>
+                        </g>
+                        <text class="dial-readout" x="100" y="78" text-anchor="middle" data-analog-readout>00:00.00</text>
+                        <g data-second-hand>
+                            <line class="second-hand" x1="100" y1="112" x2="100" y2="12"/>
+                            <circle class="second-tail" cx="100" cy="112" r="2.6"/>
+                        </g>
+                        <circle class="dial-cap" cx="100" cy="100" r="4.5"/>
+                    </svg>
+                </div>
+
+                <div class="face face-flip" data-face="flip">
+                    <div class="flip-row" data-flip-row aria-hidden="true"></div>
+                    <div class="flip-centis">.<span data-centis>00</span></div>
+                </div>
+
+                <div class="face face-neon" data-face="neon">
+                    <svg class="neon-ring" viewBox="0 0 200 200" aria-hidden="true">
+                        <circle class="neon-track" cx="100" cy="100" r="88"/>
+                        <circle class="neon-progress" data-neon-progress cx="100" cy="100" r="88" pathLength="1000"/>
+                    </svg>
+                    <div class="neon-readout"><span data-clock>00:00</span><small>.<span data-centis>00</span></small></div>
+                </div>
+
+                <p class="sr-only" aria-live="polite" id="status-live"></p>
+            </section>
+
+            <div class="controls">
+                <button id="secondary-button" class="round secondary" type="button" disabled>計圈</button>
+                <button id="primary-button" class="round primary" type="button">開始</button>
+            </div>
+
+            <p class="keys">
+                <span><kbd>空白鍵</kbd> 開始／停止</span>
+                <span><kbd>L</kbd> 計圈</span>
+                <span><kbd>R</kbd> 重設</span>
+                <span><kbd>1</kbd>～<kbd>5</kbd> 換風格</span>
+            </p>
+
+            <section class="laps" aria-labelledby="laps-title">
+                <div class="laps-head">
+                    <h2 id="laps-title">計圈紀錄</h2>
+                    <span id="lap-count" class="muted">尚無紀錄</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th scope="col">圈</th><th scope="col">單圈</th><th scope="col">總計</th></tr>
+                    </thead>
+                    <tbody id="lap-body"></tbody>
+                </table>
+            </section>
+        </main>
+    </body>
+</html>
