@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#f5f6f2">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="拍攝小抄">
+        <title>拍攝小抄</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="scenes.js" defer></script>
+        <script src="views.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+    </head>
+    <body>
+        <header class="bar">
+            <h1>拍攝小抄 <small>iPhone 18 Pro 內建相機</small></h1>
+            <div class="bar-actions">
+                <a class="link" href="help.html">說明</a>
+                <button class="link" type="button" data-theme-toggle>切換深色</button>
+            </div>
+        </header>
+
+        <nav id="scenes" class="scenes" aria-label="情境"></nav>
+
+        <main class="layout">
+            <section class="cam-wrap" aria-label="相機畫面示意">
+                <div class="cam" id="cam">
+                    <div class="status" id="status"></div>
+                    <div class="vf" id="vf">
+                        <svg id="view" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+                        <div class="grid3" aria-hidden="true"></div>
+                        <div class="box" id="box"><span class="lock" id="lock">AE/AF 鎖定</span></div>
+                        <div class="hist" id="hist" aria-hidden="true"></div>
+                    </div>
+                    <div class="zooms" id="zooms"></div>
+                    <div class="macro" id="macro" aria-hidden="true"></div>
+                    <div class="bottom">
+                        <div class="modes"><span>慢動作</span><span>影片</span><span class="on">照片</span><span>人像</span><span>全景</span></div>
+                        <div class="shutter-row"><div class="thumb"></div><div class="shutter" id="shutter"><i></i></div><div class="flip"></div></div>
+                    </div>
+                    <div class="sheet" id="sheet"><div class="grab"></div><div class="sheet-grid" id="sheet-grid"></div></div>
+                    <div class="dial" id="dial"></div>
+                </div>
+            </section>
+
+            <section class="guide" aria-live="polite">
+                <article class="step-card">
+                    <div class="step-meta"><span id="scene-name"></span><span id="step-no"></span></div>
+                    <h2 id="step-title"></h2>
+                    <p id="step-body"></p>
+                    <p class="tip" id="step-tip"></p>
+                    <div class="dots" id="dots"></div>
+                </article>
+                <div class="nav">
+                    <button id="prev" type="button" aria-keyshortcuts="ArrowLeft">上一步</button>
+                    <button id="next" class="primary" type="button" aria-keyshortcuts="ArrowRight">下一步</button>
+                </div>
+                <ol class="step-list" id="step-list"></ol>
+            </section>
+
+            <section class="info">
+                <p class="summary" id="summary"></p>
+                <h3>要帶的</h3>
+                <ul class="gear" id="gear"></ul>
+                <h3>拍壞了怎麼辦</h3>
+                <dl class="mistakes" id="mistakes"></dl>
+            </section>
+        </main>
+    </body>
+</html>

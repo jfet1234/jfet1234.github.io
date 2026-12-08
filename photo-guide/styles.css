@@ -1,0 +1,841 @@
+/* 拍攝小抄：頁面用工具中心的 --hub-*，相機畫面用 --hub-photo-*（深淺主題共用，相機本來就是黑底）。 */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--hub-bg);
+    color: var(--hub-text);
+    font-family: var(--hub-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--hub-focus);
+    outline-offset: 2px;
+}
+
+/* 頂列 */
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--hub-line);
+    background: var(--hub-header);
+}
+
+.back,
+.link {
+    color: var(--hub-accent);
+    text-decoration: none;
+    font-size: 14px;
+    background: none;
+    border: 0;
+    padding: 4px 2px;
+}
+
+.bar h1 {
+    margin: 0;
+    font-size: 18px;
+    flex: 1;
+}
+
+.bar h1 small {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--hub-muted);
+    margin-left: 6px;
+}
+
+.bar-actions {
+    display: flex;
+    gap: 12px;
+}
+
+/* 情境列 */
+.scenes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 20px;
+}
+
+.chip {
+    border: 1px solid var(--hub-line);
+    background: var(--hub-surface);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.chip:hover {
+    border-color: var(--hub-line-strong);
+}
+
+.chip.on {
+    background: var(--hub-photo-yellow);
+    border-color: var(--hub-photo-yellow);
+    color: var(--hub-photo-on-yellow);
+    font-weight: 600;
+}
+
+/* 版面：電腦三欄（相機｜步驟｜說明），一個畫面放完 */
+.layout {
+    display: grid;
+    grid-template-columns: auto minmax(340px, 1fr) minmax(280px, 0.9fr);
+    gap: 20px;
+    padding: 0 20px 16px;
+    align-items: start;
+}
+
+/* ---------- 相機 ---------- */
+.cam {
+    --cam-h: clamp(520px, calc(100vh - 150px), 700px);
+    position: relative;
+    height: var(--cam-h);
+    aspect-ratio: 9 / 18;
+    border-radius: 34px;
+    overflow: hidden;
+    background: var(--hub-photo-cam);
+    color: var(--hub-photo-ink);
+    border: 1px solid var(--hub-photo-dial-line);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.cam svg.i {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.status {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 14px 8px 0;
+    z-index: 5;
+    background: var(--hub-photo-cam);
+}
+
+.st {
+    position: relative;
+    width: 36px;
+    height: 38px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+
+.st .ico {
+    width: 22px;
+    height: 22px;
+}
+
+.st .num {
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: -0.3px;
+}
+
+.st .num.small {
+    font-size: 11px;
+}
+
+.st .sub {
+    width: 10px;
+    height: 10px;
+    margin-top: 2px;
+}
+
+.st.on {
+    color: var(--hub-photo-yellow);
+}
+
+.vf {
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    bottom: 150px;
+    overflow: hidden;
+}
+
+.vf > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.grid3 {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, transparent calc(33.33% - 0.5px), var(--hub-photo-grid) 33.33%, transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), var(--hub-photo-grid) 66.66%, transparent calc(66.66% + 0.5px)),
+        linear-gradient(transparent calc(33.33% - 0.5px), var(--hub-photo-grid) 33.33%, transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), var(--hub-photo-grid) 66.66%, transparent calc(66.66% + 0.5px));
+}
+
+.box {
+    position: absolute;
+    width: 72px;
+    height: 72px;
+    border: 1.5px solid var(--hub-photo-yellow);
+    transform: translate(-50%, -50%);
+    display: none;
+}
+
+.box.show {
+    display: block;
+}
+
+.lock {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--hub-photo-yellow);
+    color: var(--hub-photo-on-yellow);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    display: none;
+}
+
+.lock.show {
+    display: block;
+}
+
+.hist {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 96px;
+    height: 54px;
+    border-radius: 8px;
+    background: var(--hub-photo-overlay);
+    display: none;
+    padding: 6px;
+}
+
+.hist.show {
+    display: block;
+}
+
+.zooms {
+    position: absolute;
+    bottom: 158px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 4px;
+    z-index: 3;
+}
+
+.zm {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    text-shadow: 0 1px 3px var(--hub-photo-overlay);
+}
+
+.zm.on {
+    color: var(--hub-photo-yellow);
+    background: var(--hub-photo-zoom-on);
+    text-shadow: none;
+}
+
+.macro {
+    position: absolute;
+    left: 16px;
+    bottom: 160px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--hub-photo-yellow);
+    background: var(--hub-photo-zoom-on);
+    color: var(--hub-photo-yellow);
+    padding: 8px;
+    z-index: 3;
+    display: none;
+}
+
+.macro.show {
+    display: block;
+}
+
+.bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 150px;
+    background: var(--hub-photo-cam);
+    z-index: 3;
+}
+
+.modes {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--hub-photo-muted);
+    padding-top: 14px;
+}
+
+.modes .on {
+    color: var(--hub-photo-yellow);
+    font-weight: 600;
+}
+
+.shutter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 30px 0;
+}
+
+.thumb {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    background: var(--hub-photo-btn-2);
+}
+
+.flip {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--hub-photo-btn-2);
+}
+
+.shutter {
+    position: relative;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 4px solid var(--hub-photo-ink);
+    display: grid;
+    place-items: center;
+}
+
+.shutter i {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--hub-photo-ink);
+}
+
+/* 控制面板（照實機截圖：毛玻璃、三欄、14 顆） */
+.sheet {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 94px;
+    bottom: 8px;
+    z-index: 6;
+    border-radius: 34px;
+    background: var(--hub-photo-sheet);
+    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+    backdrop-filter: blur(22px) saturate(1.2);
+    border: 1px solid var(--hub-photo-sheet-line);
+    padding: 10px 12px 0;
+    transform: translateY(105%);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sheet.show {
+    transform: none;
+}
+
+.grab {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--hub-photo-muted);
+    margin: 0 auto 14px;
+}
+
+.sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: clamp(6px, 1.4vh, 14px);
+}
+
+.cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    letter-spacing: 0.5px;
+}
+
+.btn {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--hub-photo-btn);
+    display: grid;
+    place-items: center;
+}
+
+.btn .ico {
+    width: 24px;
+    height: 24px;
+}
+
+.btn .txt {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.05;
+    text-align: center;
+}
+
+.btn.on {
+    color: var(--hub-photo-yellow);
+}
+
+/* 轉盤（照實機的對焦截圖：深色底部面板、‹ 標題 A、點點刻度） */
+.dial {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    min-height: 150px;
+    z-index: 7;
+    border-radius: 30px;
+    background: var(--hub-photo-dial);
+    border: 1px solid var(--hub-photo-dial-line);
+    padding: 10px 14px 14px;
+    display: none;
+}
+
+.dial.show {
+    display: block;
+}
+
+.dial-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.round {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--hub-photo-dial-line);
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+}
+
+.round.auto {
+    color: var(--hub-photo-muted);
+}
+
+.round.auto.on {
+    color: var(--hub-photo-yellow);
+}
+
+.dial-title {
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+.tabs span {
+    padding: 5px 9px;
+    border-radius: 999px;
+}
+
+.tabs span.on {
+    background: var(--hub-photo-btn-2);
+}
+
+.ends {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    font-size: 12px;
+    color: var(--hub-photo-muted);
+    margin: 12px 4px 0;
+    min-height: 16px;
+}
+
+.ends .ico {
+    width: 22px;
+    height: 22px;
+    color: var(--hub-photo-muted);
+}
+
+.ticks {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 18px;
+    margin: 8px 4px 0;
+}
+
+.ticks i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--hub-photo-muted);
+}
+
+.ticks i.on {
+    width: 15px;
+    height: 15px;
+    background: var(--hub-photo-ink);
+}
+
+.tick-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--hub-photo-muted);
+    margin: 6px 0 0;
+}
+
+.tick-labels span.on {
+    color: var(--hub-photo-ink);
+    font-weight: 600;
+}
+
+/* 發光提示：這一步要按的地方 */
+.hint::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 2px solid var(--hub-photo-yellow);
+    box-shadow: 0 0 14px var(--hub-photo-yellow);
+    animation: pulse 1.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.box.hint::after,
+.hist.hint::after {
+    border-radius: 10px;
+}
+
+.dial.hint::after {
+    inset: auto 8px 8px;
+    height: 64px;
+    border-radius: 14px;
+}
+
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.35;
+        transform: scale(1.1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hint::after {
+        animation: none;
+    }
+
+    .sheet {
+        transition: none;
+    }
+}
+
+/* ---------- 步驟 ---------- */
+.step-card,
+.info {
+    background: var(--hub-surface);
+    border: 1px solid var(--hub-line);
+    border-radius: 16px;
+    box-shadow: var(--hub-shadow);
+}
+
+.step-card {
+    padding: 18px 20px;
+}
+
+.step-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--hub-muted);
+}
+
+.step-card h2 {
+    margin: 8px 0;
+    font-size: 21px;
+    line-height: 1.4;
+}
+
+.step-card p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.step-card .tip {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hub-line-soft);
+    font-size: 14px;
+    color: var(--hub-muted);
+}
+
+.step-card .tip:empty {
+    display: none;
+}
+
+.dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.dots i {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--hub-line);
+}
+
+.dots i.on {
+    background: var(--hub-photo-yellow);
+}
+
+.nav {
+    display: flex;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.nav button {
+    flex: 1;
+    padding: 13px;
+    border-radius: 12px;
+    border: 1px solid var(--hub-line);
+    background: var(--hub-surface);
+    font-size: 16px;
+}
+
+.nav button.primary {
+    background: var(--hub-photo-yellow);
+    border-color: var(--hub-photo-yellow);
+    color: var(--hub-photo-on-yellow);
+    font-weight: 700;
+}
+
+.nav button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.step-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    counter-reset: step;
+}
+
+.step-list button {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: none;
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--hub-muted);
+}
+
+.step-list button::before {
+    counter-increment: step;
+    content: counter(step);
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    background: var(--hub-surface-sunken);
+    border: 1px solid var(--hub-line);
+}
+
+.step-list button:hover {
+    background: var(--hub-surface-soft);
+}
+
+.step-list button.on {
+    color: var(--hub-text);
+    font-weight: 600;
+    background: var(--hub-surface);
+}
+
+.step-list button.on::before {
+    background: var(--hub-photo-yellow);
+    border-color: var(--hub-photo-yellow);
+    color: var(--hub-photo-on-yellow);
+}
+
+/* ---------- 說明 ---------- */
+.info {
+    padding: 16px 18px;
+}
+
+.summary {
+    margin: 0 0 6px;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.info h3 {
+    margin: 14px 0 6px;
+    font-size: 14px;
+    color: var(--hub-muted);
+}
+
+.gear {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.mistakes {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.mistakes dt {
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.mistakes dd {
+    margin: 2px 0 0;
+    color: var(--hub-muted);
+}
+
+/* 中等寬度：說明移到步驟下面 */
+@media (max-width: 1100px) {
+    .layout {
+        grid-template-columns: auto 1fr;
+    }
+
+    .info {
+        grid-column: 2;
+    }
+}
+
+/* 手機：上下排、整頁捲動，情境列可橫向滑 */
+@media (max-width: 760px) {
+    .bar {
+        padding: 10px 16px;
+    }
+
+    .bar h1 small {
+        display: none;
+    }
+
+    .scenes {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 10px 16px;
+        scrollbar-width: none;
+    }
+
+    .scenes::-webkit-scrollbar {
+        display: none;
+    }
+
+    .layout {
+        grid-template-columns: 1fr;
+        padding: 0 16px 24px;
+        gap: 14px;
+    }
+
+    .info {
+        grid-column: auto;
+    }
+
+    .cam {
+        --cam-h: min(58vh, calc((100vw - 32px) * 2));
+        margin: 0 auto;
+    }
+
+    .cam-wrap {
+        display: flex;
+        justify-content: center;
+    }
+
+    .step-card h2 {
+        font-size: 19px;
+    }
+
+    /* 上一步／下一步固定在畫面底部，現場一直點不用捲 */
+    .nav {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        margin: 0 -16px;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+        background: var(--hub-bg);
+        border-top: 1px solid var(--hub-line);
+    }
+}
