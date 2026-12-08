@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>房貸試算</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="房貸試算">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10.5 20v-5h3v5"/></svg></span>
+                <div>
+                    <h1>房貸試算</h1>
+                    <nav class="brand-links" aria-label="頁面">
+                        <a href="help.html">說明</a>
+                    </nav>
+                </div>
+            </div>
+            <div class="tabs" role="tablist" aria-label="分頁">
+                <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-controls="panel-overview">比較總覽</button>
+                <button type="button" role="tab" id="tab-cash" data-tab="cash" aria-controls="panel-cash">購屋現金</button>
+                <button type="button" role="tab" id="tab-schedule" data-tab="schedule" aria-controls="panel-schedule">攤還明細</button>
+                <button type="button" role="tab" id="tab-prepay" data-tab="prepay" aria-controls="panel-prepay">提前還款</button>
+            </div>
+            <div class="actions">
+                <button type="button" class="link-button" id="export-csv">匯出 CSV</button>
+                <button type="button" class="link-button" id="print">列印</button>
+                <button type="button" class="link-button" data-theme-toggle>切換深色</button>
+                <button type="button" class="link-button" id="reset">重設</button>
+            </div>
+        </header>
+
+        <div class="layout">
+            <aside class="side card" aria-label="輸入資料">
+                <div class="side-head">
+                    <h2>輸入資料</h2>
+                    <span class="pill" id="selected-pill"></span>
+                </div>
+                <form id="house-form" class="house-form" autocomplete="off">
+                    <label class="name-field">房屋名稱<input name="name" type="text" maxlength="40"></label>
+                    <div class="grid2">
+                        <label>總價（含車位）<span class="unit-input"><input name="totalPrice" type="number" min="0" step="1" inputmode="decimal"><em>萬</em></span></label>
+                        <label>車位價<span class="unit-input"><input name="parkingPrice" type="number" min="0" step="1" inputmode="decimal"><em>萬</em></span></label>
+                        <label>權狀坪數<span class="unit-input"><input name="area" type="number" min="0" step="0.01" inputmode="decimal"><em>坪</em></span></label>
+                        <label>管理費／坪<span class="unit-input"><input name="mgmtPerPing" type="number" min="0" step="1" inputmode="decimal"><em>元</em></span></label>
+                        <div class="value-field" title="稅務局核定的房屋價值，通常遠低於成交價；只用來算契稅、印花稅、登記規費、房屋稅">
+                            <div class="field-top">
+                                <label for="house-value">房屋評定現值</label>
+                                <label class="unknown"><input type="checkbox" name="houseValueUnknown">不知道</label>
+                            </div>
+                            <span class="unit-input"><input id="house-value" name="houseValue" type="number" min="0" step="1" inputmode="decimal"><em>萬</em></span>
+                        </div>
+                        <div class="value-field" title="政府公告的土地價值（你持分的部分）；只用來算印花稅、登記規費、地價稅">
+                            <div class="field-top">
+                                <label for="land-value">土地公告現值</label>
+                                <label class="unknown"><input type="checkbox" name="landValueUnknown">不知道</label>
+                            </div>
+                            <span class="unit-input"><input id="land-value" name="landValue" type="number" min="0" step="1" inputmode="decimal"><em>萬</em></span>
+                        </div>
+                    </div>
+                    <div class="ratio">
+                        <div class="ratio-head">
+                            <h3>貸款成數</h3>
+                            <label class="ratio-number"><input name="loanRatio" type="number" min="0" max="100" step="1" aria-label="貸款成數（%）"><em>%</em></label>
+                        </div>
+                        <input name="loanRatioRange" type="range" min="0" max="100" step="1" aria-label="貸款成數滑桿">
+                        <p class="ratio-out" id="ratio-out"></p>
+                        <p class="ratio-warn" id="ratio-warn" hidden></p>
+                    </div>
+                </form>
+                <div class="plans-head">
+                    <h3>方案清單</h3>
+                    <span class="muted" id="plan-count"></span>
+                </div>
+                <ul class="plan-list" id="plan-list"></ul>
+                <button type="button" class="add-plan" id="add-plan">＋ 新增方案（最多 4 個）</button>
+                <div class="side-foot">
+                    <span>資料只存在這台電腦的瀏覽器</span>
+                    <span>
+                        <button type="button" class="link-button" id="export-json">匯出</button>／<button type="button" class="link-button" id="import-json">匯入 JSON</button>
+                        <input type="file" id="import-file" accept="application/json,.json" hidden>
+                    </span>
+                </div>
+            </aside>
+
+            <main class="main" id="main">
+                <!-- 比較總覽 -->
+                <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview" class="panel panel-overview">
+                    <div class="tiles" id="tiles"></div>
+                    <div class="card compare-card">
+                        <div class="card-head">
+                            <h2>方案比較</h2>
+                            <span class="muted">同一間房子，比較不同的貸款組合</span>
+                        </div>
+                        <table class="compare" id="compare"></table>
+                        <div class="compare-cards" id="compare-cards"></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-head">
+                            <div>
+                                <h2>月付金走勢</h2>
+                                <span class="muted">單位：元／月；滑過圖表看每一年的月付</span>
+                            </div>
+                            <div class="legend" id="legend"></div>
+                        </div>
+                        <div class="chart" id="chart"></div>
+                    </div>
+                </section>
+
+                <!-- 購屋現金 -->
+                <section id="panel-cash" role="tabpanel" aria-labelledby="tab-cash" data-panel="cash" class="panel panel-cash" hidden>
+                    <div class="card split-card">
+                        <div class="card-head">
+                            <h2>購屋總價</h2>
+                            <strong class="big" id="split-total"></strong>
+                        </div>
+                        <div class="split-bar" id="split-bar"></div>
+                        <div class="split-labels" id="split-labels"></div>
+                    </div>
+                    <div class="cash-grid">
+                        <div class="card receipt-card">
+                            <div class="card-head">
+                                <h2>交屋前要準備的現金</h2>
+                                <span class="pill" id="cash-plan"></span>
+                            </div>
+                            <div class="receipt" id="receipt"></div>
+                            <button type="button" class="add-line" id="add-fee">＋ 新增項目</button>
+                            <div class="receipt-total"><span>合計</span><strong id="cash-total"></strong></div>
+                        </div>
+                        <div class="cash-side">
+                            <div class="card monthly-card">
+                                <div class="card-head">
+                                    <h2>每月總支出</h2>
+                                    <strong class="big tile-4" id="monthly-total"></strong>
+                                </div>
+                                <div class="monthly-grid" id="monthly-grid"></div>
+                                <p class="note" id="tax-note"></p>
+                            </div>
+                            <form class="card settings-card" id="cash-form" autocomplete="off">
+                                <h2>資金設定</h2>
+                                <div class="grid2">
+                                    <label>緊急預備金<span class="unit-input"><input name="emergencyMonths" type="number" min="0" max="36" step="1"><em>個月</em></span></label>
+                                    <label>裝潢預算<span class="unit-input"><input name="renovation" type="number" min="0" step="1"><em>萬</em></span></label>
+                                    <label>預繳管理費<span class="unit-input"><input name="prepaidMgmtMonths" type="number" min="0" max="24" step="1"><em>個月</em></span></label>
+                                    <label>房屋稅率
+                                        <select name="houseTaxRate">
+                                            <option value="1.2">一般自住 1.2%</option>
+                                            <option value="1">單一自住且在門檻內 1%</option>
+                                        </select>
+                                    </label>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 攤還明細 -->
+                <section id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule" data-panel="schedule" class="panel panel-schedule" hidden>
+                    <div class="schedule-head">
+                        <div>
+                            <h2>攤還明細</h2>
+                            <span class="muted">每一期的本金與利息</span>
+                        </div>
+                        <div class="schedule-tools">
+                            <div class="seg" id="schedule-plans" role="group" aria-label="方案"></div>
+                            <div class="seg" id="schedule-mode" role="group" aria-label="顯示">
+                                <button type="button" data-mode="month">每月</button>
+                                <button type="button" data-mode="year">每年</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card summary-strip" id="schedule-summary"></div>
+                    <div class="card table-card">
+                        <table class="schedule" id="schedule"></table>
+                    </div>
+                </section>
+
+                <!-- 提前還款 -->
+                <section id="panel-prepay" role="tabpanel" aria-labelledby="tab-prepay" data-panel="prepay" class="panel panel-prepay" hidden>
+                    <form class="card prepay-form" id="prepay-form" autocomplete="off">
+                        <div class="card-head">
+                            <h2>提前還款設定</h2>
+                            <span class="hint">通常先還利率高的那一筆</span>
+                        </div>
+                        <div class="prepay-fields">
+                            <label>方案<select name="planId"></select></label>
+                            <label>要還的貸款<select name="loanIndex"></select></label>
+                            <label>時間<select name="afterYears"></select></label>
+                            <label>金額<span class="unit-input"><input name="amount" type="number" min="0" step="1"><em>萬</em></span></label>
+                        </div>
+                    </form>
+                    <div class="prepay-results" id="prepay-results"></div>
+                    <div class="card chart-card prepay-chart-card">
+                        <div class="card-head">
+                            <h2 id="prepay-chart-title">餘額走勢</h2>
+                            <div class="legend" id="prepay-legend"></div>
+                        </div>
+                        <div class="chart" id="prepay-chart"></div>
+                    </div>
+                    <p class="note" id="prepay-note"></p>
+                </section>
+            </main>
+        </div>
+
+        <!-- 編輯方案抽屜 -->
+        <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+        <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+            <form id="plan-form" autocomplete="off">
+                <div class="drawer-head">
+                    <h2 id="drawer-title">編輯方案</h2>
+                    <button type="button" class="icon-button" id="drawer-close" aria-label="關閉">✕</button>
+                </div>
+                <label class="block">方案名稱<input name="planName" type="text" maxlength="30" required></label>
+                <div id="loan-editors"></div>
+                <button type="button" class="add-line" id="add-loan">＋ 新增一筆貸款（最多 3 筆）</button>
+                <div class="preview" id="plan-preview"></div>
+                <p class="form-error" id="plan-error" role="alert" hidden></p>
+                <div class="drawer-foot">
+                    <button type="button" class="danger-link" id="delete-plan">刪除方案</button>
+                    <div>
+                        <button type="button" class="button" id="drawer-cancel">取消</button>
+                        <button type="submit" class="button primary">儲存</button>
+                    </div>
+                </div>
+            </form>
+        </aside>
+
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+        <template id="loan-template">
+            <fieldset class="loan-editor">
+                <legend class="sr-only">貸款</legend>
+                <div class="loan-editor-head">
+                    <strong class="loan-title"></strong>
+                    <button type="button" class="danger-link remove-loan">刪除這筆</button>
+                </div>
+                <div class="grid3">
+                    <label>名稱<input data-field="name" type="text" maxlength="20"></label>
+                    <label>金額<span class="unit-input"><input data-field="amount" type="number" min="0" step="0.1"><em>萬</em></span></label>
+                    <label>年限<span class="unit-input"><input data-field="years" type="number" min="1" max="40" step="1"><em>年</em></span></label>
+                    <label>寬限期<span class="unit-input"><input data-field="grace" type="number" min="0" max="5" step="1"><em>年</em></span></label>
+                    <div class="span2">
+                        <span class="field-label">還款方式</span>
+                        <div class="seg seg-method">
+                            <button type="button" data-method="equal">本息平均</button>
+                            <button type="button" data-method="principal">本金平均</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="rate-row">
+                    <span class="field-label">利率</span>
+                    <div class="seg seg-rate">
+                        <button type="button" data-ratemode="one">一段式</button>
+                        <button type="button" data-ratemode="multi">分段式</button>
+                    </div>
+                </div>
+                <div class="rate-list"></div>
+                <button type="button" class="add-line add-rate">＋ 新增一段</button>
+            </fieldset>
+        </template>
+    </body>
+</html>

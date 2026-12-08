@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>房貸試算操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="房貸試算">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟房貸試算</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">房地產</p>
+            <h1>房貸試算操作說明</h1>
+            <p class="docs-intro">同一間房子，比較不同貸款組合每月要繳多少、總共付多少利息，並算出交屋前要準備的現金。左邊輸入房屋資料與方案，右邊四個分頁看結果。</p>
+
+            <section id="input" class="doc-section">
+                <h2>輸入資料（左欄）</h2>
+                <ul>
+                    <li><strong>房屋資料</strong>：總價（含車位）、車位價、權狀坪數、每坪管理費。<strong>房屋評定現值</strong>與<strong>土地公告現值</strong>是稅務局的數字（遠低於成交價），用來算契稅、印花稅、登記規費、房屋稅與地價稅；<strong>不一定要填</strong>：這兩個數字只用來算稅費，和房貸月付無關。不知道就勾「不知道」，改用粗估值（房屋評定現值 ≈（總價 − 車位）× 12%、土地公告現值 ≈ 總價 × 15%），受影響的稅費會標「估計」。粗估只當量級參考（查到的案例落在成交價的 4%～15%），交屋前建商或代書通常會給費用明細，拿到後直接在「購屋現金」改成實際金額。</li>
+                    <li><strong>貸款成數</strong>：算出建議的貸款總額與自備款。方案裡各筆貸款的金額是自己填的，和成數不同時會提醒；自備款以「總價 − 所選方案的貸款合計」為準。</li>
+                    <li><strong>方案清單</strong>：最多 4 個方案（A～D），點一下選取，按 ✎ 編輯。選取的方案會用在摘要、購屋現金、攤還明細。</li>
+                </ul>
+            </section>
+
+            <section id="plan" class="doc-section">
+                <h2>編輯方案</h2>
+                <ul>
+                    <li>一個方案可以有 1～3 筆貸款，例如「新青安＋首購」。每筆有名稱、金額（萬）、年限（最多 40 年）、寬限期（最多 5 年，含在年限裡）、還款方式。</li>
+                    <li><strong>本息平均</strong>：每月繳的金額固定。<strong>本金平均</strong>：每月還的本金固定，利息越來越少，月付逐月下降，總利息比較少。</li>
+                    <li><strong>寬限期</strong>：期間只繳利息，結束後用剩下的年限攤還本金，月付會跳高。</li>
+                    <li><strong>分段式利率</strong>：例如「第 1～36 期 1.775%、第 37 期起 2.1%」。本息平均在利率改變時，用剩下的本金與期數重算月付。新青安 3.0 的利息補貼會逐年退場，可以用分段式模擬利率上升。</li>
+                    <li>抽屜下方的「即時試算」會跟著改。按「儲存」才會套用；按「取消」或 Esc 放棄修改。</li>
+                </ul>
+            </section>
+
+            <section id="overview" class="doc-section">
+                <h2>比較總覽</h2>
+                <ul>
+                    <li>上方四個數字是<strong>所選方案</strong>的首月月付、總利息，以及交屋前現金、每月總支出（點一下看明細）。</li>
+                    <li>方案比較表：首月、寬限期後、最後月付、總利息、總還款。兩個以上方案時，標出「首月最低」與「最省利息」。點欄位標題可以選取該方案。</li>
+                    <li>月付金走勢：每個方案一條線，虛線標出寬限期結束、某筆貸款先還清的時間點。滑鼠移到圖上看每一期的月付。</li>
+                </ul>
+            </section>
+
+            <section id="cash" class="doc-section">
+                <h2>購屋現金</h2>
+                <ul>
+                    <li>總價拆分：自備款與每筆貸款各佔多少。</li>
+                    <li><strong>交屋前要準備的現金</strong>＝自備款＋稅費＋裝潢＋緊急預備金。稅費預設：契稅＝房屋評定現值 × 6%；印花稅＝（房屋評定現值＋土地公告現值）× 0.1%；移轉登記規費＝同上 × 0.1%＋書狀費 80 元；抵押權設定規費＝貸款 × 1.2 × 0.1%；代書費 20,000、銀行開辦費 5,000、火險＋地震險 10,000、搬家 10,000；預繳管理費＝每月管理費 × 月數。</li>
+                    <li>每一項都能按 ✎ 改成實際金額（顯示「已改」），按 ↺ 改回自動計算；「＋ 新增項目」可以加家電、仲介費等自訂費用。</li>
+                    <li><strong>每月總支出</strong>＝所選方案的首月月付＋管理費＋房屋稅＋地價稅＋保險（火險年費 ÷ 12）。管理費、房屋稅、地價稅可以按 ✎ 改成實際金額（例如拿到稅單後的金額 ÷ 12），按 ↺ 改回自動計算。</li>
+                    <li><strong>地價稅</strong>：這裡用土地公告現值 × 0.2% 估，但實際是用「公告地價」算，公告地價通常比公告現值低很多，所以估出來偏高；拿到地價稅單後改成實際金額。</li>
+                    <li><strong>房屋稅率</strong>：預設一般自住 1.2%。房屋稅 2.0（113 年 7 月起）規定，本人、配偶與未成年子女全國只有一戶自住、而且房屋現值在縣市每年公告的門檻以下，才適用 1%；門檻各縣市不同，請以當地稅務局公告為準。地價稅以自用住宅 0.2% 估算。</li>
+                    <li>緊急預備金預設 6 個月的每月總支出；裝潢預算、預繳管理費月數都在「資金設定」改。</li>
+                </ul>
+            </section>
+
+            <section id="schedule" class="doc-section">
+                <h2>攤還明細</h2>
+                <ul>
+                    <li>每一期的月付、本金、利息、剩餘本金；方案有多筆貸款時，另外列出每筆的月付。每 12 期插一列年度小計。</li>
+                    <li>「每年」只看年度合計。表格很長時整頁往下捲，表頭會跟著。</li>
+                    <li>上方「匯出 CSV」匯出所選方案的每期明細（Excel 可以直接開）。</li>
+                </ul>
+            </section>
+
+            <section id="prepay" class="doc-section">
+                <h2>提前還款</h2>
+                <ul>
+                    <li>選方案、要還哪一筆、在第幾年底（繳完第幾期後）、還多少萬，比較兩種做法：</li>
+                    <li><strong>縮短年限</strong>：月付不變，提早還清；通常少付比較多利息。</li>
+                    <li><strong>降低月付</strong>：年限不變，之後每月少繳一些。</li>
+                    <li>金額超過那時的剩餘本金時，以剩餘本金計算（等於全部還清）。實際做法與違約金、綁約期以銀行規定為準。</li>
+                </ul>
+            </section>
+
+            <section id="storage" class="doc-section">
+                <h2>保存與備份</h2>
+                <ul>
+                    <li>所有資料只存在這台電腦的瀏覽器（localStorage，鍵名 <code>house_loan_v1</code>），重新整理後還在；無痕模式不會保存。</li>
+                    <li>左欄最下方「匯出」存成 JSON 檔備份，「匯入 JSON」還原（會取代目前資料）。</li>
+                    <li>「重設」把所有資料改回範例數字，重設前建議先匯出。</li>
+                    <li>「列印」只印目前的分頁。</li>
+                </ul>
+            </section>
+
+            <section id="notes" class="doc-section">
+                <h2>注意</h2>
+                <p>試算只供參考：金額四捨五入到元，實際月付以銀行核貸與對保為準；機動利率會隨央行與銀行調整；稅費以稅務局、地政事務所與代書實際收費為準。</p>
+            </section>
+        </main>
+    </body>
+</html>
