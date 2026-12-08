@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>聚會懲罰輪盤操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="懲罰輪盤">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>聚會懲罰輪盤操作說明</h1>
+            <p class="docs-intro">聚會輸了要受罰？拉一下復古拉霸機，三個滾輪分別抽出<strong>動作</strong>、<strong>次數或時間</strong>、<strong>對象</strong>，組成一句懲罰，例如「阿傑和右手邊的人一起學企鵝走路繞桌子一圈」。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li>選尺度（溫和、普通、刺激）與要不要包含喝酒項目（預設不含）。</li>
+                    <li>從玩家名單點選受罰人，或在下面的欄位直接輸入名字。名單可以按「編輯名單」修改（2～12 人）。</li>
+                    <li>按「開始」進到拉霸機，點拉桿或按「開始抽」。三個滾輪依序停下，下方的收據條印出完整的一句話。</li>
+                    <li>做完懲罰按「完成」，這一筆會記進懲罰紀錄。想換人就按「換人／設定」。</li>
+                </ol>
+            </section>
+            <section id="reroll" class="doc-section">
+                <h2>重抽</h2>
+                <ul>
+                    <li>每人每局可以重抽 1 次；用過後按鈕會顯示「已用過」。</li>
+                    <li>結果出來後要先按「完成」或「重抽」，「開始抽」要等完成後才能再按，避免用開始抽偷偷重抽。</li>
+                    <li>「一局」只在這次開著的頁面裡：重新整理頁面，或在設定頁按「開新的一局」，每個人的重抽次數就歸零。</li>
+                    <li>同一個人在這局第二次受罰時，跑馬燈會顯示「小明的第二次受罰」。</li>
+                </ul>
+            </section>
+            <section id="bank" class="doc-section" hidden>
+                <h2>題目在題庫管理改</h2>
+                <p>三個滾輪的項目都來自「題庫管理」。設定頁右邊三欄列出目前尺度下會抽到的項目（按「全部顯示」看完整清單）。</p>
+                <ul>
+                    <li><strong>編輯題庫</strong>（設定頁右上角，或按 <kbd>E</kbd>）：用新分頁開題庫管理並選好聚會懲罰輪盤；每一欄下面的「編輯動作」「編輯次數／時間」「編輯對象」直接開到那一張表。可以新增、修改、刪除項目，或改尺度、種類、是否跟喝酒有關。</li>
+                    <li><strong>這題有問題</strong>：抽出結果後，收據條上的小按鈕會開題庫管理並跳到這次抽到的那個<strong>動作</strong>，可以馬上改字或刪掉。</li>
+                    <li>改完在題庫管理按「儲存」，再<strong>重新整理這一頁</strong>就會用新題目。</li>
+                    <li>動作要選它接哪一類份量（次數、時間、移動、一次）；抽到某類動作時只會配上同一類的份量。對象會原樣插在名字和動作中間，請寫成「和壽星一起」「對著主持人」這種接得起來的片語。</li>
+                </ul>
+            </section>
+            <section id="legacy" class="doc-section" hidden>
+                <h2>以前的自訂滾輪清單</h2>
+                <p>舊版設定頁可以自己加動作、份量、對象，現在已經併進題庫。打開遊戲時如果瀏覽器裡還有以前加的項目，會問一次要不要匯入：</p>
+                <ul>
+                    <li><strong>匯入</strong>：加進題庫（要從工具中心 <code>http://127.0.0.1:8765</code> 開）。尺度一律設「溫和」（每個尺度都抽得到，和以前一樣）、不算喝酒項目，種類照原本的設定。題庫已經有的同名項目略過；字數太長等沒通過檢查的會留著並寫出原因，下次打開再問。</li>
+                    <li><strong>先不要</strong>：這次不匯入，下次打開再問。</li>
+                    <li><strong>不要匯入，直接刪掉</strong>：再確認一次後刪掉。</li>
+                </ul>
+            </section>
+            <section id="handoff" class="doc-section" hidden>
+                <h2>從其他遊戲跳過來</h2>
+                <p>真心話「不敢做」、數字炸彈「踩到炸彈」時，可以直接開啟懲罰輪盤，受罰人與原因會自動帶入，例如「受罰：阿傑（數字炸彈 踩到炸彈）」，紀錄也會寫上來源遊戲。按「回到 數字炸彈」回原本的遊戲（回上一頁，原本那局的進度還在）；沒有上一頁時回到工具中心首頁。</p>
+                <p>網址格式：<code>tools/penalty-wheel/?who=阿傑&amp;from=數字炸彈&amp;reason=踩到炸彈</code>。</p>
+            </section>
+            <section id="log" class="doc-section">
+                <h2>懲罰紀錄</h2>
+                <p>按「查看全部紀錄」打開大面板，列出時間、受罰人、來源遊戲（自己抽的寫「自由抽選」）與內容，最多保留最新 50 筆。「清除紀錄」會先確認。</p>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <ul>
+                    <li>設定頁：<kbd>Enter</kbd> 開始。</li>
+                    <li>拉霸機：<kbd>空白鍵</kbd> 開始抽；<kbd>Enter</kbd> 有結果時完成、否則開始抽；<kbd>R</kbd> 重抽；<kbd>L</kbd> 看全部紀錄；<kbd>S</kbd>、<kbd>Esc</kbd> 或 <kbd>Q</kbd> 回設定（結果還沒完成時會先確認）；<kbd>M</kbd> 音效。</li>
+                    <li>紀錄：<kbd>Esc</kbd> 或 <kbd>S</kbd> 返回。</li>
+                    <li><kbd>?</kbd> 隨時打開快速鍵一覽。開著注音輸入法也能用。手機與平板不顯示按鍵提示。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>玩家名單、尺度、喝酒選項、懲罰紀錄與音效開關存在這個瀏覽器（localStorage <code>penalty_v1</code>），不會上傳。重抽次數只在這次開著的頁面裡。</p>
+            </section>
+        </main>
+    </body>
+</html>

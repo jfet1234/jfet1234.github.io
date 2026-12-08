@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#0c1b40">
+        <title>聚會懲罰輪盤</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="懲罰輪盤">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup" data-phase="ready">
+        <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7M12 17v.2"/></symbol>
+            <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></symbol>
+            <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+            <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+            <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
+        </svg>
+
+        <!-- 頁首：標題、連結、尺度（遊戲與紀錄畫面）、狀態條 -->
+        <header class="topbar">
+            <div class="brand-row">
+                <h1 class="title">聚會懲罰輪盤</h1>
+                <nav class="head-links" aria-label="頁面連結">
+                    <a href="help.html"><svg class="icon"><use href="#i-help"/></svg>說明</a>
+                    <button class="link-button" type="button" data-keys-open><kbd>?</kbd>快速鍵</button>
+                    <button id="sound" class="link-button" type="button" aria-pressed="true"><svg class="icon"><use href="#i-sound"/></svg><span>音效</span><kbd class="key">M</kbd></button>
+                    <button class="link-button" type="button" data-theme-toggle><svg class="icon"><use href="#i-theme"/></svg><span data-theme-label>切換深色</span></button>
+                </nav>
+            </div>
+            <div class="top-chips" role="group" aria-label="尺度與喝酒">
+                <div id="top-levels" class="pill-group"></div>
+                <button id="top-drink" class="pill" type="button" aria-pressed="true">不含喝酒</button>
+            </div>
+            <div class="status-row">
+                <p id="status" class="status-pill" aria-live="polite">設定本局的懲罰內容與受罰者</p>
+                <div class="status-actions">
+                    <button id="to-setup" class="ghost-button" type="button"><svg class="icon"><use href="#i-gear"/></svg>換人／設定<kbd class="key">S</kbd></button>
+                    <button id="back-from" class="ghost-button back-from" type="button" hidden><svg class="icon"><use href="#i-back"/></svg><span>回到</span><kbd class="key">B</kbd></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 設定 -->
+        <main id="setup" class="setup">
+            <section class="setup-card" aria-labelledby="setup-title">
+                <h2 id="setup-title">本局設定</h2>
+
+                <div class="field">
+                    <span class="field-label" id="level-label">尺度</span>
+                    <div id="level-list" class="pill-group" role="group" aria-labelledby="level-label"></div>
+                </div>
+
+                <div class="field">
+                    <span class="field-label">喝酒項目</span>
+                    <button id="drink-toggle" class="pill pill-wide" type="button" aria-pressed="true">不含喝酒　開</button>
+                </div>
+
+                <div class="field">
+                    <div class="field-head">
+                        <span class="field-label" id="who-label">受罰人</span>
+                        <button id="edit-players" class="mini-link" type="button"><svg class="icon"><use href="#i-pencil"/></svg>編輯名單</button>
+                    </div>
+                    <div id="player-list" class="pill-group players" role="group" aria-labelledby="who-label"></div>
+                    <input id="who-input" class="text-input" type="text" maxlength="10" placeholder="或手動輸入受罰人" aria-label="手動輸入受罰人" autocomplete="off">
+                    <p id="from-note" class="from-note" hidden></p>
+                </div>
+
+                <p id="reroll-note" class="reroll-note"></p>
+                <p id="setup-problem" class="problem" role="alert" hidden></p>
+                <button id="start" class="big-button btn-start" type="button">開始<kbd class="key">Enter</kbd></button>
+            </section>
+
+            <section class="custom-area" aria-labelledby="custom-title">
+                <div class="custom-head">
+                    <div class="custom-title-row">
+                        <h2 id="custom-title">目前滾輪內容</h2>
+                    </div>
+                    <p id="reel-summary" class="custom-summary"></p>
+                </div>
+                <div class="custom-columns">
+                    <div class="custom-col" data-part="actions">
+                        <h3 class="col-tag tag-actions">動作 <span data-count></span></h3>
+                        <div class="builtin" data-builtin></div>
+                    </div>
+                    <div class="custom-col" data-part="amounts">
+                        <h3 class="col-tag tag-amounts">次數／時間 <span data-count></span></h3>
+                        <div class="builtin" data-builtin></div>
+                    </div>
+                    <div class="custom-col" data-part="targets">
+                        <h3 class="col-tag tag-targets">對象 <span data-count></span></h3>
+                        <div class="builtin" data-builtin></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 遊戲：拉霸機＋右側紀錄與按鈕＋收據 -->
+        <main id="play" class="play" hidden>
+            <div class="stage">
+                <div class="machine" id="machine">
+                    <img class="machine-body" src="assets/machine-body.png" alt="" draggable="false">
+                    <div class="lever" id="lever" aria-hidden="true">
+                        <img class="lever-stem" src="assets/machine-stem.png" alt="" draggable="false">
+                        <img class="lever-ball" src="assets/machine-ball.png" alt="" draggable="false">
+                    </div>
+                    <button id="lever-button" class="lever-button" type="button" aria-label="拉下拉桿（開始抽）"></button>
+                    <div class="marquee" aria-live="polite"><span id="marquee-text" class="marquee-text">請拉桿</span></div>
+                    <div class="reel" data-reel="actions">
+                        <span class="reel-tag tag-actions">動作</span>
+                        <div class="reel-view"><div class="reel-strip"></div></div>
+                    </div>
+                    <div class="reel" data-reel="amounts">
+                        <span class="reel-tag tag-amounts">次數／時間</span>
+                        <div class="reel-view"><div class="reel-strip"></div></div>
+                    </div>
+                    <div class="reel" data-reel="targets">
+                        <span class="reel-tag tag-targets">對象</span>
+                        <div class="reel-view"><div class="reel-strip"></div></div>
+                    </div>
+                </div>
+
+                <section class="receipt" id="receipt" aria-live="polite">
+                    <p id="receipt-text" class="receipt-text">拉下拉桿，看看要做什麼</p>
+                    <p id="receipt-meta" class="receipt-meta"></p>
+                    <button id="report" class="report-link" type="button" title="這題有問題：到題庫管理改或停用這個動作（新分頁）" aria-label="這題有問題：到題庫管理改或停用這個動作（新分頁）" hidden>這題有問題</button>
+                    <span id="receipt-stamp" class="receipt-stamp" hidden>已完成</span>
+                </section>
+            </div>
+
+            <aside class="side">
+                <section class="log-card" aria-labelledby="log-card-title">
+                    <h2 id="log-card-title">懲罰紀錄</h2>
+                    <ol id="log-mini" class="log-mini"></ol>
+                    <button id="open-log" class="mini-link log-more" type="button">查看全部紀錄 ›<kbd class="key">L</kbd></button>
+                </section>
+                <p id="reroll-hint" class="reroll-hint">每人每局可重抽 1 次</p>
+                <div class="actions">
+                    <button id="spin" class="big-button btn-start" type="button">開始抽<kbd class="key">Space</kbd></button>
+                    <button id="reroll" class="big-button btn-reroll" type="button"><span>重抽（每人 1 次）</span><kbd class="key">R</kbd></button>
+                    <button id="done" class="big-button btn-done" type="button">完成<kbd class="key">Enter</kbd></button>
+                </div>
+            </aside>
+        </main>
+
+        <!-- 紀錄 -->
+        <main id="log" class="log" hidden>
+            <section class="log-panel" aria-labelledby="log-title">
+                <div class="log-head">
+                    <div>
+                        <h2 id="log-title">懲罰紀錄</h2>
+                        <p id="log-sub" class="log-sub">完成後會自動記錄</p>
+                    </div>
+                    <div class="log-buttons">
+                        <button id="log-back" class="ghost-button" type="button"><svg class="icon"><use href="#i-back"/></svg>返回<kbd class="key">Esc</kbd></button>
+                        <button id="clear-log" class="big-button btn-done small" type="button">清除紀錄</button>
+                    </div>
+                </div>
+                <table class="log-table">
+                    <thead>
+                        <tr><th scope="col">時間</th><th scope="col">受罰人</th><th scope="col">來源遊戲</th><th scope="col">內容</th></tr>
+                    </thead>
+                    <tbody id="log-body"></tbody>
+                </table>
+                <p id="log-empty" class="log-empty" hidden>還沒有紀錄。抽完按「完成」就會記在這裡。</p>
+            </section>
+        </main>
+
+        <!-- 編輯玩家名單 -->
+        <dialog id="players-dialog" class="dialog" aria-labelledby="players-title">
+            <form method="dialog">
+                <h3 id="players-title">玩家名單</h3>
+                <p class="dialog-note">一行一個名字（2～12 人，每人最多 10 字）。受罰人可以從名單點選。</p>
+                <textarea id="players-text" rows="8" aria-label="玩家名單，一行一個"></textarea>
+                <p id="players-problem" class="problem" role="alert" hidden></p>
+                <div class="dialog-buttons">
+                    <button value="cancel" class="ghost-button" type="submit">取消</button>
+                    <button id="players-save" value="save" class="big-button btn-start small" type="submit">儲存</button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 清除紀錄確認 -->
+        <dialog id="clear-dialog" class="dialog" aria-labelledby="clear-title">
+            <form method="dialog">
+                <h3 id="clear-title">清除全部紀錄？</h3>
+                <p id="clear-note" class="dialog-note">清除後無法復原。</p>
+                <div class="dialog-buttons">
+                    <button value="cancel" class="ghost-button" type="submit" autofocus>取消</button>
+                    <button value="clear" class="big-button btn-done small" type="submit">清除</button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 離開遊戲確認 -->
+        <dialog id="quit-dialog" class="dialog" aria-labelledby="quit-title">
+            <form method="dialog">
+                <h3 id="quit-title">這次結果還沒按完成</h3>
+                <p class="dialog-note">離開後這次的懲罰不會記入紀錄。</p>
+                <div class="dialog-buttons">
+                    <button value="cancel" class="ghost-button" type="submit" autofocus>繼續<kbd class="key">Esc</kbd></button>
+                    <button value="leave" class="big-button btn-done small" type="submit">離開<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 舊的自訂滾輪項目：匯入題庫 -->
+        <dialog id="legacy-dialog" class="dialog" aria-labelledby="legacy-title">
+            <form method="dialog">
+                <h3 id="legacy-title">你有自訂滾輪項目，要匯入題庫嗎？</h3>
+                <p id="legacy-note" class="dialog-note"></p>
+                <p class="dialog-note">自訂清單已經併進「題庫管理」。匯入時尺度一律設「溫和」（每個尺度都抽得到，和原本一樣）、不算喝酒項目，動作與份量的種類照原本的設定；匯入後可以在題庫管理再改。</p>
+                <p id="legacy-result" class="legacy-result" role="status" hidden></p>
+                <div class="dialog-buttons" data-legacy-ask>
+                    <button id="legacy-delete" class="ghost-button" type="button">不要匯入，直接刪掉</button>
+                    <button value="later" class="ghost-button" type="submit">先不要</button>
+                    <button id="legacy-import" class="big-button btn-start small" type="button">匯入</button>
+                </div>
+                <div class="dialog-buttons" data-legacy-done hidden>
+                    <button id="legacy-ok" class="big-button btn-start small" type="button">好</button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 直接刪掉舊的自訂滾輪項目：再確認一次 -->
+        <dialog id="legacy-drop-dialog" class="dialog" aria-labelledby="legacy-drop-title">
+            <form method="dialog">
+                <h3 id="legacy-drop-title">確定刪掉自訂滾輪項目？</h3>
+                <p id="legacy-drop-note" class="dialog-note">刪掉後無法復原，也不會加進題庫。</p>
+                <div class="dialog-buttons">
+                    <button value="cancel" class="ghost-button" type="submit" autofocus>取消</button>
+                    <button value="drop" class="big-button btn-done small" type="submit">刪掉</button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 快速鍵一覽 -->
+        <dialog id="keys-dialog" class="dialog keys-dialog" aria-labelledby="keys-title">
+            <form method="dialog">
+                <h3 id="keys-title">快速鍵</h3>
+                <div class="keys-grid">
+                    <div>
+                        <h4>設定</h4>
+                        <p><kbd>Enter</kbd> 開始</p>
+                        <p><kbd>?</kbd> 打開／關閉這個一覽</p>
+                    </div>
+                    <div>
+                        <h4>拉霸機</h4>
+                        <p><kbd>空白鍵</kbd> 開始抽（拉桿）</p>
+                        <p><kbd>Enter</kbd> 有結果時完成，否則開始抽</p>
+                        <p><kbd>R</kbd> 重抽（每人每局 1 次）</p>
+                        <p><kbd>L</kbd> 看全部紀錄</p>
+                        <p><kbd>S</kbd>、<kbd>Esc</kbd> 或 <kbd>Q</kbd> 回設定（結果還沒完成時先確認）</p>
+                        <p><kbd>M</kbd> 音效開關</p>
+                    </div>
+                    <div>
+                        <h4>紀錄</h4>
+                        <p><kbd>Esc</kbd> 或 <kbd>S</kbd> 返回</p>
+                    </div>
+                </div>
+                <div class="dialog-buttons">
+                    <button class="big-button btn-start small" type="submit">知道了<kbd class="key">Esc</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>

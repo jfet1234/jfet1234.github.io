@@ -1,0 +1,1416 @@
+/* 聚會懲罰輪盤：依 ui demo/penalty-*.png 的深藍金色舞台＋復古鍍金三軸拉霸機。顏色只用 --hub-penalty-*。 */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    background: var(--hub-penalty-night);
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--hub-penalty-text);
+    font-family: var(--hub-font-sans);
+    font-variant-numeric: tabular-nums;
+    background:
+        linear-gradient(var(--hub-penalty-veil), var(--hub-penalty-veil)),
+        url("assets/bg.jpg") center / cover fixed,
+        var(--hub-penalty-night);
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+:focus-visible {
+    outline: 3px solid var(--hub-penalty-focus);
+    outline-offset: 3px;
+}
+
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icon {
+    width: 1.1em;
+    height: 1.1em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- 頁首 ---------- */
+
+.topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "brand chips"
+        "status status";
+    gap: 10px 24px;
+    padding: 18px 48px 0;
+}
+
+.brand-row {
+    grid-area: brand;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 22px;
+    min-width: 0;
+}
+
+.title {
+    margin: 0;
+    color: var(--hub-penalty-gold);
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.head-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.head-links a,
+.link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--hub-penalty-muted);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.head-links a:hover,
+.link-button:hover {
+    background: var(--hub-penalty-chip);
+    color: var(--hub-penalty-text);
+}
+
+#sound[aria-pressed="false"] {
+    opacity: 0.7;
+}
+
+.top-chips {
+    grid-area: chips;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+body[data-view="setup"] .top-chips {
+    display: none;
+}
+
+.status-row {
+    grid-area: status;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    min-width: 0;
+}
+
+.status-pill {
+    min-width: min(570px, 100%);
+    max-width: 100%;
+    margin: 0;
+    padding: 8px 18px;
+    border: 1px solid var(--hub-penalty-line);
+    border-radius: 999px;
+    background: var(--hub-penalty-wine-deep);
+    color: var(--hub-penalty-text);
+    font-size: 17px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+body[data-view="setup"] #to-setup {
+    display: none;
+}
+
+/* ---------- 共用：膠囊、按鈕 ---------- */
+
+.pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    min-height: 38px;
+    padding: 4px 18px;
+    border: 1px solid var(--hub-penalty-chip-line);
+    border-radius: 999px;
+    background: var(--hub-penalty-chip);
+    color: var(--hub-penalty-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.pill:hover:not(:disabled) {
+    border-color: var(--hub-penalty-gold);
+}
+
+.pill[aria-pressed="true"] {
+    border-color: var(--hub-penalty-gold-soft);
+    background: linear-gradient(var(--hub-penalty-start-top), var(--hub-penalty-start));
+    background-color: var(--hub-penalty-start);
+    color: var(--hub-penalty-gold-ink);
+}
+
+.pill:disabled {
+    opacity: 0.55;
+}
+
+.pill-wide {
+    min-width: 156px;
+}
+
+.ghost-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 4px 16px;
+    border: 1px solid var(--hub-penalty-chip-line);
+    border-radius: 999px;
+    background: var(--hub-penalty-panel);
+    color: var(--hub-penalty-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.ghost-button:hover:not(:disabled) {
+    border-color: var(--hub-penalty-gold);
+}
+
+.back-from {
+    border-color: var(--hub-penalty-line);
+    color: var(--hub-penalty-gold-soft);
+}
+
+.big-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 58px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.big-button:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+.big-button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.big-button.small {
+    width: auto;
+    height: 46px;
+    padding: 0 22px;
+    font-size: 17px;
+}
+
+.btn-start {
+    border-color: var(--hub-penalty-gold-soft);
+    background: linear-gradient(var(--hub-penalty-start-top), var(--hub-penalty-start));
+    background-color: var(--hub-penalty-start);
+    color: var(--hub-penalty-gold-ink);
+}
+
+.btn-reroll {
+    border-color: var(--hub-penalty-reroll-top);
+    background: linear-gradient(var(--hub-penalty-reroll-top), var(--hub-penalty-reroll));
+    color: var(--hub-penalty-on-reroll);
+}
+
+.btn-done {
+    border-color: var(--hub-penalty-done-top);
+    background: linear-gradient(var(--hub-penalty-done-top), var(--hub-penalty-done));
+    color: var(--hub-penalty-on-done);
+}
+
+.big-button:disabled {
+    filter: saturate(0.4);
+    opacity: 0.45;
+    box-shadow: none;
+}
+
+.btn-reroll.is-used,
+.btn-reroll.is-used:disabled {
+    border-color: var(--hub-penalty-used);
+    background: var(--hub-penalty-used);
+    color: var(--hub-penalty-on-used);
+    filter: none;
+    opacity: 1;
+}
+
+.mini-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 2px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--hub-penalty-from);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.mini-link:hover {
+    background: var(--hub-penalty-chip);
+}
+
+.text-input,
+select,
+textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--hub-penalty-card-line);
+    border-radius: 10px;
+    background: var(--hub-penalty-card);
+    color: var(--hub-penalty-text);
+    font-size: 16px;
+}
+
+.text-input::placeholder,
+textarea::placeholder {
+    color: var(--hub-penalty-muted);
+    opacity: 0.85;
+}
+
+.problem {
+    margin: 0;
+    color: var(--hub-penalty-done-top);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* ---------- 快速鍵提示 ---------- */
+
+kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.7em;
+    padding: 1px 6px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-family: var(--hub-font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+kbd.key {
+    opacity: 0.8;
+}
+
+@media (hover: none), (pointer: coarse) {
+    kbd.key,
+    [data-keys-open] {
+        display: none !important;
+    }
+}
+
+/* ---------- 設定 ---------- */
+
+.setup {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 36px;
+    padding: 18px 48px 28px;
+}
+
+.setup-card,
+.custom-col,
+.log-card,
+.log-panel {
+    border: 2px solid var(--hub-penalty-line);
+    border-radius: 22px;
+    background: var(--hub-penalty-panel);
+    box-shadow: var(--hub-penalty-shadow);
+}
+
+.setup-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px 26px 24px;
+}
+
+.setup-card h2,
+.custom-head h2 {
+    margin: 0;
+    color: var(--hub-penalty-gold-soft);
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.field {
+    display: grid;
+    gap: 10px;
+}
+
+.field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.field-label {
+    color: var(--hub-penalty-text);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.players .pill {
+    min-width: 86px;
+}
+
+.from-note {
+    margin: 0;
+    color: var(--hub-penalty-gold-soft);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.reroll-note {
+    margin: 0;
+    color: var(--hub-penalty-muted);
+    font-size: 14px;
+}
+
+.reroll-note button {
+    margin-left: 6px;
+}
+
+.setup-card .btn-start {
+    margin-top: auto;
+    height: 60px;
+}
+
+.custom-area {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.custom-head {
+    display: grid;
+    gap: 6px;
+}
+
+.custom-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+.custom-summary {
+    margin: 0;
+    color: var(--hub-penalty-muted);
+    font-size: 15px;
+}
+
+.custom-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    flex: 1;
+}
+
+.custom-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 16px 14px;
+}
+
+.col-tag,
+.reel-tag {
+    color: var(--hub-penalty-on-tag);
+    text-align: center;
+}
+
+.col-tag {
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.tag-actions {
+    background: var(--hub-penalty-teal);
+}
+
+.tag-amounts {
+    background: var(--hub-penalty-orange);
+}
+
+.tag-targets {
+    background: var(--hub-penalty-purple);
+}
+
+.builtin {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    padding-top: 4px;
+}
+
+.builtin-title {
+    flex-basis: 100%;
+    margin: 0 0 2px;
+    color: var(--hub-penalty-muted);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.builtin-chip {
+    padding: 3px 9px;
+    border: 1px solid var(--hub-penalty-card-line);
+    border-radius: 999px;
+    background: var(--hub-penalty-card);
+    color: var(--hub-penalty-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.builtin-more {
+    min-height: 30px;
+    padding: 2px 6px;
+    font-size: 13px;
+}
+
+.col-edit {
+    align-self: flex-start;
+}
+
+/* ---------- 遊戲 ---------- */
+
+.play {
+    --mw: min(calc(100vw - 420px), calc((100vh - 280px) * 1.554), 900px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 24px;
+    padding: 4px 48px 20px;
+}
+
+.stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.machine {
+    position: relative;
+    width: var(--mw);
+    aspect-ratio: 1563 / 1006;
+    user-select: none;
+}
+
+.machine-body {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.55));
+}
+
+/* 拉桿：球與桿身分開，拉下時桿身縮短、球往下移。座標換算自原圖 1563×1006。 */
+.lever,
+.lever-button {
+    position: absolute;
+    left: 89.57%;
+    top: 3.98%;
+    width: 10.43%;
+    height: 42.54%;
+}
+
+.lever img {
+    position: absolute;
+    display: block;
+}
+
+.lever-ball {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 38.55%;
+    transition: transform 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.lever-stem {
+    left: 19.63%;
+    top: 38.55%;
+    width: 80.37%;
+    height: 61.45%;
+    transform-origin: 50% 100%;
+    transition: transform 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.lever.is-pulled .lever-ball {
+    transform: translateY(124%);
+    transition: transform 0.18s ease-in;
+}
+
+.lever.is-pulled .lever-stem {
+    transform: scaleY(0.22);
+    transition: transform 0.18s ease-in;
+}
+
+.lever-button {
+    z-index: 3;
+    border: 0;
+    border-radius: 40px;
+    background: transparent;
+}
+
+.lever-button:disabled {
+    cursor: default;
+}
+
+/* 跑馬燈：蓋在機頂燈列上 */
+.marquee {
+    position: absolute;
+    z-index: 2;
+    left: 19%;
+    top: 8.4%;
+    width: 62%;
+    height: 7.6%;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 2px solid var(--hub-penalty-line);
+    border-radius: 12px;
+    background: linear-gradient(var(--hub-penalty-wine), var(--hub-penalty-wine-deep));
+    box-shadow: 0 0 18px rgba(255, 200, 90, 0.35), inset 0 0 12px rgba(0, 0, 0, 0.6);
+    container-type: inline-size;
+}
+
+.marquee-text {
+    color: var(--hub-penalty-marquee);
+    font-size: clamp(14px, 5.2cqw, 30px);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    text-shadow: 0 0 10px rgba(255, 200, 90, 0.55);
+}
+
+.marquee.is-running .marquee-text {
+    animation: marquee 2.6s linear infinite;
+}
+
+@keyframes marquee {
+    from {
+        transform: translateX(70cqw);
+    }
+
+    to {
+        transform: translateX(-70cqw);
+    }
+}
+
+/* 三軸：位置是原圖玻璃窗的內框 */
+.reel {
+    position: absolute;
+    top: 29.3%;
+    width: 16%;
+    height: 37.6%;
+    container-type: inline-size;
+}
+
+.reel[data-reel="actions"] {
+    left: 21.68%;
+}
+
+.reel[data-reel="amounts"] {
+    left: 43.43%;
+}
+
+.reel[data-reel="targets"] {
+    left: 65.81%;
+}
+
+.reel-tag {
+    position: absolute;
+    z-index: 2;
+    top: 4%;
+    left: 6%;
+    right: 6%;
+    padding: 2px 4px;
+    border-radius: 7px;
+    font-size: clamp(10px, 9cqw, 15px);
+    font-weight: 800;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.reel-view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 16% / 8%;
+    background: linear-gradient(90deg, var(--hub-penalty-reel-shade), var(--hub-penalty-reel) 22%, var(--hub-penalty-reel) 78%, var(--hub-penalty-reel-shade));
+}
+
+/* 圓筒感：上下暗、中間亮 */
+.reel-view::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(var(--hub-penalty-reel-shade), transparent 30%, transparent 70%, var(--hub-penalty-reel-shade));
+}
+
+.reel-strip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    will-change: transform;
+}
+
+.reel-item {
+    display: grid;
+    place-items: center;
+    padding: 0 5%;
+    transition: filter 0.3s ease;
+}
+
+.reel-card {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 80%;
+    padding: 2px 6%;
+    border: 1px solid var(--hub-penalty-cream-line);
+    border-radius: 10px;
+    background: var(--hub-penalty-cream);
+    color: var(--hub-penalty-cream-ink);
+    font-size: 16cqw;
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.reel-card.len-m {
+    font-size: 13.5cqw;
+}
+
+.reel-card.len-l {
+    font-size: 12.5cqw;
+}
+
+.reel-card.len-xl {
+    font-size: 10.5cqw;
+}
+
+.reel.is-fast .reel-item {
+    filter: blur(1.6px) brightness(0.8);
+}
+
+.reel.is-stopped .reel-view {
+    animation: reel-stop 0.32s ease-out;
+}
+
+@keyframes reel-stop {
+    40% {
+        box-shadow: inset 0 0 0 3px var(--hub-penalty-gold);
+    }
+}
+
+/* 收據條 */
+.receipt {
+    position: relative;
+    width: min(calc(var(--mw) * 0.92), 820px);
+    min-height: 86px;
+    margin-top: -6px;
+    padding: 14px 26px 12px;
+    border: 2px solid var(--hub-penalty-cream-line);
+    border-radius: 10px;
+    background: var(--hub-penalty-cream);
+    color: var(--hub-penalty-cream-ink);
+    text-align: center;
+    box-shadow: var(--hub-penalty-shadow);
+}
+
+.receipt.is-printing {
+    animation: print 0.9s steps(9, end);
+}
+
+@keyframes print {
+    from {
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(-16px);
+    }
+
+    to {
+        clip-path: inset(0 0 0 0);
+        transform: none;
+    }
+}
+
+.receipt-text {
+    margin: 0;
+    font-size: clamp(20px, 3.6vh, 32px);
+    font-weight: 800;
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+.receipt[data-empty="true"] .receipt-text {
+    color: var(--hub-penalty-cream-muted);
+    font-size: clamp(18px, 2.8vh, 24px);
+}
+
+.receipt-meta {
+    margin: 4px 0 0;
+    color: var(--hub-penalty-cream-muted);
+    font-size: 14px;
+    text-align: left;
+}
+
+.receipt-stamp {
+    position: absolute;
+    right: 18px;
+    bottom: 10px;
+    padding: 2px 10px;
+    border: 3px solid var(--hub-penalty-stamp);
+    border-radius: 8px;
+    color: var(--hub-penalty-stamp);
+    font-size: 18px;
+    font-weight: 900;
+    transform: rotate(-8deg);
+}
+
+/* 「這題有問題」：收據底下那一行（左邊是「誰的懲罰單」、右邊是完成章）中間偏右的小按鈕，不搶眼 */
+.report-link {
+    position: absolute;
+    bottom: 8px;
+    right: 120px;
+    min-height: 28px;
+    padding: 2px 10px;
+    border: 1px solid var(--hub-penalty-cream-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--hub-penalty-cream-muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.report-link:hover {
+    color: var(--hub-penalty-cream-ink);
+    border-color: var(--hub-penalty-cream-muted);
+}
+
+/* 右側：紀錄卡＋按鈕 */
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding-top: 40px;
+}
+
+.log-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 18px 10px;
+}
+
+.log-card h2 {
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--hub-penalty-card-line);
+    color: var(--hub-penalty-gold-soft);
+    font-size: 20px;
+}
+
+.log-mini {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.log-mini li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+}
+
+.log-mini b {
+    color: var(--hub-penalty-gold-soft);
+    font-weight: 700;
+}
+
+.log-mini span {
+    overflow-wrap: anywhere;
+}
+
+.log-mini .muted {
+    display: block;
+    color: var(--hub-penalty-muted);
+}
+
+.log-more {
+    align-self: flex-end;
+}
+
+.reroll-hint {
+    margin: auto 0 0;
+    color: var(--hub-penalty-muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+.actions {
+    display: grid;
+    gap: 14px;
+}
+
+.actions .big-button {
+    font-size: 21px;
+    white-space: nowrap;
+}
+
+/* ---------- 紀錄 ---------- */
+
+.log {
+    padding: 14px 48px 40px;
+}
+
+.log-panel {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 40px 34px;
+}
+
+/* 燈泡邊 */
+.log-panel::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 24px;
+    right: 24px;
+    height: 10px;
+    background: radial-gradient(circle, var(--hub-penalty-bulb) 0 3.5px, transparent 4.5px) 0 0 / 31px 10px repeat-x;
+}
+
+.log-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.log-head h2 {
+    margin: 0;
+    color: var(--hub-penalty-gold-soft);
+    font-size: 30px;
+}
+
+.log-sub {
+    margin: 6px 0 0;
+    color: var(--hub-penalty-muted);
+    font-size: 15px;
+}
+
+.log-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.log-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    font-size: 17px;
+}
+
+.log-table th {
+    padding: 0 14px;
+    color: var(--hub-penalty-gold-soft);
+    font-size: 16px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.log-table td {
+    padding: 14px;
+    background: var(--hub-penalty-card);
+    vertical-align: top;
+}
+
+.log-table td:first-child {
+    width: 110px;
+    border-radius: 10px 0 0 10px;
+    color: var(--hub-penalty-muted);
+}
+
+.log-table td:nth-child(2) {
+    width: 150px;
+    color: var(--hub-penalty-gold-soft);
+    font-weight: 700;
+}
+
+.log-table td:nth-child(3) {
+    width: 170px;
+    color: var(--hub-penalty-from);
+}
+
+.log-table td:last-child {
+    border-radius: 0 10px 10px 0;
+    font-weight: 700;
+}
+
+.log-empty {
+    margin: 10px 0 0;
+    padding: 28px;
+    border: 1px dashed var(--hub-penalty-card-line);
+    border-radius: 12px;
+    color: var(--hub-penalty-muted);
+    text-align: center;
+}
+
+/* ---------- 對話框與提示 ---------- */
+
+.dialog {
+    width: min(520px, calc(100vw - 32px));
+    padding: 24px 26px;
+    border: 2px solid var(--hub-penalty-line);
+    border-radius: 20px;
+    background: var(--hub-penalty-panel-solid);
+    color: var(--hub-penalty-text);
+    box-shadow: var(--hub-penalty-shadow);
+}
+
+.dialog::backdrop {
+    background: var(--hub-penalty-veil-strong);
+}
+
+.dialog h3 {
+    margin: 0 0 8px;
+    color: var(--hub-penalty-gold-soft);
+    font-size: 22px;
+}
+
+.dialog-note {
+    margin: 0 0 14px;
+    color: var(--hub-penalty-muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.legacy-result {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--hub-penalty-card-line);
+    border-radius: 10px;
+    background: var(--hub-penalty-card);
+    color: var(--hub-penalty-text);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.dialog textarea {
+    min-height: 200px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.keys-dialog {
+    width: min(760px, calc(100vw - 32px));
+}
+
+.keys-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 22px;
+}
+
+.keys-grid h4 {
+    margin: 0 0 6px;
+    color: var(--hub-penalty-gold);
+    font-size: 15px;
+}
+
+.keys-grid p {
+    margin: 0 0 6px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.toast {
+    position: fixed;
+    z-index: 20;
+    left: 50%;
+    bottom: 28px;
+    margin: 0;
+    padding: 10px 20px;
+    border: 1px solid var(--hub-penalty-line);
+    border-radius: 999px;
+    background: var(--hub-penalty-panel-solid);
+    color: var(--hub-penalty-text);
+    font-size: 16px;
+    font-weight: 700;
+    transform: translateX(-50%);
+}
+
+/* ---------- 桌機：設定、遊戲一個畫面放完 ---------- */
+
+@media (min-width: 900px) and (min-height: 620px) {
+    body[data-view="setup"] .setup {
+        min-height: calc(100vh - 128px);
+    }
+}
+
+/* ---------- 手機與窄螢幕 ---------- */
+
+@media (max-width: 899px) {
+    body {
+        background-attachment: scroll;
+    }
+
+    .topbar {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "brand"
+            "chips"
+            "status";
+        gap: 8px;
+        padding: 14px 16px 0;
+    }
+
+    .brand-row {
+        gap: 4px 10px;
+    }
+
+    .title {
+        font-size: 24px;
+    }
+
+    .head-links a,
+    .link-button {
+        min-height: 32px;
+        padding: 4px 8px;
+        font-size: 13px;
+    }
+
+    .top-chips {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .top-chips .pill-group {
+        gap: 6px;
+    }
+
+    .top-chips .pill {
+        min-width: 0;
+        min-height: 34px;
+        padding: 4px 12px;
+        font-size: 14px;
+    }
+
+    .status-pill {
+        min-width: 0;
+        width: 100%;
+        padding: 6px 14px;
+        font-size: 15px;
+        text-align: center;
+    }
+
+    .status-actions .ghost-button {
+        min-height: 36px;
+        font-size: 14px;
+    }
+
+    .setup {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        padding: 14px 16px 120px;
+    }
+
+    .setup-card {
+        padding: 18px;
+    }
+
+    .players .pill {
+        min-width: 0;
+    }
+
+    .setup-card .btn-start {
+        position: fixed;
+        z-index: 10;
+        left: 16px;
+        right: 16px;
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        width: auto;
+        height: 56px;
+    }
+
+    .custom-columns {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .play {
+        --mw: calc(100vw - 20px);
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 6px 10px 220px;
+    }
+
+    .receipt {
+        width: calc(100vw - 32px);
+        min-height: 0;
+        margin-top: 2px;
+        padding: 12px 16px 10px;
+    }
+
+    .receipt-text {
+        font-size: 21px;
+    }
+
+    .receipt-meta {
+        text-align: center;
+    }
+
+    .report-link {
+        position: static;
+        margin-top: 6px;
+    }
+
+    .receipt-stamp {
+        right: 8px;
+        bottom: auto;
+        top: -12px;
+        font-size: 15px;
+    }
+
+    .marquee {
+        border-width: 1px;
+        border-radius: 7px;
+    }
+
+    .marquee-text {
+        font-size: 11px;
+        letter-spacing: 0.04em;
+    }
+
+    .toast {
+        bottom: calc(190px + env(safe-area-inset-bottom));
+        max-width: calc(100vw - 32px);
+    }
+
+    .reel-tag {
+        font-size: 11px;
+        line-height: 1.1;
+        padding: 1px 2px;
+        letter-spacing: -0.04em;
+        white-space: nowrap;
+    }
+
+    .reel-card,
+    .reel-card.len-m,
+    .reel-card.len-l,
+    .reel-card.len-xl {
+        border-radius: 6px;
+        font-size: 10px;
+        line-height: 1.15;
+    }
+
+    .side {
+        padding: 0 6px;
+    }
+
+    .reroll-hint {
+        order: -1;
+        margin: 0;
+    }
+
+    .actions {
+        position: fixed;
+        z-index: 10;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        gap: 8px;
+        padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+        background: var(--hub-penalty-veil-strong);
+        backdrop-filter: blur(6px);
+    }
+
+    .actions .big-button {
+        height: 52px;
+        font-size: 19px;
+    }
+
+    .log {
+        padding: 12px 10px 40px;
+    }
+
+    .log-panel {
+        padding: 30px 14px 20px;
+    }
+
+    .log-head {
+        flex-direction: column;
+    }
+
+    .log-head h2 {
+        font-size: 24px;
+    }
+
+    .log-table,
+    .log-table tbody,
+    .log-table tr,
+    .log-table td {
+        display: block;
+        width: auto !important;
+    }
+
+    .log-table thead {
+        display: none;
+    }
+
+    .log-table tr {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        gap: 2px 12px;
+        margin-bottom: 8px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: var(--hub-penalty-card);
+    }
+
+    .log-table td {
+        padding: 0;
+        background: transparent;
+        border-radius: 0 !important;
+        font-size: 15px;
+    }
+
+    .log-table td:last-child {
+        grid-column: 1 / -1;
+        font-size: 16px;
+    }
+
+    .keys-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .receipt.is-printing,
+    .marquee.is-running .marquee-text,
+    .reel.is-stopped .reel-view {
+        animation: none;
+    }
+
+    .lever-ball,
+    .lever-stem {
+        transition-duration: 0.05s !important;
+    }
+}
