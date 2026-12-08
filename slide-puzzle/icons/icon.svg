@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <defs>
+        <linearGradient id="bg" x1="0.25" y1="0.067" x2="0.75" y2="0.933"><stop offset="0.000" stop-color="rgb(138, 85, 50)"/><stop offset="1.000" stop-color="rgb(46, 26, 16)"/></linearGradient>
+    </defs>
+    <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+    <svg x="114" y="114" width="284" height="284" viewBox="0 0 24 24" color="rgb(241, 200, 145)" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><g style="fill:currentColor;stroke:none"><rect x="3" y="3" width="5.4" height="5.4" rx="1.2"></rect><rect x="9.3" y="3" width="5.4" height="5.4" rx="1.2"></rect><rect x="15.6" y="3" width="5.4" height="5.4" rx="1.2"></rect><rect x="3" y="9.3" width="5.4" height="5.4" rx="1.2"></rect><rect x="9.3" y="9.3" width="5.4" height="5.4" rx="1.2"></rect><rect x="15.6" y="9.3" width="5.4" height="5.4" rx="1.2"></rect><rect x="3" y="15.6" width="5.4" height="5.4" rx="1.2"></rect></g><rect x="9.3" y="15.6" width="5.4" height="5.4" rx="1.2" style="fill:#d9ec9b;stroke:none"></rect><path d="M16.4 18.3h3.6M18.6 16.9l1.4 1.4-1.4 1.4" style="stroke:#d9ec9b;stroke-width:1.3;fill:none;stroke-linecap:round;stroke-linejoin:round"></path></svg>
+</svg>

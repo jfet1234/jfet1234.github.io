@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>滑塊拼圖操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="滑塊拼圖">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>滑塊拼圖操作說明</h1>
+            <p class="docs-intro">經典的「15 拼圖」，也叫數字華容道、數字推盤。盤面上有一個空格，只能把空格旁邊的方塊推進去；把方塊排成 1、2、3…，空格留在右下角就完成。洗牌一定解得開。</p>
+            <section id="play" class="doc-section">
+                <h2>怎麼推</h2>
+                <ul>
+                    <li><strong>點方塊</strong>：方塊在空格旁邊就推過去。和空格同一列或同一行、離比較遠的方塊也能點，中間的方塊會一起推過去（步數照推動的方塊數算）。</li>
+                    <li><strong>手機滑動</strong>：在盤面上往哪個方向滑，空格旁邊那塊就往那個方向推。</li>
+                    <li><strong>電腦鍵盤</strong>：方向鍵，方塊往箭頭方向動。</li>
+                    <li>推第一步才開始計時；切到別的分頁或別的模式會暫停。</li>
+                </ul>
+            </section>
+            <section id="modes" class="doc-section">
+                <h2>模式</h2>
+                <ul>
+                    <li><strong>單人</strong>：3×3、4×4、5×5、6×6 可以換，換尺寸會重新洗牌。</li>
+                    <li><strong>雙人對戰</strong>：兩個盤面是同一盤洗牌，先排好的人贏，比分會累計（重新整理會歸零）。電腦上玩家 1 用 <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>、玩家 2 用方向鍵；手機或平板直放時上半部轉 180 度，平放在桌上兩人對坐各推各的。</li>
+                    <li><strong>照片模式</strong>：方塊是一張照片切成的碎片，旁邊有原圖可以對照。內建茶園、燈塔、夜市三張，也可以按「用自己的照片」，會裁成正方形、縮小後存在這台裝置。「顯示編號」可以關掉，比較難。</li>
+                    <li><strong>每日一題</strong>：每天一盤 4×4，題目由日期決定，同一天大家拿到同一盤，可以把成績複製給朋友比。盤面先蓋著，按「開始挑戰」才翻開。記錄每天最好的成績與連續挑戰天數，同一天可以再挑戰。</li>
+                    <li><strong>紀錄</strong>：各尺寸的最佳紀錄與局數，以及最近幾局。清除紀錄要按兩次。</li>
+                </ul>
+            </section>
+            <section id="hints" class="doc-section">
+                <h2>技巧與提示</h2>
+                <ul>
+                    <li><strong>解法</strong>：先排好第一列 → 再排好左邊一行 → 剩下的縮小一圈再重複 → 最後 2×2 轉圈收尾。每一列（行）的最後兩塊要一起放：例如第一列先把 4 推到 3 的位置、3 放在 4 正下方，再一起轉進去。按「看完整教學」有圖解。</li>
+                    <li><strong>目前階段</strong>：技巧面板會自動判斷你做到第幾步、這一步要排哪幾塊。</li>
+                    <li><strong>下一步提示</strong>：按「給我提示」會亮起下一塊要推的方塊和方向，「幫我推這一步」直接幫你推。4×4 以上照上面的解法算（不一定最短，但一步一步照著推一定解得完）；3×3 會算最短的走法，並顯示「最少還要幾步」。</li>
+                    <li><strong>用了提示的那一局不列入最佳紀錄</strong>，紀錄裡會標「用了提示」。</li>
+                    <li><strong>顯示目標位置</strong>：已經放對的方塊右上角有綠點；電腦上滑鼠停在方塊上，會用金色虛線標出它該去的格子。這個不算用提示。</li>
+                </ul>
+            </section>
+            <section id="records" class="doc-section">
+                <h2>最佳紀錄怎麼算</h2>
+                <p>單人、照片、每日一題沒用提示的局才算，每個尺寸各算各的；時間短的優先，時間一樣比步數。對戰不算最佳紀錄，但會列在最近幾局。</p>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>設定、每一局的成績與每日一題的紀錄存在這個瀏覽器（localStorage <code>slide_puzzle_v1</code>），自己的照片另外存在 <code>slide_puzzle_photo_v1</code>，都不會上傳。換瀏覽器或清除網站資料就會不見。進行中的那一盤不保存。</p>
+            </section>
+        </main>
+    </body>
+</html>
