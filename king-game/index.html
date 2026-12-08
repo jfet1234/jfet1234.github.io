@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#2a0b07">
+        <title>國王遊戲</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="國王遊戲">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup">
+        <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7M12 17v.2"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+            <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 15.5a1.6 1.6 0 0 1 2.4-2L8 15.5V8.5a1.5 1.5 0 0 1 3 0"/></symbol>
+            <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></symbol>
+            <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></symbol>
+            <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+            <symbol id="i-crown" viewBox="0 0 64 44"><path class="fill" d="M4 14 18 26 32 4l14 22 14-12-5 24H9Z"/><rect class="fill" x="9" y="36" width="46" height="7" rx="2"/></symbol>
+        </svg>
+
+        <!-- 設定 -->
+        <main id="setup" class="setup">
+            <header class="setup-head">
+                <div>
+                    <p class="pill">遊戲設定</p>
+                    <h1>國王遊戲</h1>
+                    <p class="lead">抽一位國王，其他人拿祕密號碼；國王只能叫號碼下指令。</p>
+                </div>
+                <nav class="head-links" aria-label="頁面連結">
+                    <a href="help.html"><svg class="icon"><use href="#i-help"/></svg>說明</a>
+                    <button type="button" data-theme-toggle><span data-theme-label>切換深色</span></button>
+                    <button class="keys-open" type="button" data-keys-open><kbd>?</kbd>快速鍵</button>
+                </nav>
+            </header>
+
+            <div class="setup-body">
+                <section class="scroll players-scroll" aria-labelledby="players-title">
+                    <div class="scroll-inner">
+                        <div class="paper-title">
+                            <h2 id="players-title">玩家名單</h2>
+                            <span id="player-count" class="paper-note"></span>
+                        </div>
+                        <ol id="player-list" class="player-list"></ol>
+                        <button id="add-player" class="paper-button" type="button"><svg class="icon"><use href="#i-plus"/></svg>新增玩家</button>
+                    </div>
+                </section>
+
+                <section class="scroll options-scroll" aria-label="遊戲選項">
+                    <div class="scroll-inner">
+                        <div class="option-block">
+                            <h2 id="level-title">指令尺度</h2>
+                            <div id="level-list" class="segmented" role="radiogroup" aria-labelledby="level-title"></div>
+                            <div class="toggles">
+                                <label class="toggle"><input id="no-drink" type="checkbox"><span>不含喝酒指令</span></label>
+                                <label class="toggle"><input id="avoid-repeat" type="checkbox"><span>國王輪流當（大家都當過才重複）</span></label>
+                            </div>
+                            <p id="pool-info" class="paper-note"></p>
+                        </div>
+
+                        <div class="option-block">
+                            <h2>看號碼方式</h2>
+                            <div class="ways">
+                                <div class="way"><svg class="icon"><use href="#i-hand"/></svg><p><strong>電腦按住看</strong>沒手機的人點自己的名字，按住才顯示，放開就蓋回去。</p></div>
+                            </div>
+                        </div>
+
+                        <div class="option-block phone-block">
+                            <h2>手機連線</h2>
+                            <div class="phone-row">
+                                <div id="setup-qr" class="qr-box" hidden></div>
+                                <div class="phone-text">
+                                    <p id="phone-status" class="phone-status">手機連線還沒啟動。</p>
+                                    <p id="phone-url" class="paper-note"></p>
+                                    <button id="phone-start" class="paper-button" type="button"><svg class="icon"><use href="#i-phone"/></svg>啟動手機連線</button>
+                                    <p id="phone-message" class="problem" role="alert"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="start-bar">
+                <p id="setup-problem" class="start-problem" role="alert"></p>
+                <button id="start-button" class="btn btn-hot btn-start" type="button">開始<kbd class="key">Enter</kbd></button>
+            </footer>
+        </main>
+
+        <!-- 遊戲中 -->
+        <main id="play" class="play" hidden>
+            <section class="king-side" aria-label="國王">
+                <header class="play-head">
+                    <p id="round-label" class="pill"></p>
+                    <nav class="head-links" aria-label="頁面連結">
+                        <a href="help.html" target="_blank" rel="noopener"><svg class="icon"><use href="#i-help"/></svg>說明</a>
+                        <button class="keys-open" type="button" data-keys-open><kbd>?</kbd>快速鍵</button>
+                    </nav>
+                </header>
+                <div class="king-name-box" aria-live="polite">
+                    <svg class="crown" aria-hidden="true"><use href="#i-crown"/></svg>
+                    <p id="king-label" class="king-label">抽國王</p>
+                    <p id="king-name" class="king-name"></p>
+                </div>
+                <div class="shaker-box">
+                    <div id="shaker" class="shaker">
+                        <div id="pop-lot" class="pop-lot" aria-hidden="true"><span id="pop-face">？</span></div>
+                        <img src="assets/shaker.png" alt="" width="340" height="657">
+                    </div>
+                    <p id="shaker-status" class="shaker-status"></p>
+                </div>
+                <div id="play-phone" class="qr-card">
+                    <div id="play-qr" class="qr-box" hidden></div>
+                    <p id="play-phone-text" class="qr-text"></p>
+                </div>
+            </section>
+
+            <section class="decree-side" aria-label="聖旨與號碼籤">
+                <div class="scroll decree">
+                    <div class="scroll-inner decree-inner">
+                        <div class="decree-head">
+                            <p class="decree-title">聖旨・本回合指令</p>
+                            <button id="report-button" class="decree-report" type="button" title="這題有問題：到題庫管理改或刪（新分頁）" aria-label="這題有問題：到題庫管理改或刪（新分頁）" hidden><svg class="icon"><use href="#i-flag"/></svg>這題有問題</button>
+                        </div>
+                        <p id="command-text" class="command-text" aria-live="polite"></p>
+                        <p id="command-hint" class="command-hint"></p>
+                    </div>
+                </div>
+
+                <div class="lots-area">
+                    <p id="lots-title" class="lots-title"></p>
+                    <ol id="lots" class="lots"></ol>
+                </div>
+
+                <footer class="actions">
+                    <button id="end-button" class="btn btn-quiet" type="button" aria-label="結束這局"><svg class="icon"><use href="#i-stop"/></svg><span>結束</span><kbd class="key">Q</kbd></button>
+                    <button id="draw-button" class="btn" type="button"><span id="draw-label">抽指令</span><kbd class="key">D</kbd></button>
+                    <button id="reveal-button" class="btn btn-hot" type="button"><span>揭曉</span><kbd class="key">Enter</kbd></button>
+                    <button id="next-button" class="btn" type="button"><span>下一回合</span><kbd class="key">N</kbd></button>
+                </footer>
+            </section>
+        </main>
+
+        <!-- 電腦按住看號碼 -->
+        <dialog id="peek-dialog" class="dialog peek-dialog" aria-labelledby="peek-title">
+            <h2 id="peek-title"></h2>
+            <p id="peek-number" class="peek-number" aria-live="assertive">？</p>
+            <button id="peek-hold" class="btn btn-hot peek-hold" type="button"><svg class="icon"><use href="#i-hand"/></svg><span>按住顯示號碼</span><kbd class="key">空白鍵</kbd></button>
+            <p class="peek-note">放開就蓋回去。看完把電腦還給主持人。</p>
+            <form method="dialog" class="dialog-actions">
+                <button class="btn btn-quiet" value="close">看完了<kbd class="key">Esc</kbd></button>
+            </form>
+        </dialog>
+
+        <!-- 結束確認 -->
+        <dialog id="quit-dialog" class="dialog">
+            <form method="dialog">
+                <h2>結束這一局？</h2>
+                <p>回到設定畫面，這局的國王紀錄會清掉。</p>
+                <div class="dialog-actions">
+                    <button value="cancel" class="btn btn-quiet">繼續玩<kbd class="key">Esc</kbd></button>
+                    <button value="end" class="btn btn-hot">結束<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 舊版自訂指令：匯入題庫 -->
+        <dialog id="legacy-dialog" class="dialog legacy-dialog" aria-labelledby="legacy-title">
+            <section id="legacy-ask">
+                <h2 id="legacy-title">你有 <span id="legacy-count"></span> 個自訂指令，要匯入題庫嗎？</h2>
+                <p>自訂指令改成放在題庫裡（題庫管理可以看、改、停用）。原本自訂指令在每個尺度都抽得到，匯入後尺度一律是「朋友」，之後可以在題庫管理改；提到喝、酒、乾杯的會標成喝酒指令。沒有號碼 <code>{a}</code> 的指令（例如「全部人一起拍手」）題庫不收，會留著並說明原因。</p>
+                <p id="legacy-note" class="problem" role="alert" hidden></p>
+                <div class="dialog-actions">
+                    <button id="legacy-delete" class="btn btn-quiet" type="button">不要匯入，直接刪掉</button>
+                    <button id="legacy-later" class="btn btn-quiet" type="button">先不要<kbd class="key">Esc</kbd></button>
+                    <button id="legacy-import" class="btn btn-hot" type="button">匯入</button>
+                </div>
+            </section>
+            <section id="legacy-confirm" hidden>
+                <h2>確定刪掉 <span id="legacy-confirm-count"></span> 個自訂指令？</h2>
+                <p>刪掉後就找不回來了，題庫裡的指令不受影響。</p>
+                <div class="dialog-actions">
+                    <button id="legacy-cancel" class="btn btn-quiet" type="button">不要刪</button>
+                    <button id="legacy-confirm-delete" class="btn btn-hot" type="button">確定刪掉</button>
+                </div>
+            </section>
+            <section id="legacy-done" hidden>
+                <h2 id="legacy-done-title"></h2>
+                <p id="legacy-done-text"></p>
+                <ul id="legacy-errors" class="legacy-errors" hidden></ul>
+                <div class="dialog-actions">
+                    <button id="legacy-close" class="btn btn-quiet" type="button" hidden>關閉</button>
+                    <button id="legacy-reload" class="btn btn-hot" type="button" hidden>重新整理，用新題庫</button>
+                </div>
+            </section>
+        </dialog>
+
+        <dialog id="keys-dialog" class="dialog keys-dialog" aria-labelledby="keys-title">
+            <h2 id="keys-title">快速鍵</h2>
+            <div class="keys-grid">
+                <section>
+                    <h3>設定</h3>
+                    <p><kbd>Enter</kbd> 開始</p>
+                </section>
+                <section>
+                    <h3>遊戲中</h3>
+                    <p><kbd>D</kbd> 抽指令（再按換一個）</p>
+                    <p><kbd>Enter</kbd> 揭曉；揭曉後 <kbd>Enter</kbd> 或 <kbd>N</kbd> 下一回合</p>
+                    <p><kbd>1</kbd>～<kbd>9</kbd> 第幾支籤的人在電腦上看號碼</p>
+                    <p><kbd>Q</kbd> 結束這局（再按 <kbd>Enter</kbd> 確定）</p>
+                </section>
+                <section>
+                    <h3>看號碼</h3>
+                    <p>按住 <kbd>空白鍵</kbd> 顯示號碼，放開就蓋回去</p>
+                    <p><kbd>Esc</kbd> 看完了</p>
+                </section>
+                <section>
+                    <h3>其他</h3>
+                    <p><kbd>?</kbd> 打開／關閉這個一覽</p>
+                    <p>開著注音輸入法也可以用。</p>
+                </section>
+            </div>
+            <form method="dialog" class="dialog-actions">
+                <button class="btn btn-hot">知道了<kbd class="key">Esc</kbd></button>
+            </form>
+        </dialog>
+
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>

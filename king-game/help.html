@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>國王遊戲操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="國王遊戲">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>國王遊戲操作說明</h1>
+            <p class="docs-intro">每回合抽一位國王，其他人拿到祕密號碼。國王不知道誰是幾號，只能叫號碼下指令，例如「2 號和 5 號背對背站 10 秒」。執行完再揭曉每個號碼是誰。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li>輸入玩家名字（3～12 人），選指令尺度：<strong>家庭</strong>（老少咸宜）、<strong>朋友</strong>（可以小尷尬）、<strong>派對</strong>（更放得開，但不碰性暗示與危險動作）。</li>
+                    <li>按「開始」：籤筒搖一搖，抽出國王；其他人拿到 1 號到「人數 − 1」號。</li>
+                    <li>大家各自看自己的號碼（見下面「看號碼」）。籤下方的「已看／未看」可以確認大家都看過了。</li>
+                    <li>國王下指令：可以自己口頭說（只能叫號碼），也可以按「抽指令」由系統出題，不喜歡就按「換指令」。</li>
+                    <li>被叫到的人照做之後，按「揭曉」：每支籤翻開，顯示號碼和名字，被點名的號碼會發亮。</li>
+                    <li>按「下一回合」重新抽國王、重新發號碼。</li>
+                </ol>
+            </section>
+            <section id="peek" class="doc-section">
+                <h2>看號碼</h2>
+                <ul>
+                    <li><strong>電腦按住看</strong>：沒手機的人點籤下方自己的名字，在對話框裡<strong>按住</strong>按鈕（或按住空白鍵）才顯示號碼，放開就蓋回去。看完按「看完了」。</li>
+                </ul>
+            </section>
+            <section id="options" class="doc-section">
+                <h2>選項</h2>
+                <ul>
+                    <li><strong>不含喝酒指令</strong>：朋友、派對尺度各有 6 個喝酒指令，預設不出。家庭尺度本來就沒有。</li>
+                    <li><strong>國王輪流當</strong>：大家都當過國王才會重複，也不會連任。</li>
+                    <li>內建每個尺度 45 個指令（朋友、派對另有 6 個喝酒指令）。出過的指令會記下來，全部抽完才重複。號碼不夠用的指令（例如 3 人時叫 3 個號碼）不會抽到。</li>
+                </ul>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <ul>
+                    <li>設定：<kbd>Enter</kbd> 開始。</li>
+                    <li>遊戲中：<kbd>D</kbd> 抽指令／換指令、<kbd>Enter</kbd> 揭曉（揭曉後 <kbd>Enter</kbd> 或 <kbd>N</kbd> 下一回合）、<kbd>1</kbd>～<kbd>9</kbd> 第幾支籤的人在電腦上看號碼、<kbd>Q</kbd> 結束（再按 <kbd>Enter</kbd> 確定）。</li>
+                    <li>看號碼對話框：按住 <kbd>空白鍵</kbd> 顯示、<kbd>Esc</kbd> 看完了。</li>
+                    <li><kbd>?</kbd> 打開快速鍵一覽。開著注音輸入法也能用；觸控裝置不顯示按鍵提示。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存與隱私</h2>
+                <p>玩家名單、尺度、選項和出過的指令存在這個瀏覽器（localStorage <code>king_game_v1</code>），不會上傳。進行中的一局不保存：重新整理會回到設定畫面。</p>
+            </section>
+        </main>
+    </body>
+</html>
