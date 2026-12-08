@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>數字炸彈操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="數字炸彈">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>數字炸彈操作說明</h1>
+            <p class="docs-intro">聚會猜數字遊戲。電腦偷偷在範圍裡藏一個「炸彈數字」，大家輪流喊數字，範圍越縮越小；猜中炸彈的人就爆炸，接受懲罰。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li>設定範圍（預設 1～100，可設 0～9999，最大值要比最小值大至少 2）、每人秒數、超時要不要爆炸、誰先猜，輸入玩家名單（2～12 人，用 ↑↓ 調整順序）。</li>
+                    <li>按「開始」。畫面中間大大的數字是目前範圍，下面寫著輪到誰。</li>
+                    <li>輪到的人喊一個範圍內的數字，主持人輸入後按 Enter：
+                        <ul>
+                            <li>比炸彈<strong>大</strong>：範圍上限變成這個數字減 1。</li>
+                            <li>比炸彈<strong>小</strong>：範圍下限變成這個數字加 1。</li>
+                            <li><strong>就是炸彈</strong>：BOOM！這個人爆炸。</li>
+                        </ul>
+                    </li>
+                    <li>爆炸後可以「再玩一局」或「看本局紀錄」。</li>
+                </ol>
+            </section>
+            <section id="rules" class="doc-section">
+                <h2>特別規則</h2>
+                <ul>
+                    <li><strong>剩兩個數字</strong>：輸入框換成兩個大按鈕，輪到的人一定要選一個，直接點就好。</li>
+                    <li><strong>剩一個數字</strong>：範圍只剩炸彈時，輪到的人躲不掉，自動爆炸。</li>
+                    <li><strong>倒數引線</strong>：引線長度＝剩下的時間，最後 3 秒秒數變紅、加速閃爍並發出滴答聲。秒數可設 5～30 秒，或關掉「限時」不倒數。</li>
+                    <li><strong>超時</strong>：開著「超時爆炸」時，時間到輪到的人直接爆炸；關掉時改成跳過這個人、換下一位，範圍不變。</li>
+                    <li><strong>輸入不合法</strong>：範圍外、已經猜過或空白時，輸入框會晃動並寫出原因，不會換人。</li>
+                </ul>
+            </section>
+            <section id="log" class="doc-section">
+                <h2>本局紀錄</h2>
+                <p>列出每一次猜測與範圍怎麼變化，並標出「最驚險」：沒爆炸的猜測裡離炸彈最近的一個（一樣近時算先猜的）。</p>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <p>開著注音輸入法也可以用。觸控裝置不顯示按鍵提示。</p>
+                <ul>
+                    <li>設定：<kbd>Enter</kbd> 開始。</li>
+                    <li>遊戲中：<kbd>0</kbd>～<kbd>9</kbd> 直接輸入、<kbd>Backspace</kbd> 刪除、<kbd>Esc</kbd> 清空、<kbd>Enter</kbd> 送出；剩兩個時 <kbd>1</kbd>／<kbd>←</kbd>、<kbd>2</kbd>／<kbd>→</kbd> 選一個。</li>
+                    <li><kbd>P</kbd> 暫停／繼續、<kbd>M</kbd> 音效開關、<kbd>Q</kbd> 結束這局（再按 <kbd>Enter</kbd> 確定）。</li>
+                    <li>爆炸與紀錄：<kbd>R</kbd> 或 <kbd>Enter</kbd> 再玩一局、<kbd>L</kbd> 看本局紀錄、<kbd>Esc</kbd> 或 <kbd>S</kbd> 回設定。</li>
+                    <li><kbd>?</kbd> 打開快速鍵一覽（遊戲中會先暫停）。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>範圍、秒數、超時爆炸、誰先猜、玩家名單與音效開關存在這個瀏覽器（localStorage <code>number_bomb_v1</code>），不會上傳。進行中的一局不保存；切到別的分頁會自動暫停。支援的瀏覽器在遊戲中會讓螢幕保持常亮。</p>
+            </section>
+        </main>
+    </body>
+</html>
