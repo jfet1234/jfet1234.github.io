@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>魔術方塊教室 3D</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="shared/rubiks-cube/core.js" defer></script>
+        <script src="app.js" type="module"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="方塊 3D">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <h1>魔術方塊教室 <span class="badge">3D</span></h1>
+            <div class="topbar-actions">
+                <a class="ghost" href="help.html">說明</a>
+                <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+            </div>
+        </header>
+
+        <div class="shell">
+            <p class="intro">黃色朝上、藍色朝前握好。每個公式都拆成「上、左、下、右」口訣，右邊的 3D 方塊與六面圖會一手一手同步。</p>
+            <nav class="tabs" id="tabs" role="tablist" aria-label="課程階段"></nav>
+
+            <main class="layout">
+                <div class="lesson" id="lesson">
+
+                    <section class="ls" data-tab="basics" data-name="口訣與握法">
+                        <div class="card">
+                            <p class="eyebrow">先看這裡</p>
+                            <h2>握法與口訣</h2>
+                            <p>整份教學都用同一個握法：<b>黃色中心朝上、白色中心朝下、藍色中心朝向自己</b>。這時右邊是紅色、左邊是橘色、後面是綠色。所有「上、下、左、右」都是從這個握法看。</p>
+                            <p class="tip"><b>右手公式「上左下右」</b>就是 <span class="mono">R U R' U'</span>：右邊那排往<b>上</b> → 頂層往<b>左</b> → 右邊那排往<b>下</b> → 頂層往<b>右</b>。小魚公式也是由「上、左、下」組成。</p>
+                            <div class="scroll">
+                                <table>
+                                    <thead><tr><th>口訣</th><th>代號</th><th>怎麼轉</th><th><span class="sr-only">動畫</span></th></tr></thead>
+                                    <tbody id="notation-rows"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3 class="first">自由練習</h3>
+                            <p>按下面的口訣按鈕，右邊方塊就照著轉。可以先連按「上左下右」六輪，方塊會回到原樣。</p>
+                            <div class="free" id="free-buttons"></div>
+                            <div class="row">
+                                <button class="ghost" type="button" id="free-scramble">隨機打亂</button>
+                                <button class="ghost" type="button" id="free-undo">退回一步</button>
+                                <button class="ghost" type="button" id="free-reset">回到完成狀態</button>
+                                <button class="ghost" type="button" id="free-sexy6">示範：上左下右 ×6</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="ls" data-tab="cross" data-name="① 白色十字" hidden>
+                        <div class="card">
+                            <p class="eyebrow">階段 1／7</p>
+                            <h2>白色十字</h2>
+                            <p>目標：底面做出白色十字，而且每個白色邊塊的另一個顏色都對準側面中心。</p>
+                            <ol>
+                                <li><b>做小白花：</b>黃色朝上，把四個含白色的<b>邊塊</b>（不是角塊）移到黃色中心旁邊，白色朝上。</li>
+                                <li><b>對中心：</b>用「左」或「右」轉頂層，讓某片花瓣側面的顏色對到同色中心。</li>
+                                <li><b>轉兩下：</b>把那一面轉兩下（例如「前兩下」），白色就翻到底面。</li>
+                                <li>四片都做一次。</li>
+                            </ol>
+                            <button class="primary" type="button" data-demo="cross">▶ 播放：小白花 → 白十字</button>
+                            <p class="tip">播放時灰色的方塊代表「這一步先不用管」。白色十字完成後，把整顆翻成白色朝下繼續。</p>
+                        </div>
+                    </section>
+
+                    <section class="ls" data-tab="layer1" data-name="② 白色第一層" hidden>
+                        <div class="card">
+                            <p class="eyebrow">階段 2／7</p>
+                            <h2>白色角塊：重複「上左下右」</h2>
+                            <p>白色朝下。找頂層一個含白色的角塊，轉頂層把它放到<b>右前上方</b>，而且正下方就是它該去的位置（三個顏色對應的三個中心交界）。然後重複「上左下右」，直到白色朝下、側面顏色對齊。</p>
+                            <div class="formula" id="f-sexy"></div>
+                            <div class="rules">
+                                <div class="rule"><div class="big">白色朝右</div><div class="do">上左下右 × 1</div><button class="primary" type="button" data-demo="corner1">▶ 播放</button></div>
+                                <div class="rule"><div class="big">白色朝上</div><div class="do">上左下右 × 3</div><button class="primary" type="button" data-demo="corner3">▶ 播放</button></div>
+                                <div class="rule"><div class="big">白色朝前</div><div class="do">上左下右 × 5</div><button class="primary" type="button" data-demo="corner5">▶ 播放</button></div>
+                            </div>
+                            <p class="warn">角塊卡在底層但位置或方向錯：先把它轉到右前下方，做一次「上左下右」把它帶上來，再照上面做。</p>
+                        </div>
+                    </section>
+
+                    <section class="ls" data-tab="layer2" data-name="③ 第二層" hidden>
+                        <div class="card">
+                            <p class="eyebrow">階段 3／7</p>
+                            <h2>中間層邊塊</h2>
+                            <p>白色仍然朝下。找頂層<b>沒有黃色</b>的邊塊，轉頂層讓它正面的顏色對到正面中心，形成一條直線。再看它頂上那格的顏色：跟右面中心一樣就往右放，跟左面一樣就往左放。</p>
+                            <h3>往右放</h3>
+                            <div class="formula" id="f-right"></div>
+                            <p>記法：先「左」讓開，再「上、右、下」用右手帶角，最後「右、前逆、左、前順」把邊塊收進去。</p>
+                            <button class="primary" type="button" data-demo="right">▶ 播放：往右放</button>
+                            <h3>往左放</h3>
+                            <div class="formula" id="f-left"></div>
+                            <p>就是往右放的鏡像：先「右」讓開，左手做「左面上、左、左面下」，最後「左、前順、右、前逆」。</p>
+                            <button class="primary" type="button" data-demo="left">▶ 播放：往左放</button>
+                            <p class="warn">邊塊卡在中間層但方向反了：隨便拿一個頂層邊塊，用「往右放」把那個位置換出來，它就回到頂層，再重新放一次。</p>
+                        </div>
+                    </section>
+
+                    <section class="ls" data-tab="ycross" data-name="④ 黃色十字" hidden>
+                        <div class="card">
+                            <p class="eyebrow">階段 4／7</p>
+                            <h2>黃色十字</h2>
+                            <p>黃色朝上，只看頂面四個<b>邊塊</b>的黃色，角塊先不用管。只有一個公式：<b>前順 → 上左下右 → 前逆</b>。</p>
+                            <div class="formula" id="f-cross"></div>
+                            <div class="rules">
+                                <div class="rule"><div class="big">一點</div><p class="meta">只有中心黃</p><div class="do">做一次 → 變 L 形</div><button class="primary" type="button" data-demo="dot">▶ 播放</button></div>
+                                <div class="rule"><div class="big">L 形</div><p class="meta">轉頂層，讓 L 在<b>左邊和後面</b></p><div class="do">做一次 → 變一字</div><button class="primary" type="button" data-demo="ell">▶ 播放</button></div>
+                                <div class="rule"><div class="big">一字</div><p class="meta">轉成<b>橫的</b>（左右方向）</p><div class="do">做一次 → 十字</div><button class="primary" type="button" data-demo="line">▶ 播放</button></div>
+                            </div>
+                            <p class="tip">播放時，右邊「頂面＋側邊上排」小圖最容易看出形狀。</p>
+                        </div>
+                    </section>
+
+                    <section class="ls" data-tab="yellow" data-name="⑤ 十字→全黃" data-star="1" hidden>
+                        <div class="card focus">
+                            <p class="eyebrow">階段 5／7・常卡住的地方</p>
+                            <h2>黃色十字 → 整面黃色：只用小魚</h2>
+                            <p>小魚公式：<b>上、左、下、左、上、左兩下、下</b>。只要每次做之前把頂層轉對位置，最多做三次小魚，頂面一定全黃。</p>
+                            <div class="formula" id="f-sune"></div>
+                            <h3>只看「左前上」那顆角</h3>
+                            <p>先數頂面有幾個角是黃色朝上（十字的五格不算）。然後只轉頂層（左／右），讓<b>左前上角</b>（靠近你、左手邊那顆，圖上的橘框）變成下面這樣，再做小魚：</p>
+                            <div class="rules" id="sune-rules"></div>
+                            <p class="warn">做完一次小魚後<b>重新數</b>黃角，再照上表轉好位置，繼續做。過程中側面其他顏色亂掉是正常的，這一步只管黃色。</p>
+                        </div>
+
+                        <div class="card focus">
+                            <h2>小幫手：照你手上的方塊點一點</h2>
+                            <p>黃色朝上、十字已完成。看四個角的黃色貼紙在哪一面，點左邊圖上那一格（每個角點一格）。右邊會告訴你要先轉哪邊、做幾次小魚，也可以在方塊上播放。</p>
+                            <div class="helper">
+                                <div>
+                                    <div id="yellow-editor" class="editor"></div>
+                                    <div class="row center"><button class="ghost" type="button" id="yellow-clear">全部清空</button></div>
+                                </div>
+                                <div class="result" id="yellow-result" aria-live="polite"></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2>七種情況總覽</h2>
+                            <p>十字完成後，頂面的角只會是下面七種之一（可能轉了方向）。圖是頂面加上四周側面的上排，只畫黃色；橘框是「左前上」角。</p>
+                            <div class="gallery" id="yellow-gallery"></div>
+                            <h3>加分：反小魚</h3>
+                            <p>反小魚 <b>上、左兩下、下、右、上、右、下</b>（就是小魚倒過來做）。當黃角在<b>右後上方</b>、而且<b>前面左上那格是黃色</b>時，反小魚一次就好；只用小魚則要兩次。先熟小魚就夠了。</p>
+                            <div class="formula" id="f-anti"></div>
+                        </div>
+                    </section>
+
+                    <section class="ls" data-tab="last" data-name="⑥ 最後一層" data-star="1" hidden>
+                        <div class="card focus">
+                            <p class="eyebrow">階段 6–7／7・常卡住的地方</p>
+                            <h2>整面黃色 → 六面完成</h2>
+                            <p>分兩步：先把四個<b>角</b>換到對的位置，再把三個<b>邊</b>轉一圈換好。</p>
+
+                            <h3>步驟 A｜換角：找「車燈」</h3>
+                            <p>看四個側面的上排：如果某一面<b>左右兩個角是同一個顏色</b>，就叫一組「車燈」。</p>
+                            <ul>
+                                <li><b>有一組車燈：</b>轉頂層讓車燈在<b>左面</b>，做 T 公式。</li>
+                                <li><b>沒有車燈：</b>直接做一次 T 公式，車燈就會出現，再照上一條做。</li>
+                                <li><b>四面都有車燈：</b>角已經對了，轉頂層讓角對齊中心就好。</li>
+                            </ul>
+                            <div class="formula" id="f-t"></div>
+                            <p>記法分四段：<b>上左下右</b>（右手公式）→ <b>下、前順、上兩下</b> → <b>右、下、右</b> → <b>上、左、下、前逆</b>。</p>
+
+                            <h3>步驟 B｜換邊：Ua／Ub</h3>
+                            <p>角都對好以後，找一面<b>上排三格全部同色</b>的，轉整顆方塊讓它到<b>後面</b>。再看<b>前面上排中間那格</b>：</p>
+                            <div class="rules">
+                                <div class="rule"><div class="big">跟右面中心同色</div><div class="do">做 Ua</div><p class="meta">上 右 上 左 上 左 上 右 下 右 上兩下</p></div>
+                                <div class="rule"><div class="big">跟左面中心同色</div><div class="do">做 Ub</div><p class="meta">上兩下 左 上 左 下 右 下 右 下 左 下</p></div>
+                                <div class="rule"><div class="big">沒有完整的一面</div><div class="do">先做一次 Ua</div><p class="meta">做完一定會出現完整的一面，再照左邊兩格</p></div>
+                            </div>
+                            <div class="formula" id="f-ua"></div>
+                            <div class="formula" id="f-ub"></div>
+                            <p class="tip">不確定選哪個：直接做 Ua。如果三個邊轉錯方向，保持同樣握法再做一次 Ua 就好（兩次 Ua 等於一次 Ub）。</p>
+                        </div>
+
+                        <div class="card focus">
+                            <h2>小幫手：輸入四個側面的上排顏色</h2>
+                            <p>黃色朝上、<b>藍色中心朝前</b>。點每一格切換顏色（藍→紅→綠→橘），照你手上的方塊填好四個側面的上排三格。右邊會算出每一步要轉什麼。</p>
+                            <div class="helper">
+                                <div>
+                                    <div id="last-editor" class="editor"></div>
+                                    <div class="row center"><button class="ghost" type="button" id="last-reset">換成完成狀態</button></div>
+                                </div>
+                                <div class="result" id="last-result" aria-live="polite"></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2>常見情況總覽</h2>
+                            <p>每張圖都是黃色頂面加上四周側面的上排，可以直接拿來對照你的方塊。</p>
+                            <div class="gallery" id="last-gallery"></div>
+                        </div>
+                    </section>
+
+                    <section class="ls" data-tab="cheat" data-name="公式速查" hidden>
+                        <div class="card">
+                            <h2>公式速查</h2>
+                            <p>整套解法只要這幾個公式。按播放就在右邊方塊示範。</p>
+                            <div class="scroll">
+                                <table>
+                                    <thead><tr><th>階段</th><th>口訣</th><th><span class="sr-only">播放</span></th></tr></thead>
+                                    <tbody id="cheat-rows"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="stage" aria-label="方塊模擬器">
+                    <div class="player">
+                        <p class="p-title" id="p-title">方塊模擬器</p>
+                        <p class="p-note" id="p-note">選左邊任何一個「播放」開始。</p>
+                        <div class="viewport" id="viewport"></div>
+                        <div class="views">
+                            <button class="ghost small" type="button" data-view="front">看前右上</button>
+                            <button class="ghost small" type="button" data-view="back">看後左上</button>
+                            <button class="ghost small" type="button" data-view="bottom">看底面</button>
+                        </div>
+                        <p class="hint">可以用手指或滑鼠拖曳方塊轉視角</p>
+                        <div class="nextcard" id="next-card" aria-live="polite"></div>
+                        <div class="ctrl">
+                            <button class="ghost" type="button" id="b-first">⏮ 開始</button>
+                            <button class="ghost" type="button" id="b-prev">◀ 上一手</button>
+                            <button class="primary" type="button" id="b-next">下一手 ▶</button>
+                            <button class="ghost" type="button" id="b-play">自動播放</button>
+                        </div>
+                        <div class="speed">
+                            <label for="speed">速度</label>
+                            <select id="speed"><option value="700">慢</option><option value="420" selected>中</option><option value="220">快</option></select>
+                            <span>鍵盤 <kbd>←</kbd> <kbd>→</kbd> 也能逐手</span>
+                        </div>
+                        <p class="counter" id="p-count"></p>
+                        <div class="chips" id="chips"></div>
+                        <div class="maps">
+                            <figure><div id="net-view"></div><figcaption>六面展開圖</figcaption></figure>
+                            <figure><div id="top-view"></div><figcaption>頂面＋側邊上排</figcaption></figure>
+                        </div>
+                    </div>
+                </aside>
+            </main>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>魔術方塊教室 3D 操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="方塊 3D">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟魔術方塊教室 3D</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>魔術方塊教室 3D 操作說明</h1>
+            <p class="docs-intro">用「上左下右」右手公式與小魚公式學 3×3 魔術方塊的七階段還原。每個公式都拆成中文口訣，3D 方塊與六面圖會一手一手同步。</p>
+            <section id="trial" class="doc-section">
+                <h2>和原本版本的差別</h2>
+                <p>課程、公式與小幫手都和原本的魔術方塊教室一樣，只有右邊的方塊改用 Three.js（WebGL）畫：有光影、圓角，轉某一層時那一層真的轉過去，拖曳放開會帶一點慣性。原本的版本保留不動，兩個可以對照著用。</p>
+                <p>瀏覽器不支援 WebGL 時，方塊位置會顯示提示並附上原本版本的連結。</p>
+            </section>
+            <section id="hold" class="doc-section">
+                <h2>握法與口訣</h2>
+                <p>黃色朝上、白色朝下、藍色朝向自己（右紅、左橘、後綠）。口訣：上＝R、下＝R′、左＝U、右＝U′、左兩下＝U2、上兩下＝R2、前順＝F、前逆＝F′、左面下＝L、左面上＝L′。</p>
+            </section>
+            <section id="player" class="doc-section">
+                <h2>方塊模擬器</h2>
+                <ul>
+                    <li>左邊任何「▶ 播放」都會把情況載入右邊的方塊。</li>
+                    <li><strong>下一手／上一手</strong>：一手一手轉，鍵盤 ← → 也可以。</li>
+                    <li><strong>自動播放</strong>：照速度連續轉完，再按一次暫停。</li>
+                    <li>點下面的口訣小方塊可以直接跳到那一手。</li>
+                    <li>拖曳方塊可以轉視角；也可以按「看前右上／看後左上／看底面」。</li>
+                    <li>灰色的方塊代表這一步先不用管；橘框是這一步要看的方塊。</li>
+                </ul>
+            </section>
+            <section id="yellow" class="doc-section">
+                <h2>⑤ 十字 → 全黃（小魚）</h2>
+                <p>先數頂面幾個角黃色朝上，再轉頂層讓「左前上」角變成：1 個黃角→黃色朝上；0 個→黃色朝左；2 個→黃色朝前，然後做小魚。最多三次。</p>
+                <p><strong>小幫手</strong>：照你的方塊點出每個角的黃色在哪一格，就會列出要轉哪邊、做幾次小魚。組合不可能出現時會提醒你再看一次。</p>
+            </section>
+            <section id="last" class="doc-section">
+                <h2>⑥ 最後一層</h2>
+                <p>換角：車燈轉到左面做 T 公式，沒有車燈先做一次 T。換邊：完整的一面放後面，前面上排中間跟右面同色做 Ua、跟左面同色做 Ub，沒有完整的一面先做一次 Ua。</p>
+                <p><strong>小幫手</strong>：藍色中心朝前，點格子切換顏色，填好四個側面的上排，就會列出每一步。</p>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>只在這個瀏覽器（localStorage <code>rubiks_3d_ui_v1</code>，和原本版本分開）記住上次看的分頁與播放速度，不存其他資料。無痕模式下不會記住，功能照常。</p>
+            </section>
+        </main>
+    </body>
+</html>
