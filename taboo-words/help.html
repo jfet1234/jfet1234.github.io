@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>關鍵字禁語操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="關鍵字禁語">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>關鍵字禁語操作說明</h1>
+            <p class="docs-intro">分兩隊的聚會猜詞遊戲。每回合一隊派一個人當「描述者」，看著題卡用說的讓隊友猜出<strong>題目詞</strong>；但題卡上有 5 個<strong>禁語</strong>，說出來就扣分。例：題目「珍珠奶茶」，不能說手搖、吸管、黑糖、QQ、飲料。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li><strong>設定</strong>：填兩隊名單（每隊 1～8 人、合計至少 3 人）。拖曳名字左邊的 ⠿ 可以換隊或排順序，也可以按 ⇄ 直接移到另一隊。選每回合秒數（30／60／90／120）、跳過上限（0～5 次）、輪數（1～5 輪，兩隊各描述一次算一輪）與題庫類別。</li>
+                    <li><strong>回合開始</strong>：畫面顯示這回合由誰描述。描述者站到螢幕前，<strong>其他人別看螢幕</strong>（用手機看題卡時不用躲）。按「開始」倒數。</li>
+                    <li><strong>遊戲中</strong>：描述者描述，隊友猜。
+                        <ul>
+                            <li><strong>答對</strong>：隊友說出題目詞，+1 分，換下一張。</li>
+                            <li><strong>犯規</strong>：描述者說到禁語，由對手隊喊出來，主持人按「犯規」，−1 分（分數可以變負），換下一張。</li>
+                            <li><strong>跳過</strong>：不扣分，換下一張；每回合有次數上限，按鈕上會顯示還剩幾次。</li>
+                        </ul>
+                        最後 10 秒倒數變紅並響提示音（可用「音效」關掉）。
+                    </li>
+                    <li><strong>時間到</strong>：列出這回合每張卡的結果與加減分，按「換藍隊：某某描述」換隊。各隊依名單順序輪流當描述者。</li>
+                    <li><strong>結算</strong>：輪數打完看比分、各輪分數表與最佳描述者（單一回合答對最多的人）。可以「再玩」或「回設定」。</li>
+                </ol>
+            </section>
+            <section id="rules" class="doc-section">
+                <h2>描述規則</h2>
+                <ul>
+                    <li>不能說禁語，也不能說題目詞本身或其中的字。</li>
+                    <li>不能比手畫腳、不能說英文翻譯或用諧音、拆字。</li>
+                    <li>有爭議時由主持人判定。</li>
+                </ul>
+            </section>
+            <section id="phone" class="doc-section">
+                <h2>描述者用手機看題卡（防偷看）</h2>
+                <ol>
+                    <li>設定頁打開「描述者用手機看題卡」，按「啟動手機連線」（會開聚會手機服務，換到 <code>http://localhost:8769/taboo-words/</code>，設定一起帶過去）。</li>
+                    <li>大家用手機掃 QR code，點自己的名字（手機要和電腦在同一個 Wi-Fi）。設定頁會顯示誰已連線。</li>
+                    <li>輪到描述的人，手機會私密顯示題卡與「答對」「跳過」鍵；按下去大螢幕會跟著換卡。其他人的手機只顯示「看大螢幕，猜！」或「對手描述中」與比分。犯規由主持人在電腦上按。</li>
+                    <li>描述者手機連上時，大螢幕切成霓虹「防偷看」畫面：只顯示倒數、比分與本回合答對／跳過／犯規數，不顯示題卡。</li>
+                    <li>描述者手機沒連上時，大螢幕不顯示題卡並提示；可以按「改在大螢幕顯示題卡」（V）照一般方式玩這回合。</li>
+                </ol>
+            </section>
+            <section id="bank" class="doc-section">
+                <h2>題卡在題庫管理改</h2>
+                <ul>
+                    <li><strong>編輯題庫</strong>（設定頁「題庫類別」下面，或按 <kbd>E</kbd>）：用新分頁開「題庫管理」並選好關鍵字禁語，可以新增、修改、刪除題卡（題目詞最多 8 字；禁語 1～5 個、每個最多 6 字，不能和題目詞重疊；類別生活、食物、地點、人物職業、流行語）。</li>
+                    <li><strong>這題有問題</strong>：遊戲中題卡右上角的小按鈕。按下去會先<strong>暫停倒數</strong>，再開題庫管理並跳到這張題卡，可以馬上改或刪；回來按「繼續」（<kbd>P</kbd>）。用手機看題卡的防偷看畫面不顯示這個按鈕。</li>
+                    <li>改完在題庫管理按「儲存」，再<strong>重新整理這一頁</strong>就會用新題卡。</li>
+                </ul>
+            </section>
+            <section id="legacy" class="doc-section">
+                <h2>以前的自訂題卡</h2>
+                <p>舊版可以在設定頁自己打自訂題卡，現在已經併進題庫。打開遊戲時如果瀏覽器裡還有以前的自訂題卡，會問一次要不要匯入：</p>
+                <ul>
+                    <li><strong>匯入</strong>：加進題庫（要從工具中心 <code>http://127.0.0.1:8765</code> 開）。類別一律放「生活」（以前的自訂題卡沒有分類，匯入後可以在題庫管理改）；以前有勾「自訂」類別的會自動勾上「生活」。題庫已經有同一個題目詞的略過；沒通過檢查的（例如禁語和題目詞重疊）會留著並寫出原因，下次打開再問。</li>
+                    <li><strong>先不要</strong>：這次不匯入，下次打開再問。</li>
+                    <li><strong>不要匯入，直接刪掉</strong>：再確認一次後刪掉。</li>
+                </ul>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <p>在畫面上按 <kbd>?</kbd> 可隨時看一覽。快速鍵依實體鍵位判斷，注音輸入法開著也能用；觸控裝置不顯示按鍵提示。</p>
+                <ul>
+                    <li>設定：<kbd>Enter</kbd> 開始遊戲、<kbd>E</kbd> 編輯題庫（新分頁）。</li>
+                    <li>回合開始：<kbd>Enter</kbd>／<kbd>空白</kbd> 開始倒數。</li>
+                    <li>遊戲中：<kbd>→</kbd> 或 <kbd>空白</kbd> 答對、<kbd>X</kbd> 犯規、<kbd>S</kbd> 跳過、<kbd>V</kbd> 改在大螢幕顯示題卡、<kbd>P</kbd> 暫停／繼續、<kbd>Q</kbd> 結束這局（先確認）。</li>
+                    <li>回合結束：<kbd>Enter</kbd>／<kbd>→</kbd> 下一回合。</li>
+                    <li>結算：<kbd>R</kbd>／<kbd>Enter</kbd> 再玩、<kbd>S</kbd>／<kbd>Esc</kbd> 回設定。</li>
+                    <li>隨時：<kbd>M</kbd> 音效開關。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>兩隊名單、秒數、跳過上限、輪數、類別、手機開關、音效與抽過的題卡存在這個瀏覽器（localStorage <code>taboo_v1</code>），不會上傳。先抽沒抽過的卡，選的類別全部抽過才會重新開始。進行中的一局不保存，重新整理會回到設定畫面。從工具中心（8765）和聚會手機服務（8769）開是兩個不同網址，存檔各自分開；按「啟動手機連線」時會把目前設定帶過去。</p>
+            </section>
+        </main>
+    </body>
+</html>

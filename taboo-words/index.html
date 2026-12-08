@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#2a0f0b">
+        <title>關鍵字禁語</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="關鍵字禁語">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup">
+        <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7M12 17v.2"/></symbol>
+            <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
+            <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+            <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></symbol>
+            <symbol id="i-skip" viewBox="0 0 24 24"><path d="m5 6 7 6-7 6M13 6l7 6-7 6"/></symbol>
+            <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></symbol>
+            <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+            <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M8 5v14l11-7Z"/></symbol>
+            <symbol id="i-stop" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol>
+            <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+            <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+            <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+            <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20.5h7M10 17h4"/></symbol>
+        </svg>
+
+        <div class="stage-bg" aria-hidden="true"></div>
+
+        <header class="topbar">
+            <p id="round-pill" class="round-pill">設定</p>
+            <p class="brand">關鍵字禁語</p>
+            <nav class="top-links" aria-label="頁面工具">
+                <a class="top-link" href="help.html"><svg class="icon"><use href="#i-help"/></svg><span>說明</span></a>
+                <button id="sound-button" class="top-link" type="button" aria-pressed="true"><svg class="icon"><use href="#i-sound"/></svg><span id="sound-label">音效開</span><kbd class="key">M</kbd></button>
+                <button class="top-link" type="button" data-theme-toggle><svg class="icon"><use href="#i-moon"/></svg><span data-theme-label>切換深色</span></button>
+                <button class="top-link keys-open" type="button" data-keys-open><kbd>?</kbd><span>快速鍵</span></button>
+            </nav>
+        </header>
+
+        <!-- 01 設定 -->
+        <main id="setup" class="view setup">
+            <div class="setup-head">
+                <h1>遊戲設定</h1>
+                <p>兩隊輪流派一人描述，讓隊友猜出題目詞；不能說出卡上的禁語。</p>
+            </div>
+            <div class="setup-grid">
+                <section class="panel" aria-labelledby="teams-title">
+                    <div class="panel-title">
+                        <h2 id="teams-title">隊伍名單</h2>
+                        <span class="panel-note">拖曳 ⠿ 或按 ⇄ 換隊・每隊 1～8 人</span>
+                    </div>
+                    <div class="team-boxes">
+                        <div class="team-box team-red" data-team="red">
+                            <h3>紅隊 <span id="red-count" class="team-count"></span></h3>
+                            <ol id="red-list" class="team-list" data-team="red"></ol>
+                            <form class="add-row" data-team="red">
+                                <input type="text" maxlength="10" placeholder="新增紅隊隊員" aria-label="新增紅隊隊員" autocomplete="off">
+                                <button type="submit" aria-label="加入紅隊"><svg class="icon"><use href="#i-plus"/></svg></button>
+                            </form>
+                        </div>
+                        <div class="team-box team-blue" data-team="blue">
+                            <h3>藍隊 <span id="blue-count" class="team-count"></span></h3>
+                            <ol id="blue-list" class="team-list" data-team="blue"></ol>
+                            <form class="add-row" data-team="blue">
+                                <input type="text" maxlength="10" placeholder="新增藍隊隊員" aria-label="新增藍隊隊員" autocomplete="off">
+                                <button type="submit" aria-label="加入藍隊"><svg class="icon"><use href="#i-plus"/></svg></button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="options">
+                        <div class="option">
+                            <span class="option-label" id="seconds-label">每回合秒數</span>
+                            <div id="seconds-list" class="chip-row" role="radiogroup" aria-labelledby="seconds-label"></div>
+                        </div>
+                        <div class="option-pair">
+                            <div class="option">
+                                <span class="option-label" id="skip-label">跳過上限（每回合）</span>
+                                <div id="skip-list" class="chip-row" role="radiogroup" aria-labelledby="skip-label"></div>
+                            </div>
+                            <div class="option">
+                                <span class="option-label" id="rounds-label">輪數（兩隊各描述一次算一輪）</span>
+                                <div id="rounds-list" class="chip-row" role="radiogroup" aria-labelledby="rounds-label"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel" aria-labelledby="cats-title">
+                    <div class="panel-title">
+                        <h2 id="cats-title">題庫類別</h2>
+                        <span id="pool-note" class="panel-note"></span>
+                    </div>
+                    <div id="category-list" class="cat-row" role="group" aria-labelledby="cats-title"></div>
+                    <div class="custom-line" data-hub-only>
+                        <button id="edit-bank" class="soft-button" type="button" title="到題庫管理新增、修改或刪除題卡（新分頁）"><svg class="icon"><use href="#i-pencil"/></svg>編輯題庫<kbd class="key">E</kbd></button>
+                        <span class="panel-note">改完存檔後重新整理這一頁就會用新題目</span>
+                    </div>
+                    <hr class="divider" data-hub-only>
+                    <div class="phone-head" data-hub-only>
+                        <div>
+                            <h2 id="phone-title">描述者用手機看題卡</h2>
+                            <p class="panel-note">開啟後大螢幕不顯示題卡，只顯示倒數與比分（防偷看）。</p>
+                        </div>
+                        <button id="phone-switch" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="phone-title"><span class="knob"></span></button>
+                    </div>
+                    <div id="phone-area" class="phone-area" hidden data-hub-only>
+                        <div id="phone-launch" class="phone-launch">
+                            <p>手機要連「聚會手機服務」才看得到題卡。</p>
+                            <button id="launch-button" class="soft-button" type="button"><svg class="icon"><use href="#i-phone"/></svg>啟動手機連線</button>
+                            <p id="launch-message" class="launch-message" role="alert"></p>
+                        </div>
+                        <div id="phone-live" class="phone-live" hidden>
+                            <div id="qr-box" class="qr-box" aria-label="手機掃描加入的 QR code"></div>
+                            <div class="phone-info">
+                                <p class="phone-strong">手機掃 QR code，點自己的名字</p>
+                                <p id="phone-url" class="phone-url"></p>
+                                <p id="seat-count" class="seat-count"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="rule-box" aria-label="計分">
+                        <li><strong class="rule-plus">+1</strong>隊友猜對題目詞</li>
+                        <li><strong class="rule-minus">−1</strong>描述者說到禁語（對手喊犯規）</li>
+                        <li><strong>0</strong>跳過不扣分，每回合有上限</li>
+                    </ul>
+                </section>
+            </div>
+            <footer class="start-bar">
+                <p id="setup-problem" class="setup-problem" role="alert"></p>
+                <button id="start-button" class="gold-button big" type="button">開始遊戲<kbd class="key">Enter</kbd></button>
+            </footer>
+        </main>
+
+        <!-- 02 回合開始 -->
+        <main id="ready" class="view ready" hidden>
+            <div class="ready-center">
+                <p id="ready-round" class="ready-round"></p>
+                <p id="ready-team" class="ready-team"></p>
+                <p class="ready-name"><span id="ready-name"></span> 描述</p>
+                <p class="dont-look">其他人別看螢幕！</p>
+                <p id="ready-note" class="ready-note"></p>
+            </div>
+            <div class="ready-bottom">
+                <div class="score-col score-red" data-score="red"></div>
+                <button id="go-button" class="gold-button big" type="button"><span id="go-label">開始</span><kbd class="key">Enter</kbd></button>
+                <div class="score-col score-blue" data-score="blue"></div>
+            </div>
+        </main>
+
+        <!-- 03／04 遊戲中 -->
+        <main id="play" class="view play" hidden>
+            <div class="play-stage">
+                <div class="score-col score-red side" data-score="red"></div>
+                <div class="play-center">
+                    <p id="play-who" class="play-who"></p>
+                    <div id="ring" class="ring">
+                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                            <circle class="ring-track" cx="60" cy="60" r="54"/>
+                            <circle id="ring-bar" class="ring-bar" cx="60" cy="60" r="54"/>
+                        </svg>
+                        <p class="ring-text"><strong id="clock">60</strong><span>秒</span></p>
+                    </div>
+                    <article id="card" class="card">
+                        <button id="report" class="report-link" type="button" title="這題有問題：到題庫管理改或刪這張題卡（新分頁，倒數會先暫停）" aria-label="這題有問題：到題庫管理改或刪這張題卡（新分頁，倒數會先暫停）" hidden>這題有問題</button>
+                        <p class="card-label">題目詞</p>
+                        <p id="card-word" class="card-word"></p>
+                        <p class="card-label banned-label">禁語</p>
+                        <ul id="card-banned" class="card-banned"></ul>
+                    </article>
+                    <div id="card-hidden" class="card-hidden" hidden>
+                        <p id="hidden-title" class="hidden-title"></p>
+                        <p id="hidden-detail" class="hidden-detail"></p>
+                        <button id="reveal-button" class="soft-button" type="button"><svg class="icon"><use href="#i-eye"/></svg>改在大螢幕顯示題卡<kbd class="key">V</kbd></button>
+                    </div>
+                </div>
+                <div class="score-col score-blue side" data-score="blue"></div>
+            </div>
+
+            <!-- 04 防偷看：描述者手機在線時取代上面的題卡畫面 -->
+            <div id="peek" class="peek" hidden>
+                <p class="peek-label">大螢幕防偷看模式</p>
+                <div class="peek-grid">
+                    <div class="peek-time">
+                        <p class="peek-clock"><strong id="peek-clock">60</strong><span>秒</span></p>
+                        <p class="peek-sub">剩餘時間</p>
+                        <div class="peek-scores">
+                            <p class="peek-score peek-red"><strong data-peek-score="red">0</strong><span>紅隊</span></p>
+                            <p class="peek-score peek-blue"><strong data-peek-score="blue">0</strong><span>藍隊</span></p>
+                        </div>
+                    </div>
+                    <div class="peek-stats">
+                        <p class="peek-stats-title">本回合</p>
+                        <div class="peek-boxes">
+                            <p class="peek-box is-correct"><strong id="peek-correct">0</strong><span>答對</span></p>
+                            <p class="peek-box is-skip"><strong id="peek-skip">0</strong><span>跳過</span></p>
+                            <p class="peek-box is-foul"><strong id="peek-foul">0</strong><span>犯規</span></p>
+                        </div>
+                        <p id="peek-words" class="peek-words"></p>
+                    </div>
+                    <div class="peek-phone">
+                        <p class="peek-check"><svg class="icon"><use href="#i-check"/></svg></p>
+                        <p id="peek-phone-title" class="peek-phone-title"></p>
+                        <p class="peek-phone-note">題目只顯示在描述者手機；描述者按答對、跳過，大螢幕會跟著換卡。</p>
+                        <p class="peek-badge">防偷看已啟用</p>
+                    </div>
+                </div>
+                <p id="peek-who" class="peek-who"></p>
+            </div>
+
+            <p id="skip-note" class="skip-note" role="status" hidden></p>
+            <footer class="actions">
+                <button id="pause-button" class="mini-button" type="button"><svg class="icon"><use href="#i-pause"/></svg><span id="pause-label">暫停</span><kbd class="key">P</kbd></button>
+                <button id="correct-button" class="act-button act-correct" type="button"><svg class="icon"><use href="#i-check"/></svg>答對<kbd class="key">→</kbd></button>
+                <button id="foul-button" class="act-button act-foul" type="button"><svg class="icon"><use href="#i-ban"/></svg>犯規<kbd class="key">X</kbd></button>
+                <button id="skip-button" class="act-button act-skip" type="button"><svg class="icon"><use href="#i-skip"/></svg><span id="skip-label">跳過</span><small id="skip-count" class="skip-count"></small><kbd class="key">S</kbd></button>
+                <button id="quit-button" class="mini-button" type="button"><svg class="icon"><use href="#i-stop"/></svg>結束<kbd class="key">Q</kbd></button>
+            </footer>
+            <div id="paused" class="paused" hidden>
+                <p>暫停中</p>
+                <button id="resume-button" class="gold-button" type="button"><svg class="icon"><use href="#i-play"/></svg>繼續<kbd class="key">P</kbd></button>
+            </div>
+        </main>
+
+        <!-- 05 回合結束 -->
+        <main id="turn" class="view turn" hidden>
+            <div class="turn-head">
+                <h1>時間到</h1>
+                <p id="turn-sub"></p>
+            </div>
+            <div class="turn-grid">
+                <section class="card-panel" aria-label="本回合題卡">
+                    <ol id="turn-list" class="turn-list"></ol>
+                    <p id="turn-empty" class="turn-empty" hidden>這回合沒有出任何題卡結果。</p>
+                </section>
+                <section class="navy-panel turn-score">
+                    <p id="turn-team" class="turn-team"></p>
+                    <p id="turn-gain" class="turn-gain"></p>
+                    <p class="turn-gain-label">本回合</p>
+                    <hr>
+                    <p id="turn-math" class="turn-math"></p>
+                    <p id="turn-counts" class="turn-counts"></p>
+                </section>
+            </div>
+            <footer class="turn-foot">
+                <button id="next-button" class="gold-button big" type="button"><span id="next-label">下一回合</span><kbd class="key">Enter</kbd></button>
+            </footer>
+        </main>
+
+        <!-- 06 結算 -->
+        <main id="result" class="view result" hidden>
+            <h1 id="winner" class="winner"></h1>
+            <p class="final-score" aria-label="最終比分">
+                <span class="final-team final-red"><strong id="final-red">0</strong><span>紅隊</span></span>
+                <span class="final-colon">:</span>
+                <span class="final-team final-blue"><strong id="final-blue">0</strong><span>藍隊</span></span>
+            </p>
+            <div class="result-grid">
+                <section class="card-panel" aria-labelledby="rounds-title">
+                    <h2 id="rounds-title" class="card-title">各輪分數</h2>
+                    <table class="round-table">
+                        <thead><tr><th scope="col">輪數</th><th scope="col">紅隊</th><th scope="col">藍隊</th></tr></thead>
+                        <tbody id="round-rows"></tbody>
+                    </table>
+                </section>
+                <section class="navy-panel best" aria-labelledby="best-title">
+                    <h2 id="best-title" class="best-title"><svg class="icon"><use href="#i-trophy"/></svg>最佳描述者</h2>
+                    <p id="best-name" class="best-name"></p>
+                    <p id="best-detail" class="best-detail"></p>
+                </section>
+            </div>
+            <footer class="result-foot">
+                <button id="again-button" class="gold-button" type="button"><svg class="icon"><use href="#i-redo"/></svg>再玩<kbd class="key">R</kbd></button>
+                <button id="setup-button" class="navy-button" type="button"><svg class="icon"><use href="#i-back"/></svg>回設定<kbd class="key">S</kbd></button>
+            </footer>
+        </main>
+
+        <!-- 舊的自訂題卡：匯入題庫 -->
+        <dialog id="legacy-dialog" class="dialog" aria-labelledby="legacy-title">
+            <form method="dialog">
+                <header class="dialog-head">
+                    <h2 id="legacy-title">你有自訂題卡，要匯入題庫嗎？</h2>
+                </header>
+                <p class="dialog-help">自訂題卡已經併進「題庫管理」。匯入時類別一律設「生活」（以前的自訂題卡沒有分類），題目詞與禁語照原本的；匯入後可以在題庫管理改類別。題庫已經有同一個題目詞的會略過。</p>
+                <p id="legacy-status" class="legacy-status" role="status" hidden></p>
+                <ul id="legacy-errors" class="legacy-errors"></ul>
+                <div class="dialog-foot" data-legacy-ask>
+                    <button id="legacy-delete" class="soft-button" type="button">不要匯入，直接刪掉</button>
+                    <button class="soft-button" type="submit" value="later">先不要</button>
+                    <button id="legacy-import" class="gold-button" type="button">匯入</button>
+                </div>
+                <div class="dialog-foot" data-legacy-done hidden>
+                    <button id="legacy-ok" class="gold-button" type="button">好</button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 直接刪掉舊的自訂題卡：再確認一次 -->
+        <dialog id="legacy-drop-dialog" class="dialog small" aria-labelledby="legacy-drop-title">
+            <form method="dialog">
+                <h2 id="legacy-drop-title">確定刪掉自訂題卡？</h2>
+                <p id="legacy-drop-note" class="dialog-help">刪掉後無法復原，也不會加進題庫。</p>
+                <div class="dialog-foot">
+                    <button class="soft-button" type="submit" value="cancel" autofocus>取消</button>
+                    <button class="gold-button" type="submit" value="drop">刪掉</button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 結束確認 -->
+        <dialog id="quit-dialog" class="dialog small" aria-labelledby="quit-title">
+            <form method="dialog">
+                <h2 id="quit-title">結束這局？</h2>
+                <p class="dialog-help">直接看結算，這回合到目前的結果會算進去。</p>
+                <div class="dialog-foot">
+                    <button class="soft-button" type="submit" value="cancel">繼續玩<kbd class="key">Esc</kbd></button>
+                    <button class="gold-button" type="submit" value="end">結束並結算<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 快速鍵 -->
+        <dialog id="keys-dialog" class="dialog keys-dialog" aria-labelledby="keys-title">
+            <form method="dialog">
+                <header class="dialog-head">
+                    <h2 id="keys-title">快速鍵</h2>
+                    <button class="icon-button" type="submit" aria-label="關閉"><svg class="icon"><use href="#i-x"/></svg></button>
+                </header>
+                <div class="keys-grid">
+                    <div>
+                        <h3>設定</h3>
+                        <p><kbd>Enter</kbd> 開始遊戲</p>
+                        <h3>回合開始</h3>
+                        <p><kbd>Enter</kbd>／<kbd>空白</kbd> 開始倒數</p>
+                    </div>
+                    <div>
+                        <h3>遊戲中</h3>
+                        <p><kbd>→</kbd>／<kbd>空白</kbd> 答對</p>
+                        <p><kbd>X</kbd> 犯規（說到禁語）</p>
+                        <p><kbd>S</kbd> 跳過</p>
+                        <p><kbd>P</kbd> 暫停／繼續</p>
+                        <p><kbd>Q</kbd> 結束這局（先確認）</p>
+                    </div>
+                    <div>
+                        <h3>回合結束</h3>
+                        <p><kbd>Enter</kbd>／<kbd>→</kbd> 下一回合</p>
+                        <h3>結算</h3>
+                        <p><kbd>R</kbd>／<kbd>Enter</kbd> 再玩</p>
+                        <p><kbd>S</kbd>／<kbd>Esc</kbd> 回設定</p>
+                        <h3>隨時</h3>
+                        <p><kbd>M</kbd> 音效開關（最後 10 秒提示音）</p>
+                        <p><kbd>?</kbd> 開關這個一覽</p>
+                    </div>
+                </div>
+            </form>
+        </dialog>
+
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>
