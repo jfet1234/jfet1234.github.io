@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>座標轉地址操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="座標轉地址">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟座標轉地址</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>座標轉地址操作說明</h1>
+            <p class="docs-intro">行車紀錄器只給經緯度，1999 和檢舉表單卻要地址或路口。貼上座標，就能得到可以直接複製的地點寫法。</p>
+            <section id="layout" class="doc-section">
+                <h2>畫面</h2>
+                <ul>
+                    <li>地圖鋪滿整個畫面，資料分成卡片浮在左右兩邊：左邊是「查詢」「地點寫法」，右邊是「附近路口」，右下的「檢舉文字」按鈕打開檢舉文字卡。</li>
+                    <li>每張卡右上角的箭頭可以收合，下次打開會記住。卡片太長時，那一欄可以上下捲動。</li>
+                    <li>右下角另有「地圖／空照」切換與 + − 縮放。手機上地圖在上面，卡片往下排。</li>
+                </ul>
+            </section>
+            <section id="input" class="doc-section">
+                <h2>貼座標</h2>
+                <ul>
+                    <li>把座標貼進最上面的框，<strong>貼上就會自動轉換</strong>；自己打字的話按「轉換」或 Enter。按 <strong>/</strong> 可以直接跳到輸入框。</li>
+                    <li>看得懂的寫法：<code>25.047823, 121.517056</code>、<code>N25.0478 E121.5170</code>、<code>25°02'52.2"N 121°31'01.4"E</code>、<code>北緯25度02分52秒</code>、<code>N25 02.8694 E121 31.0234</code>（度＋分）、GPS 的 NMEA 句子、Google 地圖網址。</li>
+                    <li>整行貼上也可以，例如行車紀錄器畫面上的「2026/10/21 08:15:32 60km/h N25.047823 E121.517056」，時間和車速會自動略過。</li>
+                    <li>經度寫在前面時會自動對調，輸入框下方會提醒；位置不在臺灣也會提醒。</li>
+                </ul>
+            </section>
+            <section id="result" class="doc-section">
+                <h2>看結果</h2>
+                <ul>
+                    <li><strong>最上面的大字</strong>是建議的報案地點，通常是「某某路與某某路口」；不在路口上時，會補上「路口往北約 35 公尺」這樣的方向與距離（從路口往你的位置看）。按「複製地點」就能貼到 1999 或檢舉網站。</li>
+                    <li><strong>路段</strong>：寫成「某某路（A 路與 B 路之間）」，適合不在路口的違規。</li>
+                    <li><strong>門牌</strong>：最近的門牌號碼（OpenStreetMap 收錄的才有）。如果門牌在別條路上會提醒你，不一定是你所在的路。</li>
+                    <li><strong>行政區</strong>：縣市、區、里。</li>
+                    <li>右邊的<strong>附近路口</strong>卡：最近 5 個路口與距離，點一下地圖會移過去。</li>
+                    <li>「Google 地圖」「街景」可以打開同一個位置，用街景確認路口最準。</li>
+                </ul>
+            </section>
+            <section id="map" class="doc-section">
+                <h2>地圖修正位置</h2>
+                <ul>
+                    <li>GPS 常有 5～20 公尺的誤差，在高樓區或隧道口更大。紅點不在你當時的車道上時，<strong>拖曳紅點</strong>或<strong>點地圖</strong>，結果會重新計算。</li>
+                    <li>藍點是附近路口；「空照」可以切換成空照圖，比較好認車道。</li>
+                    <li>網址最後的 <code>#25.046100,121.516800</code> 就是目前位置，加入書籤或複製連結可以直接打開。</li>
+                </ul>
+            </section>
+            <section id="report" class="doc-section">
+                <h2>檢舉文字</h2>
+                <ul>
+                    <li>轉換後按右下的「<strong>檢舉文字</strong>」打開檢舉文字卡（再按一次收起，下次會記住）：選地點寫法、填時間、車號、違規事項，下面的文字框會即時組好，按「複製檢舉文字」。</li>
+                    <li>違規事項可以自己打，或按「常見」從清單選。</li>
+                    <li>時間分成日期和時刻，預設是現在，請改成影片上的時間；日期可以直接打（例如 <code>2026/10/21</code>、<code>20261021</code>）或按日曆鈕選，「現在」會填回目前時間。時刻清空就只寫日期。</li>
+                    <li><strong>行向</strong>：可以直接選；或在「下一個座標」貼上影片晚幾秒的座標，會自動算出「往北」「往西南」這類行向。</li>
+                    <li>勾「附上座標」會在最後加一行原始座標，方便承辦人員自己查。</li>
+                </ul>
+            </section>
+            <section id="limits" class="doc-section">
+                <h2>準確度與限制</h2>
+                <ul>
+                    <li>路口是用 OpenStreetMap 的道路中心線推算的。高架、地下道和平面道路交叉不算路口；同一條路的「一段」「二段」接點也不算。</li>
+                    <li>路名和門牌來自 OpenStreetMap，偏遠地區或新路可能缺資料；行政區來自內政部國土測繪中心。</li>
+                    <li>報案前請用地圖或街景確認一次，特別是大型路口或有側車道的地方。</li>
+                    <li>需要連上網路：道路圖磚（OpenFreeMap）、門牌（Nominatim）、行政區與底圖（國土測繪中心）都是即時查詢，不需要金鑰。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>資料保存</h2>
+                <p>最近查過的 10 筆、底圖選擇、「附上座標」設定、卡片收合與檢舉文字卡是否打開，存在這台電腦的瀏覽器裡。查詢時，座標會送到上面三個公開服務查道路、門牌與行政區；車號、違規內容等檢舉資料不會送出。</p>
+            </section>
+        </main>
+    </body>
+</html>

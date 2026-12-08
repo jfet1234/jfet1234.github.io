@@ -1,0 +1,288 @@
+/*
+ * 工具中心共用「日期欄＋日曆」的樣式（搭配 assets/datefield.js；規範見 docs/dev/DESIGN.md「下拉選單與日期欄」）。
+ *
+ * 顏色跟著工具：在工具的 styles.css 的 :root 設下面這些變數（沒設的用全站 --hub-* 主題色）。
+ * 工具的深色主題換了自己的變數，日曆就跟著變深色，不會跳出一塊白色。
+ *
+ *     --hub-cal-bg         日曆底色、日曆鈕底色
+ *     --hub-cal-ink        字
+ *     --hub-cal-muted      星期、別月的日子、次要按鈕的字
+ *     --hub-cal-line       框線
+ *     --hub-cal-field      年份／月份格子、標題滑過、次要按鈕的底
+ *     --hub-cal-hover      日子滑過
+ *     --hub-cal-accent     選中的底、今天的框、日曆開著時的日曆鈕
+ *     --hub-cal-on-accent  選中的字
+ *     --hub-cal-today      今天的字、日曆鈕圖示、「今天」按鈕
+ *     --hub-cal-soft       「今天」按鈕的底
+ *     --hub-cal-danger     看不懂的日期欄框線
+ *     --hub-cal-shadow     浮動日曆的陰影
+ *
+ * class 都用 hub-cal 開頭；按鈕都先重設，工具自己對 button 的樣式不會影響到這裡。
+ */
+.hub-cal,
+.hub-cal-button,
+input[data-date] {
+    --hubcal-bg: var(--hub-cal-bg, var(--hub-surface, #ffffff));
+    --hubcal-ink: var(--hub-cal-ink, var(--hub-text, #22362e));
+    --hubcal-muted: var(--hub-cal-muted, var(--hub-muted, #5c6c64));
+    --hubcal-line: var(--hub-cal-line, var(--hub-line-strong, #c6d1c7));
+    --hubcal-field: var(--hub-cal-field, var(--hub-surface-sunken, #f0f3ec));
+    --hubcal-hover: var(--hub-cal-hover, var(--hub-accent-soft, #e4ede4));
+    --hubcal-accent: var(--hub-cal-accent, var(--hub-accent, #245b48));
+    --hubcal-on-accent: var(--hub-cal-on-accent, var(--hub-on-accent, #ffffff));
+    --hubcal-today: var(--hub-cal-today, var(--hub-cal-accent, var(--hub-accent, #245b48)));
+    --hubcal-soft: var(--hub-cal-soft, var(--hub-accent-soft, #e4ede4));
+    --hubcal-danger: var(--hub-cal-danger, var(--hub-danger-text, #8a3f2c));
+    --hubcal-shadow: var(--hub-cal-shadow, 0 12px 32px rgba(30, 30, 20, 0.22));
+}
+
+/* ---------- 欄位一排：文字欄＋日曆鈕 ---------- */
+
+.hub-date-row {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+}
+
+.hub-date-row > input {
+    flex: 1;
+    min-width: 0;
+}
+
+input[data-date].is-bad {
+    border-color: var(--hubcal-danger) !important;
+    box-shadow: inset 0 0 0 1px var(--hubcal-danger) !important;
+}
+
+.hub-cal-button {
+    all: unset;
+    box-sizing: border-box;
+    width: 46px;
+    min-height: 44px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--hubcal-line);
+    border-radius: 12px;
+    background: var(--hubcal-bg);
+    color: var(--hubcal-today);
+    cursor: pointer;
+}
+
+.hub-cal-button:focus-visible {
+    outline: 2px solid var(--hubcal-accent);
+    outline-offset: 2px;
+}
+
+.hub-cal-button svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hub-cal-button[aria-expanded="true"] {
+    border-color: var(--hubcal-accent);
+    background: var(--hubcal-accent);
+    color: var(--hubcal-on-accent);
+}
+
+/* ---------- 日曆 ---------- */
+
+.hub-cal {
+    box-sizing: border-box;
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--hubcal-line);
+    border-radius: 16px;
+    background: var(--hubcal-bg);
+    color: var(--hubcal-ink);
+    font-size: 15px;
+    line-height: 1.3;
+    text-align: left;
+}
+
+.hub-cal[hidden] {
+    display: none !important;
+}
+
+/* 浮在畫面上（位置由 datefield.js 算），不撐高表單。 */
+.hub-cal-float {
+    position: fixed;
+    z-index: 1000;
+    margin: 0;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    box-shadow: var(--hubcal-shadow);
+}
+
+/* 嵌在版面上（data-date-panel）。 */
+.hub-cal-inline {
+    margin-top: 8px;
+}
+
+.hub-cal button {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.hub-cal button:focus-visible {
+    outline: 2px solid var(--hubcal-accent);
+    outline-offset: 1px;
+}
+
+.hub-cal .hub-cal-icon {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hub-cal-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.hub-cal .hub-cal-nav {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    color: var(--hubcal-ink);
+}
+
+.hub-cal .hub-cal-nav:hover {
+    background: var(--hubcal-field);
+}
+
+.hub-cal .hub-cal-title {
+    flex: 1;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--hubcal-ink);
+}
+
+.hub-cal .hub-cal-title:hover {
+    background: var(--hubcal-field);
+}
+
+.hub-cal .hub-cal-title .hub-cal-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--hubcal-muted);
+}
+
+.hub-cal-week,
+.hub-cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    text-align: center;
+}
+
+.hub-cal-week span {
+    color: var(--hubcal-muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.hub-cal-big {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.hub-cal .hub-cal-grid button {
+    min-height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--hubcal-ink);
+}
+
+.hub-cal .hub-cal-big button {
+    min-height: 48px;
+    background: var(--hubcal-field);
+    font-weight: 700;
+}
+
+.hub-cal .hub-cal-grid button:hover {
+    background: var(--hubcal-hover);
+}
+
+.hub-cal .hub-cal-grid button.hub-cal-out {
+    color: var(--hubcal-muted);
+    font-weight: 500;
+    opacity: 0.6;
+}
+
+.hub-cal .hub-cal-grid button.hub-cal-today {
+    box-shadow: inset 0 0 0 1.5px var(--hubcal-accent);
+    color: var(--hubcal-today);
+}
+
+/* 選中的：主色底＋白字（今天的框線也還在），不只靠顏色。 */
+.hub-cal .hub-cal-grid button[aria-pressed="true"] {
+    background: var(--hubcal-accent);
+    color: var(--hubcal-on-accent);
+    font-weight: 800;
+    opacity: 1;
+}
+
+.hub-cal-foot {
+    display: flex;
+    gap: 6px;
+}
+
+.hub-cal .hub-cal-link {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--hubcal-soft);
+    color: var(--hubcal-today);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.hub-cal .hub-cal-link.hub-cal-quiet {
+    background: var(--hubcal-field);
+    color: var(--hubcal-muted);
+}
+
+.hub-cal .hub-cal-end {
+    margin-left: auto;
+}
+
+/* 矮螢幕（例如手機橫放、對話框裡）：日子格子縮一點。 */
+@media (max-height: 760px) {
+    .hub-cal .hub-cal-days button {
+        min-height: 36px;
+    }
+
+    .hub-cal .hub-cal-big button {
+        min-height: 44px;
+    }
+}

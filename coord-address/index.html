@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>座標轉地址</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/menu.css">
+        <script src="hub/menu.js" defer></script>
+        <link rel="stylesheet" href="hub/datefield.css">
+        <script src="hub/datefield.js" defer></script>
+        <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="vendor/maplibre-gl/maplibre-gl.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="座標轉地址">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <div class="app">
+            <div id="map" class="map" role="region" aria-label="地圖（點一下或拖曳紅點可以改位置）"></div>
+            <div class="sm-col sm-left">
+                <header class="sm-head">
+                    <div class="title">
+                        <h1>座標轉地址</h1>
+                        <p class="subtitle">行車紀錄器的經緯度 → 1999 用的路口與地址</p>
+                    </div>
+                    <a class="icon-button" href="help.html" aria-label="操作說明" title="操作說明">?</a>
+                    <button class="icon-button theme" type="button" data-theme-toggle>切換深色</button>
+                </header>
+                <section class="sm-card" data-card="query">
+                    <header class="sm-card-head">
+                        <h2 id="sm-query-title">查詢</h2>
+                        <button type="button" class="sm-fold" data-fold="query" aria-expanded="true" aria-controls="sm-query-body" aria-label="收合「查詢」"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                    </header>
+                    <div class="sm-card-body" id="sm-query-body" role="region" aria-labelledby="sm-query-title">
+                        <form class="quick" id="coord-form" role="search">
+                            <label class="visually-hidden" for="coord-input">座標</label>
+                            <input id="coord-input" type="search" autocomplete="off" spellcheck="false" placeholder="貼上座標，例：25.047823, 121.517056" enterkeyhint="search">
+                            <button class="primary" type="submit">轉換</button>
+                        </form>
+                        <p class="quick-hint" id="coord-hint" role="status"></p>
+                        <div class="recent" id="recent-wrap" hidden>
+                            <div class="recent-head">
+                                <h3>最近查過</h3>
+                                <button type="button" class="link small" id="recent-clear">清除</button>
+                            </div>
+                            <div class="chips" id="recent"></div>
+                        </div>
+                    </div>
+                </section>
+                <section class="sm-card" data-card="result">
+                    <header class="sm-card-head">
+                        <h2 id="sm-result-title">地點寫法</h2>
+                        <button type="button" class="sm-fold" data-fold="result" aria-expanded="true" aria-controls="sm-result-body" aria-label="收合「地點寫法」"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                    </header>
+                    <div class="sm-card-body" id="sm-result-body" role="region" aria-labelledby="sm-result-title">
+                        <div id="result" class="result" aria-live="polite"></div>
+                    </div>
+                </section>
+            </div>
+            <div class="sm-col sm-right">
+                <section class="sm-card" data-card="nearby">
+                    <header class="sm-card-head">
+                        <h2 id="sm-nearby-title">附近路口</h2>
+                        <button type="button" class="sm-fold" data-fold="nearby" aria-expanded="true" aria-controls="sm-nearby-body" aria-label="收合「附近路口」"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                    </header>
+                    <div class="sm-card-body" id="sm-nearby-body" role="region" aria-labelledby="sm-nearby-title">
+                        <div id="nearby" class="nearby"></div>
+                    </div>
+                </section>
+                <section class="sm-card" data-card="report" hidden>
+                    <header class="sm-card-head">
+                        <h2 id="sm-report-title">檢舉文字</h2>
+                        <button type="button" class="sm-fold" data-fold="report" aria-expanded="true" aria-controls="sm-report-body" aria-label="收合「檢舉文字」"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                    </header>
+                    <div class="sm-card-body" id="sm-report-body" role="region" aria-labelledby="sm-report-title">
+                        <div class="report-grid">
+                            <label class="field wide">
+                                <span>地點寫法</span>
+                                <select id="report-location" data-hub-select></select>
+                            </label>
+                            <div class="field wide">
+                                <div class="label-row">
+                                    <span id="report-time-label">時間</span>
+                                    <button type="button" class="link small" id="report-now">現在</button>
+                                </div>
+                                <div class="date-time">
+                                    <div class="hub-date-row">
+                                        <input id="report-date" type="text" data-date data-date-anchor=".date-time" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="例：2026/10/21" aria-labelledby="report-time-label">
+                                        <button type="button" class="hub-cal-button" data-cal-open aria-label="開啟日曆" aria-expanded="false"></button>
+                                    </div>
+                                    <input id="report-clock" type="time" aria-label="時刻">
+                                </div>
+                            </div>
+                            <label class="field">
+                                <span>行向</span>
+                                <select id="report-direction" data-hub-select>
+                                    <option value="">不寫</option>
+                                    <option>往北</option>
+                                    <option>往東北</option>
+                                    <option>往東</option>
+                                    <option>往東南</option>
+                                    <option>往南</option>
+                                    <option>往西南</option>
+                                    <option>往西</option>
+                                    <option>往西北</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>車號</span>
+                                <input id="report-plate" type="text" autocomplete="off" spellcheck="false" placeholder="ABC-1234">
+                            </label>
+                            <label class="field wide">
+                                <span>下一個座標（選填，貼影片晚幾秒的座標來算行向）</span>
+                                <input id="next-input" type="text" autocomplete="off" spellcheck="false" placeholder="例：25.048012, 121.516880">
+                            </label>
+                            <p class="next-hint wide" id="next-hint" role="status"></p>
+                            <label class="field wide">
+                                <span>車種</span>
+                                <select id="report-vehicle" data-hub-select>
+                                    <option value="">不寫</option>
+                                    <option>自用小客車</option>
+                                    <option>營業小客車（計程車）</option>
+                                    <option>機車</option>
+                                    <option>大型重型機車</option>
+                                    <option>大貨車</option>
+                                    <option>大客車</option>
+                                    <option>其他</option>
+                                </select>
+                            </label>
+                            <div class="field wide">
+                                <span id="report-violation-label">違規事項</span>
+                                <div class="violation-row">
+                                    <input id="report-violation" type="text" autocomplete="off" placeholder="自己打，或按右邊選常見的" aria-labelledby="report-violation-label">
+                                    <button type="button" class="ghost" id="violation-pick" aria-haspopup="menu" aria-expanded="false">常見</button>
+                                </div>
+                            </div>
+                            <label class="field wide">
+                                <span>說明（選填）</span>
+                                <textarea id="report-note" rows="2" placeholder="例：於路口紅燈時直行通過"></textarea>
+                            </label>
+                            <label class="check wide"><input type="checkbox" id="report-coords"> 附上座標</label>
+                        </div>
+                        <div class="report-out">
+                            <textarea id="report-text" rows="6" readonly aria-label="產生的檢舉文字"></textarea>
+                            <button type="button" class="primary" id="report-copy">複製檢舉文字</button>
+                        </div>
+                    </div>
+                </section>
+                <div class="sm-controls">
+                    <button type="button" class="sm-report-btn" id="report-toggle" aria-expanded="false" aria-controls="sm-report-body">檢舉文字</button>
+                    <div class="segmented small" role="radiogroup" aria-label="底圖">
+                        <button type="button" data-basemap="emap" aria-checked="true" role="radio">地圖</button>
+                        <button type="button" data-basemap="photo" aria-checked="false" role="radio">空照</button>
+                    </div>
+                    <div class="sm-zoom" role="group" aria-label="縮放">
+                        <button type="button" id="zoom-in" aria-label="放大">+</button>
+                        <button type="button" id="zoom-out" aria-label="縮小">−</button>
+                    </div>
+                </div>
+            </div>
+            <p class="map-tip" id="map-tip">GPS 有誤差時，拖曳紅點或點地圖修正位置</p>
+        </div>
+    </body>
+</html>
