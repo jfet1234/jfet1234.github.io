@@ -1,0 +1,35 @@
+{
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "name": "猜歌名 舞台版",
+  "short_name": "猜歌舞台",
+  "description": "猜歌名的深夜 KTV 舞台版：黑膠唱盤、聚光燈與點歌卡，歌庫和玩法跟猜歌名一樣（901 首、四選一／打字／主持人公布），設定與紀錄分開保存。",
+  "background_color": "#050d0b",
+  "theme_color": "#050d0b",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
