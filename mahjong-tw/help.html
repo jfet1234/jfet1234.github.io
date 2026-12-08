@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>台灣麻將教學操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="麻將教學">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header"><div class="header-inner"><div><button class="theme-toggle" type="button" data-theme-toggle>切換深色</button><a class="button button-outline" href="index.html">開啟台灣麻將教學</a></div></div></header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p><h1>台灣麻將教學操作說明</h1>
+            <p class="docs-intro">給想學十六張台灣麻將的人：先跟著課程認識牌和流程，再用「算台數」把胡牌狀況勾一勾，就能看到幾台、誰付多少錢。上方有五個分頁，可以隨時切換。</p>
+            <section class="doc-section"><h2>入門教學</h2><p>共 9 課：認識麻將牌、胡牌長什麼樣子、開局、摸打與吃碰槓、聽牌與胡牌、輪莊與流局、台數與付錢、最常見的台數、新手實戰小技巧。每課最後有小測驗，全部答對就算完成；答錯會標示，可以再選。上方課程列可以直接跳課。</p></section>
+            <section class="doc-section"><h2>算台數</h2><p>右邊結果卡上方可以切換三種輸入方式：</p><ul><li><strong>快速</strong>：誰胡、怎麼胡、圈風、座位、連莊，是否門清、聽牌方式（兩面、雙碰、單吊、邊張、嵌張），點選字牌刻子和花。下面「其他牌型」的按鈕是大牌捷徑，例如按「大三元」會自動選好中發白三副刻子。大部分的牌點 3、4 下就算好。</li><li><strong>完整</strong>：再多牌型細節（花色、暗刻、眼、碰碰胡、平胡、七搶一）和特殊時機。</li><li><strong>選牌自動算</strong>：上面用下拉選單選情境，再在綠色牌桌上把整副牌點出來。吃、碰、槓過的先按「＋吃」「＋碰」「＋明槓」「＋暗槓」再點那張牌（吃要點順子最小的那張）；手牌點滿會自動切到「胡的那張」。點已選的牌可以拿掉。工具會自動判斷門清、獨聽、花色、碰碰胡、暗刻和平胡；特殊時機在牌桌右上角。</li></ul><p>結果卡列出總台數、每一項台數、「不另外算」的項目和原因，選法前後矛盾時有黃色「檢查提示」。閒家自摸時會分開顯示「閒家各付」和「莊家付」。下面的付錢明細照「底＋台數×每台」算出每一家付多少、你一共收多少。</p></section>
+            <section class="doc-section"><h2>家規設定</h2><p>按頂端的「家規設定」（或結果卡的「改金額與家規」、速查表的「管理家規設定」）會從右邊打開設定。可以存好幾套（例如家裡、朋友局），用「複製成新的一套」再改名、改台數；設成 0 就是不算。這裡也能改底和每台的金額。無花、無字無花、天聽、地聽預設不算，家規有算再填。「規則開關」可以改：閒家自摸莊家要不要多付、半求人另不另計自摸、平胡能不能有花或自摸、流局莊家連不連莊。</p><p>「分享給牌友」會產生一段文字，傳給牌友後，他們在「貼上匯入」貼上整段，就會多一套一樣的家規。練習題固定用常見台數。</p></section>
+            <section class="doc-section"><h2>記分板</h2><ol><li>照座位填四個人的名字，坐東的人先當莊，按「開始記分」。金額和莊家台用目前的家規，開局後就固定。</li><li>每一把選誰胡、自摸還是誰放槍，填台數（不含莊家台，莊家台會自動加），下面會先預覽每個人付多少。不會算台數就按「用計算機算」，算好按「記到牌局」帶回來。</li><li>莊家、連莊、圈風會自動往下走；流局也能記。記錯了按「修改」或「刪除」，後面每一把都會重新計算。</li><li>「結算」會列出誰該付誰多少（筆數最少）；可以複製文字貼到 LINE，或下載 CSV 用 Excel 開。</li></ol></section>
+            <section class="doc-section"><h2>練習題</h2><ul><li><strong>算台練習</strong>：12 題，從中洞、門清自摸到大三元、字一色。看情境和牌面，填台數再對答案；不管對錯都會列出怎麼算。答對過的題目會打勾。</li><li><strong>聽牌練習</strong>：隨機出一手同花色的牌（4、7、10、13 張），把所有能胡的牌點起來再對答案。答完會列出每一張的胡法拆解。</li></ul></section>
+            <section class="doc-section"><h2>速查表</h2><p>依基本、風牌與三元牌、花牌、牌型、特殊時機分組，列出 38 項台數，可以按分組篩選、切換顯示「目前家規」或「常見值」。右邊會列出算台數目前那一把「有算到」和「不另外算」的項目。每一項有台數、說明和「不另計」的項目，可以用關鍵字搜尋；家規跟常見值不同的會用金色標籤標出常見值。</p></section>
+            <section class="doc-section"><h2>規則說明與限制</h2><ul><li>台數用台灣常見的版本，但沒有統一標準；開打前請先跟牌友確認家規。</li><li>快速和完整模式是勾選的，不會檢查牌是否真的能胡；要自動判斷請用「選牌自動算」。</li><li>平胡採嚴格條件：五副順子、沒有字牌和花、聽兩面、胡別人打的牌。</li><li>八仙過海、七搶一是花胡，直接成立，其他牌型不另計。</li></ul></section>
+            <section class="doc-section"><h2>保存</h2><p>只存在這個瀏覽器的 localStorage，不會上傳：課程進度 <code>mahjong_tw_progress_v1</code>、家規與金額 <code>mahjong_tw_settings_v2</code>、記分板 <code>mahjong_tw_game_v1</code>、練習進度 <code>mahjong_tw_practice_v1</code>。無痕模式或瀏覽器禁止儲存時照常可用，只是不會記住。</p></section>
+        </main>
+    </body>
+</html>

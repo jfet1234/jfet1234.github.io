@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#144941">
+        <title>台灣麻將教學</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="lessons.js" defer></script>
+        <script src="tiles.js" defer></script>
+        <script src="game.js" defer></script>
+        <script src="ui.js" defer></script>
+        <script src="calc-ui.js" defer></script>
+        <script src="game-ui.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="麻將教學">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="mj-bar">
+            <a class="brand" href="#learn" data-go="learn"><span class="brand-tile" data-tile="中"></span><b>台灣麻將教學</b></a>
+            <nav class="tabs" role="tablist" aria-label="功能">
+                <button type="button" role="tab" data-tab="learn">入門教學</button>
+                <button type="button" role="tab" data-tab="calc">算台數</button>
+                <button type="button" role="tab" data-tab="game">記分板</button>
+                <button type="button" role="tab" data-tab="practice">練習題</button>
+                <button type="button" role="tab" data-tab="table">速查表</button>
+            </nav>
+            <div class="bar-tools">
+                <a class="bar-link" href="help.html" data-icon="help">使用說明</a>
+                <button class="bar-link" type="button" data-theme-toggle data-icon="moon"><span data-theme-label>切換深色</span></button>
+                <button id="open-rules" class="bar-link" type="button" data-icon="gear">家規設定</button>
+            </div>
+        </header>
+
+        <main class="shell">
+            <!-- 入門教學：左課綱、中課文與小測驗、右進度與重點 -->
+            <section id="panel-learn" class="panel learn" role="tabpanel" aria-label="入門教學">
+                <aside class="card lesson-nav">
+                    <h2>課程章節</h2>
+                    <nav id="lesson-list" class="lesson-list" aria-label="課程選擇"></nav>
+                </aside>
+                <article class="card lesson-main">
+                    <div class="lesson-top">
+                        <h2><span id="lesson-title"></span><span id="done-badge" class="done-badge" hidden>已完成</span></h2>
+                        <ol id="lesson-steps" class="steps" aria-label="課程進度"></ol>
+                    </div>
+                    <p id="lesson-summary" class="lesson-summary"></p>
+                    <div id="lesson-body" class="lesson-body"></div>
+                    <section id="lesson-quiz" class="quiz-bar" aria-label="小試身手"></section>
+                </article>
+                <aside class="learn-side">
+                    <section class="card progress-card">
+                        <h3>學習進度</h3>
+                        <p class="progress-big"><b id="progress-count"></b><span>／ <span id="progress-total"></span></span></p>
+                        <div class="progress-track"><i id="progress-bar"></i></div>
+                        <p id="progress-text" class="progress-pct"></p>
+                    </section>
+                    <section class="card points-card">
+                        <h3>本課重點</h3>
+                        <ul id="lesson-points" class="points"></ul>
+                    </section>
+                    <div class="learn-actions">
+                        <button id="lesson-next" class="btn primary big" type="button">下一課</button>
+                        <button id="lesson-prev" class="btn ghost" type="button">上一課</button>
+                    </div>
+                </aside>
+            </section>
+
+            <!-- 算台數：左輸入（快速／完整／選牌）、右結果 -->
+            <section id="panel-calc" class="panel calc" role="tabpanel" aria-label="算台數" hidden>
+                <form id="calc-form" class="calc-left" autocomplete="off">
+                    <section id="card-context" class="card step-card" data-modes="quick full">
+                        <header class="step-head"><span class="step-no">1</span><h3>誰胡、怎麼胡</h3><p>選擇本局的基本情況，幫助系統計算台數與付錢方式。</p></header>
+                        <p class="locked-note" data-locked-note hidden>這一區依牌局帶入；要改請回記分板。</p>
+                        <div class="step-box">
+                            <div class="field-row">
+                                <div class="field"><span class="label">我是誰</span><div class="seg chips with-check" data-name="winnerIsDealer"><button type="button" data-value="true">我是莊家</button><button type="button" data-value="false">我是閒家</button></div></div>
+                                <div class="field"><span class="label">怎麼胡</span><div class="seg chips with-check" data-name="winType"><button type="button" data-value="self">自摸</button><button type="button" data-value="discard">放槍</button></div></div>
+                                <div class="field" id="field-discarder"><span class="label">誰放槍</span><div class="seg chips" data-name="discarderIsDealer"><button type="button" data-value="false">閒家</button><button type="button" data-value="true">莊家</button></div></div>
+                            </div>
+                            <div class="field-row">
+                                <div class="field"><span class="label">目前是第幾圈</span><div class="seg chips" data-name="roundWind"><button type="button" data-value="東">東風圈</button><button type="button" data-value="南">南風圈</button><button type="button" data-value="西">西風圈</button><button type="button" data-value="北">北風圈</button></div></div>
+                                <div class="field"><span class="label">我的座位</span><div class="seg chips" data-name="seatWind"><button type="button" data-value="東">東</button><button type="button" data-value="南">南</button><button type="button" data-value="西">西</button><button type="button" data-value="北">北</button></div></div>
+                                <div class="field"><span class="label">莊家連莊次數</span><div id="streak-chips" class="seg chips streak-chips"></div></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="card-hand" class="card step-card" data-modes="quick full">
+                        <header class="step-head"><span class="step-no">2</span><h3>吃碰與聽牌</h3><p>選擇你的牌型情況，系統會自動計算相關台數。</p></header>
+                        <div class="step-box">
+                            <div class="field-row">
+                                <div class="field"><span class="label">是否門清（沒有吃、碰、明槓）</span><div class="seg chips with-check" data-name="exposure"><button type="button" data-value="closed">門清</button><button type="button" data-value="open">有吃、碰、槓</button><button type="button" data-value="allOpen">全求人</button></div></div>
+                                <div class="field" id="field-wait"><span class="label">聽牌方式</span><div class="seg chips" data-name="waitKind"><button type="button" data-value="two">兩面</button><button type="button" data-value="double">雙碰</button><button type="button" data-value="single">單吊</button><button type="button" data-value="edge">邊張</button><button type="button" data-value="middle">嵌張</button></div></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="card-honor" class="card step-card" data-modes="quick full">
+                        <header class="step-head"><span class="step-no">3</span><h3>字牌刻子與花牌</h3><p>選擇手上的字牌刻子（三張相同算刻子）與亮出來的花。</p></header>
+                        <div class="step-box">
+                            <div class="field-row tiles-row">
+                                <div class="field"><span class="label">字牌刻子（可複選）</span><div id="honor-picks" class="tile-picks"></div></div>
+                                <div class="field"><span class="label">花牌（可複選）</span><div id="flower-picks" class="tile-picks"></div></div>
+                            </div>
+                            <div class="field shortcut-field" data-modes="quick"><span class="label">其他牌型或特殊情況（可複選）</span><div id="shortcut-chips" class="chip-row"></div></div>
+                            <p class="more-line" data-modes="quick"><span id="more-count"></span><button id="more-open" class="link" type="button">暗刻、眼、河底撈魚等更多選項 →</button></p>
+                        </div>
+                    </section>
+
+                    <section id="card-shape" class="card step-card" data-modes="full">
+                        <header class="step-head"><span class="step-no">4</span><h3>牌型細節</h3><p>花色、眼、暗刻與其他牌型。</p></header>
+                        <div class="step-box">
+                            <div class="field-row">
+                                <div class="field"><span class="label">花色</span><div class="seg chips" data-name="suit"><button type="button" data-value="mixed">一般</button><button type="button" data-value="hun">混一色</button><button type="button" data-value="qing">清一色</button><button type="button" data-value="zi">字一色</button></div></div>
+                                <div class="field"><span class="label">暗刻數（暗槓也算；放槍湊成的不算）</span><div class="seg chips" data-name="concealedPungs"><button type="button" data-value="0">0</button><button type="button" data-value="1">1</button><button type="button" data-value="2">2</button><button type="button" data-value="3">3</button><button type="button" data-value="4">4</button><button type="button" data-value="5">5</button></div></div>
+                            </div>
+                            <div class="field-row">
+                                <div class="field"><span class="label">眼（將）</span><div id="pair-picks" class="seg chips" data-name="pair"></div></div>
+                            </div>
+                            <div class="chip-row">
+                                <button type="button" class="chip toggle" data-toggle="pengpeng">碰碰胡</button>
+                                <button type="button" class="chip toggle" data-toggle="pinghu">平胡</button>
+                                <button type="button" class="chip toggle" data-toggle="qiqiangyi">七搶一</button>
+                            </div>
+                            <p id="pengpeng-auto" class="hint" hidden>字一色已包含碰碰胡。</p>
+                        </div>
+                    </section>
+
+                    <section id="card-timing" class="card step-card" data-modes="full">
+                        <header class="step-head"><span class="step-no">5</span><h3>特殊時機</h3><p>胡牌的時機，條件不符會提醒並不算。</p></header>
+                        <div class="step-box"><div class="chip-row timing-chips"></div></div>
+                    </section>
+
+                    <!-- 選牌自動算 -->
+                    <section id="card-pick-context" class="card pick-context" data-modes="pick">
+                        <div class="pick-context-title"><h3>誰胡、怎麼胡</h3><p>設定情境後開始選牌</p></div>
+                        <p class="locked-note" data-locked-note hidden>依牌局帶入</p>
+                        <div class="selects">
+                            <label class="select" data-icon="user"><select data-ctx="who"><option value="false">我是閒家</option><option value="true">我是莊家</option></select></label>
+                            <label class="select" data-icon="bolt"><select data-ctx="how"><option value="self">自摸</option><option value="discard-false">閒家放槍</option><option value="discard-true">莊家放槍</option></select></label>
+                            <label class="select" data-icon="compass"><select data-ctx="seat"><option value="東">東風位</option><option value="南">南風位</option><option value="西">西風位</option><option value="北">北風位</option></select></label>
+                            <label class="select" data-icon="grid"><select data-ctx="round"><option value="東">東風圈</option><option value="南">南風圈</option><option value="西">西風圈</option><option value="北">北風圈</option></select></label>
+                            <label class="select narrow"><select data-ctx="streak"></select></label>
+                        </div>
+                    </section>
+
+                    <section id="card-pick" class="felt-card" data-modes="pick">
+                        <div class="pick-targets">
+                            <span class="felt-label">放進手牌：</span>
+                            <div id="pick-target" class="target-row" role="group" aria-label="點牌放到哪裡">
+                                <button type="button" data-value="hand" data-icon="hand">手牌</button>
+                                <button type="button" data-value="win" data-tile="m5">胡的那張</button>
+                                <button type="button" data-value="chow">＋ 吃</button>
+                                <button type="button" data-value="pung">＋ 碰</button>
+                                <button type="button" data-value="kong">＋ 明槓</button>
+                                <button type="button" data-value="ankong">＋ 暗槓</button>
+                            </div>
+                            <div class="timing-pop-wrap">
+                                <button id="timing-pop-open" class="felt-btn" type="button" aria-expanded="false">特殊時機</button>
+                                <div id="timing-pop" class="timing-pop" hidden><p class="hint">胡牌的時機（可複選）</p><div class="chip-row timing-chips"></div></div>
+                            </div>
+                        </div>
+                        <div class="pick-slots">
+                            <div class="slot slot-melds"><span id="pick-melds-label" class="slot-label">吃碰槓</span><div id="pick-melds" class="slot-tiles"></div></div>
+                            <div class="slot slot-hand"><span id="pick-hand-label" class="slot-label">手牌</span><div id="pick-hand" class="slot-tiles"></div></div>
+                            <div class="slot slot-win"><span class="slot-label">胡的那張</span><div id="pick-win" class="slot-tiles"></div></div>
+                            <div class="slot slot-flowers"><span id="pick-flowers-label" class="slot-label">花</span><div id="pick-flowers" class="slot-tiles"></div></div>
+                        </div>
+                        <div class="palette-card">
+                            <div id="pick-palette" class="palette"></div>
+                            <div class="palette-foot"><div id="pick-status" class="status-bar" aria-live="polite"></div><div class="palette-actions"><button id="pick-sample" class="link" type="button">放一手範例</button><button id="pick-clear" class="link" type="button">清空</button></div></div>
+                            <div id="pick-detail" class="split-row"></div>
+                        </div>
+                    </section>
+                </form>
+
+                <aside class="calc-right">
+                    <div id="game-link" class="card link-card" hidden>
+                        <span class="link-icon" data-icon="clipboard"></span>
+                        <div><b id="game-link-title"></b><p id="game-link-text"></p></div>
+                        <div class="link-actions"><button id="game-link-record" class="btn primary" type="button" data-icon="pencil">記到牌局</button><button id="game-link-cancel" class="link" type="button">取消</button></div>
+                    </div>
+                    <section id="result" class="card result-card" aria-live="polite">
+                        <header class="result-head">
+                            <span class="result-icon" data-icon="trophy"></span>
+                            <h3 id="result-title">算台結果</h3>
+                            <div id="calc-mode" class="mode-seg" role="group" aria-label="輸入方式"><button type="button" data-value="quick">快速</button><button type="button" data-value="full">完整</button><button type="button" data-value="pick">選牌自動算</button></div>
+                        </header>
+                        <div id="result-total" class="total-box"></div>
+                        <h4 class="result-sub">台數明細</h4>
+                        <div class="detail-scroll">
+                            <table class="mj-table detail-table"><thead><tr><th>項目</th><th>台數</th></tr></thead><tbody id="result-items"></tbody></table>
+                            <div id="result-skipped" class="skipped"></div>
+                        </div>
+                        <div id="result-warnings" class="warnings"></div>
+                        <h4 id="pay-title" class="result-sub"></h4>
+                        <table class="mj-table pay-table"><thead><tr><th>玩家</th><th>台數</th><th id="pay-money-head">金額</th></tr></thead><tbody id="result-pay"></tbody></table>
+                        <div id="pay-total" class="pay-total"></div>
+                        <div class="result-foot"><button id="calc-reset" class="link" type="button">清除重來</button><button id="money-open" class="link" type="button">改金額與家規</button></div>
+                    </section>
+                </aside>
+                <a id="mobile-total" class="mobile-total" href="#result"></a>
+            </section>
+
+            <!-- 記分板 -->
+            <section id="panel-game" class="panel game" role="tabpanel" aria-label="記分板" hidden>
+                <form id="game-setup" class="card setup" autocomplete="off">
+                    <h2>開一局</h2>
+                    <p class="hint">照座位填名字，坐東的人先當莊。台數、莊家台和金額用目前的家規，開局後就固定，之後改家規不會影響這一局。</p>
+                    <div class="setup-names">
+                        <label><span class="seat-tile">東</span>第一個莊家<input type="text" maxlength="12" data-player="0" placeholder="玩家1"></label>
+                        <label><span class="seat-tile">南</span>南<input type="text" maxlength="12" data-player="1" placeholder="玩家2"></label>
+                        <label><span class="seat-tile">西</span>西<input type="text" maxlength="12" data-player="2" placeholder="玩家3"></label>
+                        <label><span class="seat-tile">北</span>北<input type="text" maxlength="12" data-player="3" placeholder="玩家4"></label>
+                    </div>
+                    <div class="money-row">
+                        <label>底 <input id="setup-base" type="number" min="0" step="10" inputmode="numeric"></label>
+                        <label>每台 <input id="setup-tai" type="number" min="0" step="5" inputmode="numeric"></label>
+                    </div>
+                    <p id="setup-rules" class="hint"></p>
+                    <button class="btn primary big" type="submit">開始記分</button>
+                </form>
+
+                <div id="game-board" class="game-board" hidden>
+                    <div class="game-status">
+                        <div><p id="game-state" class="game-state"></p><p id="game-meta" class="game-meta"></p></div>
+                        <button id="game-end" class="link" type="button">結束這局，重新開始</button>
+                        <span class="status-deco" aria-hidden="true"><span data-tile="東"></span><span data-tile="發"></span></span>
+                    </div>
+                    <div id="game-players" class="players"></div>
+                    <div class="game-grid">
+                        <form id="hand-form" class="card hand-form" autocomplete="off">
+                            <h3 data-icon="pencil"><span id="hand-form-title"></span></h3>
+                            <div class="form-rows">
+                                <div class="form-row"><span class="row-label">本把結果</span><div id="hand-result" class="seg radios"><button type="button" data-value="win">有人胡</button><button type="button" data-value="draw">流局</button></div></div>
+                                <div class="form-row" data-win-only><span class="row-label">胡牌玩家</span><div id="hand-winner" class="seg radios players-seg"></div></div>
+                                <div class="form-row" data-win-only><span class="row-label">胡牌方式</span><div id="hand-type" class="seg radios"><button type="button" data-value="self">自摸</button><button type="button" data-value="discard">別人放槍</button></div></div>
+                                <div class="form-row" id="hand-discarder-field" data-win-only><span class="row-label">放槍者</span><div id="hand-discarder" class="seg radios players-seg"></div></div>
+                                <div class="form-row" data-win-only><span class="row-label">台數</span><div class="tai-input"><div class="stepper" id="hand-tai-stepper"><button type="button" data-step="-1" aria-label="減少">−</button><input id="hand-tai" type="number" min="0" max="999" inputmode="numeric" aria-label="台數"><button type="button" data-step="1" aria-label="增加">＋</button></div><button id="hand-calc" class="btn soft" type="button" data-icon="calc">用計算機算</button><span id="hand-tai-hint" class="hint"></span></div></div>
+                                <div class="form-row"><span class="row-label">備註（選填）</span><label class="note-field"><input id="hand-note" type="text" maxlength="200" placeholder="例如：門清、平胡…等"><span id="hand-note-count" class="count"></span></label></div>
+                            </div>
+                            <div id="hand-preview" class="hand-preview"></div>
+                            <p id="hand-error" class="form-error" aria-live="polite"></p>
+                            <div class="hand-actions"><button id="hand-save" class="btn primary big" type="submit" data-icon="check"><span id="hand-save-text">記下這一把</span></button><button id="hand-cancel" class="btn ghost" type="button" hidden>取消修改</button></div>
+                        </form>
+                        <div class="game-side">
+                            <section class="card settle-card">
+                                <h3 data-icon="coins">結算</h3>
+                                <div id="game-settle"></div>
+                                <div class="settle-actions">
+                                    <button id="game-copy" class="btn ghost" type="button" data-icon="copy">複製結算文字</button>
+                                    <button id="game-csv" class="btn primary" type="button" data-icon="download">下載 CSV</button>
+                                </div>
+                                <p id="game-copy-msg" class="hint" aria-live="polite"></p>
+                            </section>
+                            <section class="card history-card">
+                                <h3 data-icon="list">每一把<span id="history-count" class="history-count"></span></h3>
+                                <div class="history-scroll"><table class="mj-table history-table"><thead><tr><th>把次</th><th>結果</th><th>詳細</th><th>台數</th><th>動作</th></tr></thead><tbody id="game-history"></tbody></table></div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 練習題 -->
+            <section id="panel-practice" class="panel practice" role="tabpanel" aria-label="練習題" hidden>
+                <div class="subtabs" role="tablist" aria-label="練習種類">
+                    <button type="button" role="tab" data-practice="tai">算台練習</button>
+                    <button type="button" role="tab" data-practice="wait">聽牌練習</button>
+                </div>
+
+                <div id="practice-tai" class="practice-body">
+                    <nav id="question-list" class="question-list" aria-label="題目選擇"></nav>
+                    <article class="card question-card">
+                        <div class="question-head"><h2><span id="question-number"></span><span class="divider" aria-hidden="true"></span><span id="question-title"></span></h2><div id="question-context" class="chips"></div><span id="question-badge" class="done-badge" hidden>答對了</span></div>
+                        <div id="question-table" class="felt-table"></div>
+                        <div class="answer-grid">
+                            <div id="answer-card" class="answer-card">
+                                <form id="answer-form" class="answer-form">
+                                    <label for="answer-input" id="answer-label"></label>
+                                    <div class="answer-inputs"><input id="answer-input" type="number" min="0" max="200" inputmode="numeric" required><span>台</span><button class="btn primary" type="submit">對答案</button></div>
+                                </form>
+                                <div id="answer-feedback" class="answer-feedback" aria-live="polite"></div>
+                            </div>
+                            <aside id="answer-detail" class="card detail-card"></aside>
+                        </div>
+                        <div class="question-foot"><p class="hint" data-icon="info">練習題固定用常見台數，跟你的家規無關。</p><div><button id="question-prev" class="btn ghost" type="button">上一題</button><button id="question-next" class="btn primary" type="button">下一題</button></div></div>
+                    </article>
+                </div>
+
+                <div id="practice-wait" class="practice-body" hidden>
+                    <article class="card question-card">
+                        <div class="question-head"><h2>這手牌聽什麼？</h2><div class="seg chips" id="wait-level" aria-label="難度"><button type="button" data-value="1">4 張</button><button type="button" data-value="2">7 張</button><button type="button" data-value="3">10 張</button><button type="button" data-value="4">13 張</button></div></div>
+                        <p class="hint">全部同一種花色。把所有能胡的牌都點起來，再按「對答案」。</p>
+                        <div class="felt-table"><div class="felt-section grow"><span class="felt-pill">手牌</span><div id="wait-hand" class="tile-row"></div></div></div>
+                        <div id="wait-picks" class="tile-picks wait-picks"></div>
+                        <div class="wait-actions"><button id="wait-check" class="btn primary" type="button">對答案</button><button id="wait-next" class="btn ghost" type="button">換一手</button><span id="wait-score" class="hint"></span></div>
+                        <div id="wait-feedback" class="answer-feedback" aria-live="polite"></div>
+                        <div id="wait-detail" class="wait-detail"></div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 速查表 -->
+            <section id="panel-table" class="panel table" role="tabpanel" aria-label="速查表" hidden>
+                <div class="table-top">
+                    <div class="table-title"><span class="title-tile" data-tile="中"></span><div><h2>台數速查表</h2><p>依常見十六張台灣麻將規則整理</p></div></div>
+                    <div class="table-search">
+                        <label class="search" data-icon="search"><input id="table-search" type="search" placeholder="搜尋台種、說明或別名" aria-label="搜尋台數"></label>
+                        <div id="table-groups" class="chip-row filter-chips"></div>
+                    </div>
+                    <label class="table-show">顯示：<select id="table-show"><option value="profile">目前家規</option><option value="common">常見值</option></select></label>
+                </div>
+                <div class="table-grid">
+                    <div class="card rule-card">
+                        <div class="rule-scroll"><table class="mj-table rule-table"><thead><tr><th>台種</th><th>台數</th><th>說明</th><th>不另計</th></tr></thead><tbody id="rule-table"></tbody></table></div>
+                        <p id="table-note" class="table-note"></p>
+                    </div>
+                    <aside class="table-side">
+                        <section class="card counted-card"><h3 data-icon="check">這把牌有算到</h3><ul id="counted-list" class="counted-list"></ul><p id="counted-total" class="counted-total"></p></section>
+                        <section class="card notcounted-card"><h3 data-icon="ban">不另外算</h3><p class="hint">以下台種已包含在其他台種，不另計台數。</p><ul id="notcounted-list" class="notcounted-list"></ul></section>
+                        <button id="table-rules" class="rules-link" type="button"><span data-icon="gear"></span><span><b>管理家規設定</b><small>調整花牌、特殊牌型等台數的計算方式。</small></span><span aria-hidden="true">›</span></button>
+                    </aside>
+                </div>
+            </section>
+        </main>
+
+        <!-- 家規設定抽屜 -->
+        <div id="rules-drawer" class="drawer" hidden>
+            <div class="drawer-backdrop" data-close-drawer></div>
+            <section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+                <header class="drawer-head"><h2 id="drawer-title" data-icon="gear">家規設定</h2><span id="custom-badge" class="custom-badge" hidden>已自訂</span><button class="icon-btn" type="button" data-close-drawer aria-label="關閉">×</button></header>
+                <div class="drawer-body">
+                    <div class="drawer-section">
+                        <div class="profile-bar">
+                            <label>使用的家規 <select id="profile-select"></select></label>
+                            <label>名稱 <input id="profile-name" type="text" maxlength="20"></label>
+                        </div>
+                        <p class="hint">目前：<span id="profile-summary"></span></p>
+                        <div class="profile-actions">
+                            <button id="profile-copy" class="btn ghost" type="button">複製成新的一套</button>
+                            <button id="profile-delete" class="btn danger" type="button">刪除這套</button>
+                            <button id="profile-share" class="btn ghost" type="button">分享給牌友</button>
+                            <button id="profile-import" class="btn ghost" type="button">貼上匯入</button>
+                        </div>
+                        <div id="share-box" class="share-box" hidden>
+                            <label for="share-text" id="share-label"></label>
+                            <textarea id="share-text" rows="5"></textarea>
+                            <div class="profile-actions"><button id="share-go" class="btn primary" type="button"></button><button id="share-close" class="btn ghost" type="button">關閉</button></div>
+                            <p id="share-msg" class="hint" aria-live="polite"></p>
+                        </div>
+                    </div>
+                    <div class="drawer-section">
+                        <h3>金額</h3>
+                        <div class="money-row">
+                            <label>底 <input id="money-base" type="number" min="0" step="10" inputmode="numeric"></label>
+                            <label>每台 <input id="money-tai" type="number" min="0" step="5" inputmode="numeric"></label>
+                        </div>
+                    </div>
+                    <div class="drawer-section">
+                        <h3>規則開關</h3>
+                        <div id="option-settings" class="option-settings"></div>
+                    </div>
+                    <div class="drawer-section">
+                        <h3>台數</h3>
+                        <p class="hint">設成 0 就是不算這項；預設 0 的是部分地方才算的台，用得到再填。練習題固定用常見台數。</p>
+                        <div id="tai-settings" class="tai-settings"></div>
+                        <button id="tai-reset" class="link" type="button">這套家規恢復常見台數</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </body>
+</html>
