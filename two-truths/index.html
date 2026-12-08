@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#0b1328">
+        <title>兩真一假</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="兩真一假">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup">
+        <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7M12 17v.2"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+            <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></symbol>
+            <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+            <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.5 3.8-3.3M13.2 10.3C14.2 8.5 15.4 7 17 7h3M17.5 4 20 7l-2.5 3M17.5 14l2.5 3-2.5 3"/></symbol>
+        </svg>
+
+        <header class="top">
+            <div class="top-title">
+                <p id="eyebrow" class="eyebrow">兩真一假 · 設定</p>
+                <h1 id="title">案件設定</h1>
+            </div>
+            <div class="top-side">
+                <nav class="top-links" aria-label="頁面連結">
+                    <a href="help.html" target="_blank" rel="noopener"><svg class="icon"><use href="#i-help"/></svg>說明</a>
+                    <button type="button" data-theme-toggle><span data-theme-label>切換深色</span></button>
+                    <button class="keys-open" type="button" data-keys-open><kbd>?</kbd>快速鍵</button>
+                    <button id="end-button" type="button" hidden><svg class="icon"><use href="#i-stop"/></svg>結束<kbd class="key">Q</kbd></button>
+                </nav>
+                <p id="status-pill" class="pill" hidden></p>
+            </div>
+        </header>
+
+        <!-- 設定（設計圖 01） -->
+        <main id="setup" class="view setup">
+            <section class="panel setup-main" aria-labelledby="players-title">
+                <div class="panel-head">
+                    <h2 id="players-title">玩家名單</h2>
+                    <span id="player-count" class="panel-note"></span>
+                </div>
+                <ol id="player-list" class="player-list"></ol>
+                <button id="add-player" class="btn btn-ghost add-player" type="button"><svg class="icon"><use href="#i-plus"/></svg>新增玩家</button>
+                <div class="option-row">
+                    <div class="option">
+                        <h2 id="order-title">出題順序</h2>
+                        <div id="order-list" class="segmented" role="radiogroup" aria-labelledby="order-title"></div>
+                    </div>
+                    <div class="option">
+                        <h2 id="rounds-title">輪數</h2>
+                        <div id="rounds-list" class="segmented" role="radiogroup" aria-labelledby="rounds-title"></div>
+                    </div>
+                </div>
+                <p id="option-note" class="panel-note option-note"></p>
+            </section>
+
+            <section class="panel phone-panel" aria-labelledby="phone-title">
+                <h2 id="phone-title">掃描加入案件</h2>
+                <div id="setup-qr" class="qr-box" hidden></div>
+                <p id="phone-status" class="phone-status"></p>
+                <p id="phone-url" class="phone-url" data-hub-only></p>
+                <button id="phone-start" class="btn btn-quiet" type="button" data-hub-only><svg class="icon"><use href="#i-phone"/></svg>啟動手機連線</button>
+                <p id="phone-message" class="problem" role="alert"></p>
+                <div class="bank-block" data-hub-only>
+                    <p class="bank-text">靈感題：手機寫三件事時可以抽來參考</p>
+                    <button id="bank-edit" class="btn btn-ghost btn-small" type="button" title="編輯題庫：到題庫管理新增、修改或刪除靈感題（新分頁）"><svg class="icon"><use href="#i-pencil"/></svg>編輯題庫<kbd class="key">E</kbd></button>
+                    <p class="bank-note">改完存檔後，重新整理這一頁就會用新題目。</p>
+                </div>
+                <div class="actions setup-actions">
+                    <p id="setup-problem" class="problem" role="alert"></p>
+                    <button id="start-button" class="btn btn-gold btn-big" type="button">開始建檔<kbd class="key">Enter</kbd></button>
+                </div>
+            </section>
+        </main>
+
+        <!-- 準備中：大家寫三件事（設計圖 02） -->
+        <main id="writing" class="view writing" hidden>
+            <section class="board writing-main" aria-labelledby="writing-title">
+                <h2 id="writing-title" class="board-title">在手機寫下三件事，標出假的那件</h2>
+                <p id="writing-sub" class="board-sub"></p>
+                <ol id="folders" class="folders"></ol>
+                <p class="note-bar">寫好的人才會排進出題順序；沒有手機的人點自己的檔案夾，請主持人代打</p>
+            </section>
+            <aside class="side">
+                <div id="writing-phone" class="qr-card">
+                    <div id="writing-qr" class="qr-box qr-small" hidden></div>
+                    <p id="writing-phone-text" class="qr-text"></p>
+                </div>
+                <div class="actions">
+                    <p id="begin-problem" class="side-note"></p>
+                    <button id="begin-button" class="btn btn-gold btn-big" type="button">開始出題<kbd class="key">Enter</kbd></button>
+                    <button id="proxy-button" class="btn btn-quiet btn-big" type="button"><svg class="icon"><use href="#i-pencil"/></svg>主持人代打<kbd class="key">H</kbd></button>
+                </div>
+            </aside>
+        </main>
+
+        <!-- 投票中與揭曉（設計圖 03、04） -->
+        <main id="case" class="view case" hidden>
+            <section class="panel case-main" aria-labelledby="case-title">
+                <h2 id="case-title" class="case-title"></h2>
+                <div id="evidence" class="evidence">
+                    <svg id="strings" class="strings" aria-hidden="true"></svg>
+                    <ol id="cards" class="cards"></ol>
+                    <div id="groups" class="groups" aria-label="誰投了哪一件"></div>
+                    <div id="voters-block" class="voters-block">
+                        <h3>投票者（選項會保密到揭曉）</h3>
+                        <ol id="voters" class="voters"></ol>
+                    </div>
+                </div>
+                <p id="case-bar" class="note-bar" aria-live="polite"></p>
+            </section>
+            <aside class="side">
+                <div class="author-card">
+                    <div class="author-head">
+                        <span id="author-dot" class="dot dot-big"></span>
+                        <div>
+                            <p id="author-name" class="author-name"></p>
+                            <p class="author-role">出題者</p>
+                        </div>
+                    </div>
+                    <div class="author-body">
+                        <p id="author-text" class="author-text"></p>
+                        <p id="author-points" class="author-points" hidden></p>
+                    </div>
+                </div>
+                <div id="case-phone" class="qr-card qr-card-mini">
+                    <div id="case-qr" class="qr-box qr-mini" hidden></div>
+                    <p id="case-phone-text" class="qr-text"></p>
+                </div>
+                <div class="actions">
+                    <button id="vote-button" class="btn btn-quiet btn-big" type="button">主持人代投<kbd class="key">V</kbd></button>
+                    <button id="reveal-button" class="btn btn-gold btn-big" type="button">揭曉<kbd class="key">Enter</kbd></button>
+                    <button id="next-button" class="btn btn-gold btn-big" type="button"><span id="next-label">下一位</span><kbd class="key">Enter</kbd></button>
+                    <p id="case-hint" class="side-note"></p>
+                </div>
+            </aside>
+        </main>
+
+        <!-- 結算（設計圖 06） -->
+        <main id="finished" class="view finished" hidden>
+            <section class="ranking-wrap" aria-labelledby="ranking-title">
+                <h2 id="ranking-title" class="board-title">偵探排行榜</h2>
+                <ol id="ranking" class="ranking"></ol>
+            </section>
+            <aside class="side awards">
+                <div class="award award-liar">
+                    <p class="award-label">最會騙人</p>
+                    <p id="award-liar" class="award-text"></p>
+                </div>
+                <div class="award award-detective">
+                    <p class="award-label">最強偵探</p>
+                    <p id="award-detective" class="award-text"></p>
+                </div>
+                <div class="actions actions-row">
+                    <button id="again-button" class="btn btn-gold btn-big" type="button">再玩一次<kbd class="key">R</kbd></button>
+                    <button id="back-button" class="btn btn-quiet btn-big" type="button">回設定<kbd class="key">S</kbd></button>
+                </div>
+            </aside>
+        </main>
+
+        <!-- 主持人代打（設計圖 05）：內容只在這台主持人畫面 -->
+        <dialog id="proxy-dialog" class="dialog proxy-dialog" aria-labelledby="proxy-title">
+            <form id="proxy-form" method="dialog">
+                <h2 id="proxy-title">替誰輸入三件事</h2>
+                <p class="dialog-sub">代打內容只在這台主持人畫面輸入，不會送到任何手機；請本人小聲告訴主持人。</p>
+                <div id="proxy-who" class="who-list" role="radiogroup" aria-label="替誰代打"></div>
+                <p id="proxy-warn" class="dialog-warn" hidden></p>
+                <div id="proxy-rows" class="proxy-rows"></div>
+                <div class="prompt-line">
+                    <p><span class="prompt-label">靈感提示</span><span id="proxy-prompt"></span></p>
+                    <div class="prompt-tools">
+                        <button id="proxy-prompt-report" class="report-btn" type="button" data-hub-only title="這題有問題：到題庫管理改或刪（新分頁）" aria-label="這題有問題：到題庫管理改或刪（新分頁）">這題有問題</button>
+                        <button id="proxy-prompt-next" class="btn btn-ghost btn-small" type="button"><svg class="icon"><use href="#i-shuffle"/></svg>換一句</button>
+                    </div>
+                </div>
+                <p id="proxy-problem" class="problem" role="alert"></p>
+                <div class="dialog-actions">
+                    <button id="proxy-clear" class="btn btn-ghost" type="button" hidden>清掉這個檔案</button>
+                    <button class="btn btn-quiet" type="button" value="cancel" data-close>取消<kbd class="key">Esc</kbd></button>
+                    <button id="proxy-save" class="btn btn-gold" type="submit" value="save">儲存檔案</button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 主持人代投 -->
+        <dialog id="vote-dialog" class="dialog vote-dialog" aria-labelledby="vote-title">
+            <h2 id="vote-title">替沒有手機的人投票</h2>
+            <p class="dialog-sub">先選是誰，再選他覺得哪一件是假的。投了什麼不會顯示在畫面上，揭曉前可以再改。</p>
+            <div id="vote-who" class="who-list" role="radiogroup" aria-label="替誰投票"></div>
+            <div id="vote-choices" class="vote-choices"></div>
+            <div class="dialog-actions">
+                <button class="btn btn-quiet" type="button" data-close>關閉<kbd class="key">Esc</kbd></button>
+            </div>
+        </dialog>
+
+        <!-- 結束確認 -->
+        <dialog id="quit-dialog" class="dialog">
+            <form method="dialog">
+                <h2>結束這場案件？</h2>
+                <p class="dialog-sub">回到設定畫面，大家寫的三件事和分數都會清掉。</p>
+                <div class="dialog-actions">
+                    <button value="cancel" class="btn btn-quiet">繼續玩<kbd class="key">Esc</kbd></button>
+                    <button value="end" class="btn btn-gold">結束<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog id="keys-dialog" class="dialog keys-dialog" aria-labelledby="keys-title">
+            <h2 id="keys-title">快速鍵</h2>
+            <div class="keys-grid">
+                <section>
+                    <h3>設定</h3>
+                    <p><kbd>Enter</kbd> 開始建檔</p>
+                </section>
+                <section>
+                    <h3>準備中</h3>
+                    <p><kbd>Enter</kbd> 開始出題（至少 2 人寫好）</p>
+                    <p><kbd>H</kbd> 主持人代打</p>
+                    <p><kbd>1</kbd>～<kbd>9</kbd> 替第幾位代打</p>
+                </section>
+                <section>
+                    <h3>投票與揭曉</h3>
+                    <p><kbd>V</kbd> 主持人代投</p>
+                    <p><kbd>Enter</kbd> 揭曉；揭曉後 <kbd>Enter</kbd> 或 <kbd>N</kbd> 下一位</p>
+                    <p><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> 代投對話框裡選選項</p>
+                </section>
+                <section>
+                    <h3>結算與其他</h3>
+                    <p><kbd>R</kbd> 再玩一次；<kbd>S</kbd> 或 <kbd>Esc</kbd> 回設定</p>
+                    <p><kbd>Q</kbd> 結束（再按 <kbd>Enter</kbd> 確定）</p>
+                    <p><kbd>?</kbd> 打開／關閉這個一覽；開著注音輸入法也可以用</p>
+                </section>
+            </div>
+            <form method="dialog" class="dialog-actions">
+                <button class="btn btn-gold">知道了<kbd class="key">Esc</kbd></button>
+            </form>
+        </dialog>
+
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>

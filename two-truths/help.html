@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>兩真一假操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="兩真一假">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>兩真一假操作說明</h1>
+            <p class="docs-intro">每個人寫三件關於自己的事，其中一件是假的。輪到誰出題，大螢幕就秀出他的三件事，其他人當偵探，猜哪一件是假的。猜中的人得分，騙到人的出題者也得分。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li><strong>設定</strong>：輸入玩家（2～12 人）、選出題順序（座位順序或隨機）與輪數（1 或 2 輪），按「開始建檔」。</li>
+                    <li><strong>準備中</strong>：每個人在手機寫三件事，並點選「這件是假的」。大螢幕只顯示誰的檔案夾蓋了「已建檔」，看不到內容。送出後在主持人開始出題前都可以修改。</li>
+                    <li>沒有手機的人點自己的檔案夾（或按「主持人代打」），小聲告訴主持人三件事與哪件是假的，由主持人在電腦上輸入。</li>
+                    <li>至少 2 人寫好就可以按「開始出題」。只有寫好的人會出題；還沒寫的人這一輪不出題，但可以投票。</li>
+                    <li><strong>投票中</strong>：大螢幕秀出出題者的三份證詞 A／B／C，其他人用手機選哪一件是假的，揭曉前可以改。出題者不能投票。大螢幕只顯示誰投了、誰還沒投，不顯示投哪一件。沒有手機的人由主持人按「主持人代投」。</li>
+                    <li><strong>揭曉</strong>：假的那張蓋上紅色「假」章，紅線一條條從證詞拉到投它的人（每個人的名牌排在自己選的那張正下方）。</li>
+                    <li>按「下一位」換下一個人出題。所有寫好的人都出過題後，選 2 輪就回到準備中（大家重新寫三件事），否則進入結算。</li>
+                </ol>
+            </section>
+            <section id="score" class="doc-section">
+                <h2>計分</h2>
+                <ul>
+                    <li>猜中假的那件：<strong>+1</strong>。</li>
+                    <li>出題者每騙到一個人（投了但沒投中）：<strong>+1</strong>。沒投票的人不算被騙。</li>
+                    <li>結算顯示排行榜（同分同名次），以及「最會騙人」（總共騙到最多人）與「最強偵探」（猜中最多次），同分會一起列出。</li>
+                </ul>
+            </section>
+            <section id="phone" class="doc-section">
+                <h2>手機連線</h2>
+                <ul>
+                    <li>設定畫面按「啟動手機連線」，畫面會換到聚會手機服務的網址並出現 QR code。手機（同一個 Wi-Fi）掃描後選自己的名字。</li>
+                    <li>手機上寫三件事時有「靈感提示」，可以按「換一句」換題目參考。</li>
+                    <li><strong>編輯題庫</strong>（設定畫面右邊，或按 <kbd>E</kbd>）：用新分頁開「題庫管理」並選好兩真一假，可以新增、修改、刪除靈感題。改完存檔後，重新整理這一頁就會用新題目（手機重新整理後也會用新的）。</li>
+                    <li><strong>這題有問題</strong>：主持人代打對話框的靈感提示旁邊，按了用新分頁開題庫管理並跳到這一句，可以馬上改或刪。代打對話框不會關掉。</li>
+                    <li>哪一件是假的只送到你自己的手機；揭曉前其他手機和大螢幕都拿不到。出題時你的手機會顯示「大家正在猜你的」。</li>
+                    <li>揭曉後手機會顯示你猜中沒有、得幾分，以及每一件有誰投；結算時顯示排行。</li>
+                </ul>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <ul>
+                    <li>設定：<kbd>Enter</kbd> 開始建檔；<kbd>E</kbd> 編輯題庫（新分頁，名字輸入框裡不算）。</li>
+                    <li>準備中：<kbd>Enter</kbd> 開始出題、<kbd>H</kbd> 主持人代打、<kbd>1</kbd>～<kbd>9</kbd> 替第幾位代打。</li>
+                    <li>投票中：<kbd>V</kbd> 主持人代投（對話框裡按 <kbd>A</kbd>／<kbd>B</kbd>／<kbd>C</kbd> 投票）、<kbd>Enter</kbd> 揭曉。</li>
+                    <li>揭曉後：<kbd>Enter</kbd> 或 <kbd>N</kbd> 下一位。</li>
+                    <li>結算：<kbd>R</kbd> 再玩一次、<kbd>S</kbd> 或 <kbd>Esc</kbd> 回設定。</li>
+                    <li>遊戲中 <kbd>Q</kbd> 結束（再按 <kbd>Enter</kbd> 確定）；<kbd>?</kbd> 打開快速鍵一覽。開著注音輸入法也能用；觸控裝置不顯示按鍵提示。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存與隱私</h2>
+                <p>玩家名單、出題順序、輪數存在這個瀏覽器（localStorage <code>two_truths_v1</code>），不會上傳。大家寫的三件事和分數只放在記憶體：重新整理就回到設定畫面。主持人代打的內容只在這台電腦輸入，不會送到任何手機。</p>
+            </section>
+        </main>
+    </body>
+</html>
