@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#2b1b10">
+        <title>默契大考驗</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="默契大考驗">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup">
+        <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7M12 17v.2"/></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+            <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+            <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+            <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+            <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+            <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
+            <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol>
+            <symbol id="i-split" viewBox="0 0 24 24"><path d="M12 4v6m0 0-6 6v4m6-10 6 6v4"/></symbol>
+        </svg>
+
+        <div class="frame">
+            <header class="chalk">
+                <div class="chalk-side">
+                    <p id="chalk-left" class="chalk-label">默契大考驗</p>
+                    <p id="chalk-sub" class="chalk-sub"></p>
+                </div>
+                <h1 id="chalk-title" class="chalk-title">默契大考驗</h1>
+                <div class="chalk-side chalk-right">
+                    <nav class="chalk-links" aria-label="頁面連結">
+                        <a href="help.html" class="chalk-link" aria-label="說明"><svg class="icon"><use href="#i-help"/></svg><span class="wide-only">說明</span></a>
+                        <button class="chalk-link" type="button" data-theme-toggle aria-label="切換主題"><svg class="icon"><use href="#i-moon"/></svg><span class="wide-only" data-theme-label>切換深色</span></button>
+                        <button class="chalk-link" type="button" data-keys-open><kbd>?</kbd><span class="wide-only">快速鍵</span></button>
+                    </nav>
+                    <p id="status-pill" class="status-pill">設定中</p>
+                </div>
+            </header>
+
+            <!-- 設定 -->
+            <main id="setup" class="setup">
+                <section class="panel setup-panel" aria-labelledby="setup-title">
+                    <h2 id="setup-title" class="panel-title">遊戲設定</h2>
+                    <div class="field-block">
+                        <p class="field-label">玩家<small id="player-note"></small></p>
+                        <div id="player-list" class="player-grid"></div>
+                    </div>
+                    <div class="field-row">
+                        <p class="field-label" id="rounds-label">題數</p>
+                        <div id="round-list" class="chip-row" role="radiogroup" aria-labelledby="rounds-label"></div>
+                    </div>
+                    <div class="field-row">
+                        <p class="field-label" id="cats-label">分類</p>
+                        <div class="field-stack">
+                            <div id="cat-list" class="chip-row" role="group" aria-labelledby="cats-label"></div>
+                            <p id="pool-note" class="field-note"></p>
+                        </div>
+                    </div>
+                    <div class="field-row" data-hub-only>
+                        <p class="field-label">題庫</p>
+                        <div class="bank-line">
+                            <button id="bank-edit" class="btn btn-stone" type="button" title="編輯題庫：到題庫管理新增、修改或刪除題目（新分頁）"><svg class="icon"><use href="#i-pen"/></svg>編輯題庫<kbd class="key">E</kbd></button>
+                            <p class="field-note">改完存檔後，重新整理這一頁就會用新題目。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="setup-side" aria-label="手機與開始">
+                    <div class="phone-card">
+                        <div class="phone-head" data-hub-only>
+                            <h2 class="side-title">手機作答</h2>
+                            <button id="phone-switch" class="switch" type="button" role="switch" aria-checked="false"><span class="switch-knob"></span><span class="switch-text">關</span></button>
+                        </div>
+                        <div id="phone-ready" class="side-block" hidden data-hub-only>
+                            <p class="side-label">手機掃碼加入</p>
+                            <div id="qr-box" class="qr-box"></div>
+                            <p id="qr-url" class="qr-url"></p>
+                            <p class="side-label">已加入手機 <span id="joined-count"></span></p>
+                        </div>
+                        <div id="phone-off" class="side-block" hidden data-hub-only>
+                            <p class="side-note">要連手機，必須從聚會手機服務（<strong>8769</strong>）開這個遊戲。</p>
+                            <button id="party-launch" class="btn btn-teal" type="button"><svg class="icon"><use href="#i-phone"/></svg>啟動手機連線</button>
+                            <p id="party-message" class="side-error" role="alert"></p>
+                        </div>
+                        <div id="phone-none" class="side-block">
+                            <p class="side-note">不用手機：每題由主持人幫大家輸入答案（主持人代打）。</p>
+                            <ul class="side-rules">
+                                <li>每人寫一個答案，1～12 字</li>
+                                <li>寫得一樣的人一組，每人得分＝同組的其他人數</li>
+                                <li>意思一樣的，主持人可以拖到一起合併</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <p id="setup-problem" class="side-error" role="alert"></p>
+                    <button id="start" class="btn btn-accent btn-big" type="button">開始遊戲<kbd class="key">Enter</kbd></button>
+                </aside>
+            </main>
+
+            <!-- 遊戲 -->
+            <main id="game" class="game" hidden>
+                <div class="board-head">
+                    <p id="board-note" class="board-note" aria-live="polite"></p>
+                    <div class="board-tools">
+                        <button id="report" class="report-btn" type="button" data-hub-only title="這題有問題：到題庫管理改或刪（新分頁）" aria-label="這題有問題：到題庫管理改或刪（新分頁）" hidden>這題有問題</button>
+                        <button id="hint-toggle" class="btn btn-small btn-stone" type="button" aria-expanded="false" aria-controls="hint-box"><svg class="icon"><use href="#i-eye"/></svg><span>看提示</span><kbd class="key">H</kbd></button>
+                        <button id="quit" class="btn btn-small btn-stone" type="button"><svg class="icon"><use href="#i-stop"/></svg>結束<kbd class="key">Q</kbd></button>
+                    </div>
+                </div>
+                <p id="hint-box" class="hint-box" hidden></p>
+                <div class="board-body">
+                    <div id="notes" class="notes" aria-live="polite"></div>
+                    <aside id="totals" class="panel totals" hidden aria-labelledby="totals-title">
+                        <h2 id="totals-title" class="totals-title">總分</h2>
+                        <ol id="totals-list" class="totals-list"></ol>
+                    </aside>
+                </div>
+                <footer class="controls">
+                    <p id="control-note" class="control-note"></p>
+                    <div id="control-buttons" class="control-buttons">
+                        <!-- 作答中 -->
+                        <button id="proxy" class="btn btn-teal" type="button" data-for="answering"><svg class="icon"><use href="#i-pen"/></svg>主持人代打<kbd class="key">D</kbd></button>
+                        <button id="swap" class="btn btn-stone" type="button" data-for="answering"><svg class="icon"><use href="#i-swap"/></svg>換一題<kbd class="key">X</kbd></button>
+                        <button id="reveal" class="btn btn-accent" type="button" data-for="answering">揭曉<kbd class="key">Enter</kbd></button>
+                        <!-- 分組中 -->
+                        <button id="reset" class="btn btn-stone" type="button" data-for="grouping"><svg class="icon"><use href="#i-undo"/></svg>還原<kbd class="key">Z</kbd></button>
+                        <button id="confirm" class="btn btn-accent" type="button" data-for="grouping"><svg class="icon"><use href="#i-check"/></svg>確定計分<kbd class="key">Enter</kbd></button>
+                        <!-- 計分 -->
+                        <button id="next" class="btn btn-accent" type="button" data-for="scored"><span>下一題</span><svg class="icon"><use href="#i-next"/></svg><kbd class="key">N</kbd></button>
+                    </div>
+                </footer>
+            </main>
+
+            <!-- 結算 -->
+            <main id="result" class="result" hidden>
+                <section class="panel rank-panel" aria-labelledby="rank-title">
+                    <h2 id="rank-title" class="panel-title">本次排行</h2>
+                    <ol id="rank-list" class="rank-list"></ol>
+                </section>
+                <aside class="result-side">
+                    <div id="pair-card" class="pair-card"></div>
+                    <div class="result-actions">
+                        <button id="again" class="btn btn-accent btn-big" type="button">再玩一次<kbd class="key">R</kbd></button>
+                        <button id="to-setup" class="btn btn-stone btn-big" type="button">回設定<kbd class="key">Esc</kbd></button>
+                    </div>
+                </aside>
+            </main>
+        </div>
+
+        <!-- 主持人代打 -->
+        <dialog id="proxy-dialog" class="dialog proxy-dialog" aria-labelledby="proxy-title">
+            <form id="proxy-form" method="dialog">
+                <h3 id="proxy-title">主持人代打</h3>
+                <p class="dialog-note">點名字，幫他輸入答案。沒寫的人會排在前面；送出後自動換下一位沒寫的人。</p>
+                <div id="proxy-seats" class="proxy-seats" role="radiogroup" aria-label="幫誰輸入"></div>
+                <label id="proxy-label" class="proxy-label" for="proxy-input"></label>
+                <div class="proxy-line">
+                    <input id="proxy-input" class="proxy-input" type="text" autocomplete="off" maxlength="24" spellcheck="false">
+                    <span id="proxy-count" class="proxy-count">0 / 12</span>
+                </div>
+                <label class="mask-line"><input id="proxy-mask" type="checkbox" checked> 遮住答案（投影時別人看不到）</label>
+                <p id="proxy-error" class="side-error" role="alert"></p>
+                <div class="dialog-actions">
+                    <button id="proxy-clear" class="btn btn-stone" type="button">清掉他的答案</button>
+                    <button id="proxy-close" class="btn btn-stone" type="button">關閉<kbd class="key">Esc</kbd></button>
+                    <button id="proxy-send" class="btn btn-accent" type="submit" value="send">送出<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog id="reveal-dialog" class="dialog">
+            <form method="dialog">
+                <h3>還有人沒寫好</h3>
+                <p id="reveal-text"></p>
+                <div class="dialog-actions">
+                    <button value="cancel" class="btn btn-stone">再等等<kbd class="key">Esc</kbd></button>
+                    <button value="reveal" class="btn btn-accent">直接揭曉<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 舊的自訂題目匯入題庫（只在設定裡還有舊資料時出現） -->
+        <dialog id="import-dialog" class="dialog import-dialog" aria-labelledby="import-title" aria-describedby="import-text">
+            <h3 id="import-title">舊的自訂題目</h3>
+            <p id="import-text"></p>
+            <ul id="import-errors" class="import-errors" hidden></ul>
+            <p id="import-status" class="import-status" role="status"></p>
+            <div id="import-ask" class="dialog-actions">
+                <button id="import-skip" class="btn btn-stone" type="button">先不要</button>
+                <button id="import-drop" class="btn btn-stone" type="button">不要匯入，直接刪掉</button>
+                <button id="import-go" class="btn btn-accent" type="button">匯入</button>
+            </div>
+            <div id="import-confirm" class="dialog-actions" hidden>
+                <button id="import-back" class="btn btn-stone" type="button">取消</button>
+                <button id="import-drop-ok" class="btn btn-accent" type="button">確定刪掉</button>
+            </div>
+            <div id="import-finish" class="dialog-actions" hidden>
+                <button id="import-done" class="btn btn-accent" type="button">知道了</button>
+            </div>
+        </dialog>
+
+        <dialog id="quit-dialog" class="dialog">
+            <form method="dialog">
+                <h3>結束這一局？</h3>
+                <p>已經計分的題目照算，還沒計分的這題不算，直接看結算。</p>
+                <div class="dialog-actions">
+                    <button value="cancel" class="btn btn-stone">繼續玩<kbd class="key">Esc</kbd></button>
+                    <button value="end" class="btn btn-accent">結束並結算<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog id="keys-dialog" class="dialog keys-dialog" aria-labelledby="keys-title">
+            <h3 id="keys-title">快速鍵</h3>
+            <div class="keys-grid">
+                <section>
+                    <h4>設定與結算</h4>
+                    <p><kbd>Enter</kbd> 開始遊戲</p>
+                    <p><kbd>R</kbd> 或 <kbd>Enter</kbd> 結算後再玩一次</p>
+                    <p><kbd>Esc</kbd> 或 <kbd>S</kbd> 結算後回設定</p>
+                    <p><kbd>?</kbd> 打開／關閉這個一覽</p>
+                </section>
+                <section>
+                    <h4>作答中</h4>
+                    <p><kbd>Enter</kbd> 揭曉　<kbd>X</kbd> 換一題</p>
+                    <p><kbd>D</kbd> 主持人代打</p>
+                    <p><kbd>1</kbd>～<kbd>9</kbd>、<kbd>0</kbd> 幫第 1～10 位代打</p>
+                    <p><kbd>H</kbd> 看／收起提示答案</p>
+                    <p><kbd>Q</kbd> 結束這局</p>
+                </section>
+                <section>
+                    <h4>分組中與計分</h4>
+                    <p><kbd>←</kbd><kbd>→</kbd> 換一疊　<kbd>M</kbd> 選這疊</p>
+                    <p>選好後換到目標疊再按 <kbd>M</kbd> 或 <kbd>Enter</kbd> 合併，<kbd>Esc</kbd> 取消</p>
+                    <p><kbd>Z</kbd> 還原　<kbd>Enter</kbd> 確定計分</p>
+                    <p><kbd>N</kbd>、<kbd>Enter</kbd> 下一題</p>
+                    <p>開著注音輸入法也可以用。</p>
+                </section>
+            </div>
+            <form method="dialog" class="dialog-actions">
+                <button class="btn btn-accent">知道了<kbd class="key">Esc</kbd></button>
+            </form>
+        </dialog>
+
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>

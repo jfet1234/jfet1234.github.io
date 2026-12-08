@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>默契大考驗操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="默契大考驗">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>默契大考驗操作說明</h1>
+            <p class="docs-intro">聚會默契遊戲。每題一個開放問題（例如「早餐店最常點的東西」），每人偷偷寫一個答案，全部寫好後一起揭曉，寫得跟別人一樣就得分。</p>
+            <section id="rules" class="doc-section">
+                <h2>規則</h2>
+                <ul>
+                    <li>每人每題寫一個答案，1～12 字，不能只有符號。</li>
+                    <li>寫一樣的人歸成一組；每人這題得分＝同組的<strong>其他人數</strong>。例如三個人都寫「蛋餅」，三人各 +2 分；只有自己寫的 0 分；沒寫的人 0 分。</li>
+                    <li>系統自動把寫法一樣的歸在一起：全形半形、英文大小寫、空白、標點、「臺／台」、字尾的「的」與語氣詞（啦、喔、吧…）都不影響。意思一樣但字不同的（例如「奶茶」和「紅茶拿鐵」），由主持人合併。</li>
+                    <li>題數 5／10／15 題，結算時看總分排名，以及整局「最有默契的一對」（同組次數最多的兩個人）。</li>
+                </ul>
+            </section>
+            <section id="setup" class="doc-section">
+                <h2>設定</h2>
+                <ul>
+                    <li>玩家 2～12 人，名字不能空白或重複。</li>
+                    <li>分類：吃喝、生活、地方、回憶、天馬行空，可複選。</li>
+                    <li><strong>編輯題庫</strong>（<kbd>E</kbd>）：用新分頁開「題庫管理」並選好默契大考驗，可以新增、修改、刪除題目與常見答案。改完存檔後，重新整理這一頁就會用新題目。（原本的「自訂題目」已經合併進題庫。）</li>
+                    <li><strong>舊的自訂題目</strong>：以前寫過自訂題目的話，打開遊戲時會問要不要匯入題庫。匯入時類別先放「天馬行空」、常見答案先填「沒有參考答案、看大家的默契、可到題庫補上」（題庫規定至少 3 個），和題庫重複的略過；之後可以在題庫管理改。沒通過題庫檢查的（例如超過 30 字）會列出原因、先留著，下次開再問。也可以選「先不要」（下次開再問）或「直接刪掉」（會再確認一次）。匯入要從工具中心（127.0.0.1:8765）開這個遊戲。</li>
+                    <li>出過的題目會記下來，下次開局先避開；同一個分類全部出過一輪才會再出現。</li>
+                </ul>
+            </section>
+            <section id="phone" class="doc-section">
+                <h2>手機作答</h2>
+                <ol>
+                    <li>打開右邊的「手機作答」。手機作答必須從聚會手機服務（連接埠 <strong>8769</strong>）開這個遊戲；從工具中心開時按「啟動手機連線」就會換過去，設定一起帶過去。</li>
+                    <li>手機和電腦連同一個 Wi-Fi，掃 QR code，點自己的名字。玩家名單就是手機座位；改名字的話，那支手機要重選。</li>
+                    <li>出題後手機上會出現題目與輸入框，寫好按「送出答案」。揭曉前都可以修改，大螢幕只顯示「已寫好」，看不到內容。</li>
+                    <li>揭曉後手機顯示自己那一組、和誰寫一樣；計分後顯示這題得分與目前總分；結束時顯示名次。</li>
+                </ol>
+            </section>
+            <section id="play" class="doc-section">
+                <h2>主持人操作</h2>
+                <ul>
+                    <li><strong>作答中</strong>：每人一張翻面的便利貼，貼著膠帶的是「已寫好」。按「揭曉」公開答案；還有人沒寫時會先問一次。「換一題」會清掉這題已寫的答案。</li>
+                    <li><strong>主持人代打</strong>：沒手機的人，點他的便利貼（或按「主持人代打」）幫他輸入；預設遮住答案，投影時別人看不到。送出後自動換下一位沒寫的人。</li>
+                    <li><strong>看提示</strong>：顯示這題的常見答案，只給主持人參考，手機看不到。</li>
+                    <li><strong>這題有問題</strong>（軟木板右上、「看提示」旁邊）：用新分頁開題庫管理並跳到這一題，可以馬上改題目、常見答案或刪掉。改完存檔後要重新整理遊戲頁才會用到。</li>
+                    <li><strong>分組中</strong>：答案貼成一疊一疊。意思一樣的，按住一疊拖到另一疊就合併（滑鼠、觸控都可以）；也可以點一疊、再點另一疊合併。點名字標籤上的名字可以把那個人拆出來自成一組。調亂了按「還原」回到自動分組，確認後按「確定計分」。</li>
+                    <li><strong>計分</strong>：每疊下面顯示名字與這題得分，右邊是總分排名。按「下一題」繼續，最後一題後看結算。</li>
+                    <li><strong>結束</strong>：隨時可以結束，已經計分的題目照算，還沒計分的那題不算。</li>
+                </ul>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <ul>
+                    <li>設定：<kbd>Enter</kbd> 開始遊戲；<kbd>E</kbd> 編輯題庫（新分頁）。</li>
+                    <li>作答中：<kbd>Enter</kbd> 揭曉；<kbd>X</kbd> 換一題；<kbd>D</kbd> 主持人代打；<kbd>1</kbd>～<kbd>9</kbd>、<kbd>0</kbd> 幫第 1～10 位代打；<kbd>H</kbd> 看／收起提示。</li>
+                    <li>分組中：<kbd>←</kbd><kbd>→</kbd> 換一疊；<kbd>M</kbd>（或空白鍵）選這疊，換到目標疊再按 <kbd>M</kbd> 或 <kbd>Enter</kbd> 合併，<kbd>Esc</kbd> 取消；<kbd>Z</kbd> 還原；沒選取時 <kbd>Enter</kbd> 確定計分。</li>
+                    <li>計分：<kbd>N</kbd>、<kbd>Enter</kbd>、<kbd>→</kbd> 下一題。</li>
+                    <li>遊戲中：<kbd>Q</kbd> 結束（再按 <kbd>Enter</kbd> 或 <kbd>Q</kbd> 確定）。</li>
+                    <li>結算：<kbd>R</kbd> 或 <kbd>Enter</kbd> 再玩一次；<kbd>Esc</kbd> 或 <kbd>S</kbd> 回設定。</li>
+                    <li><kbd>?</kbd> 打開快速鍵一覽。開著注音輸入法也可以用。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>玩家名單、題數、分類、手機作答開關與出過的題目存在這個瀏覽器（localStorage <code>sync_answer_v1</code>），不會上傳。進行中的一局不保存。手機服務只把狀態放在電腦的記憶體裡，關掉就清空；答案在揭曉前只會送回寫答案的那支手機。</p>
+            </section>
+        </main>
+    </body>
+</html>
