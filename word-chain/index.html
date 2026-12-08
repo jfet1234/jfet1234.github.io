@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#070d1f">
+        <title>詞語接龍限時賽</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="words.js" defer></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="詞語接龍">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup">
+        <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7M12 17v.2"/></symbol>
+            <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+            <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+            <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12h14m-5-6 6 6-6 6"/></symbol>
+            <symbol id="i-skip" viewBox="0 0 24 24"><path d="m5 6 7 6-7 6M13 6l7 6-7 6"/></symbol>
+            <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></symbol>
+            <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></symbol>
+            <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M8 5v14l11-7Z"/></symbol>
+            <symbol id="i-stop" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+            <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+            <symbol id="i-flag" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.2"/></symbol>
+            <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+        </svg>
+
+        <div class="stage-bg" aria-hidden="true"></div>
+        <div class="rain" aria-hidden="true"></div>
+
+        <header class="topbar">
+            <div class="top-title">
+                <p class="brand">詞語接龍限時賽</p>
+                <p id="round-info" class="round-info">設定</p>
+            </div>
+            <nav class="top-links" aria-label="頁面工具">
+                <a class="top-link" href="help.html"><svg class="icon"><use href="#i-help"/></svg><span>說明</span></a>
+                <button id="sound-button" class="top-link" type="button" aria-pressed="true"><svg class="icon"><use href="#i-sound"/></svg><span id="sound-label">音效開</span><kbd class="key">M</kbd></button>
+                <button class="top-link" type="button" data-theme-toggle><svg class="icon"><use href="#i-moon"/></svg><span data-theme-label>切換深色</span></button>
+                <button class="top-link keys-open" type="button" data-keys-open><kbd>?</kbd><span>快速鍵</span></button>
+            </nav>
+        </header>
+
+        <!-- 01 設定 -->
+        <main id="setup" class="view setup">
+            <section class="setup-card" aria-labelledby="setup-title">
+                <div class="setup-main">
+                    <h1 id="setup-title">詞語接龍限時賽</h1>
+                    <p class="setup-sub">設定好規則，列車就要出發。輪到的人接上一個詞的最後一個字，越接越快。</p>
+                    <div class="form-rows">
+                        <div class="form-row players-row">
+                            <span class="row-label" id="players-label">玩家<small id="players-count"></small></span>
+                            <div class="row-field">
+                                <ul id="player-list" class="player-list" aria-labelledby="players-label"></ul>
+                                <form id="add-player" class="add-player">
+                                    <input id="add-input" type="text" maxlength="10" placeholder="新增玩家（Enter 加入）" aria-label="新增玩家" autocomplete="off">
+                                    <button class="add-button" type="submit" aria-label="加入玩家"><svg class="icon"><use href="#i-plus"/></svg></button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <span class="row-label" id="mode-label">模式</span>
+                            <div id="mode-list" class="segmented" role="radiogroup" aria-labelledby="mode-label">
+                                <button type="button" role="radio" data-mode="word">詞語（2～4 字）</button>
+                                <button type="button" role="radio" data-mode="idiom">只接成語</button>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <span class="row-label" id="homophone-label">同音字也算</span>
+                            <button id="homophone-switch" class="switch-row" type="button" role="switch" aria-checked="true" aria-labelledby="homophone-label">
+                                <span class="switch-text"></span><span class="switch-note">例：「場」可以接「廠房」</span><span class="knob" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                        <div class="form-row">
+                            <span class="row-label" id="toneless-label">不管聲調</span>
+                            <button id="toneless-switch" class="switch-row" type="button" role="switch" aria-checked="false" aria-labelledby="toneless-label">
+                                <span class="switch-text"></span><span class="switch-note">開：ㄔㄤˇ 也能接 ㄔㄤˊ</span><span class="knob" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                        <div class="form-row">
+                            <span class="row-label" id="seconds-label">起始秒數</span>
+                            <div class="stepper" data-field="seconds" role="group" aria-labelledby="seconds-label"></div>
+                        </div>
+                        <div class="form-row">
+                            <span class="row-label" id="step-label">每輪減秒</span>
+                            <div class="stepper" data-field="step" role="group" aria-labelledby="step-label"></div>
+                        </div>
+                        <div class="form-row">
+                            <span class="row-label" id="min-label">最少秒數</span>
+                            <div class="stepper" data-field="min" role="group" aria-labelledby="min-label"></div>
+                        </div>
+                        <div class="form-row">
+                            <span class="row-label" id="lives-label">命數</span>
+                            <div id="lives-list" class="segmented small" role="radiogroup" aria-labelledby="lives-label">
+                                <button type="button" role="radio" data-lives="1">1 條</button>
+                                <button type="button" role="radio" data-lives="2">2 條</button>
+                                <button type="button" role="radio" data-lives="3">3 條</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="setup-preview" class="setup-note"></p>
+                </div>
+                <aside class="setup-side">
+                    <div class="phone-card">
+                        <div class="phone-head" data-hub-only>
+                            <div>
+                                <h2 id="phone-title">手機連線</h2>
+                                <p class="phone-note">輪到的人可以用手機打字作答。</p>
+                            </div>
+                            <button id="phone-switch" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="phone-title"><span class="knob"></span></button>
+                        </div>
+                        <div id="phone-off" class="phone-off">
+                            <p>沒有手機也能玩：輪到的人口頭說，主持人在大螢幕輸入。</p>
+                        </div>
+                        <div id="phone-launch" class="phone-launch" hidden data-hub-only>
+                            <p>手機要連「聚會手機服務」才能加入。</p>
+                            <button id="launch-button" class="soft-button" type="button"><svg class="icon"><use href="#i-phone"/></svg>啟動手機連線</button>
+                            <p id="launch-message" class="launch-message" role="alert"></p>
+                        </div>
+                        <div id="phone-live" class="phone-live" hidden data-hub-only>
+                            <div id="qr-box" class="qr-box" aria-label="手機掃描加入的 QR code"></div>
+                            <p class="phone-strong">掃 QR code，點自己的名字</p>
+                            <p id="phone-url" class="phone-url"></p>
+                            <p id="seat-count" class="seat-count"></p>
+                        </div>
+                    </div>
+                    <div class="bank-box" data-hub-only>
+                        <button id="bank-button" class="soft-button bank-button" type="button" title="到題庫管理加詞或禁用詞（新分頁）"><svg class="icon"><use href="#i-list"/></svg>編輯題庫<kbd class="key">E</kbd></button>
+                        <p class="bank-note">自己加詞、禁用詞。改完存檔後重新整理這一頁就會用新詞表。</p>
+                    </div>
+                    <div class="start-box">
+                        <p id="setup-problem" class="setup-problem" role="alert"></p>
+                        <button id="start-button" class="coral-button big" type="button">開始<kbd class="key">Enter</kbd></button>
+                    </div>
+                </aside>
+            </section>
+            <p class="rule-line">不能重複；教育部辭典可查 2～4 字詞；辭典沒收的詞主持人可以判定算對。</p>
+        </main>
+
+        <!-- 02～05 遊戲中 -->
+        <main id="play" class="view play" hidden>
+            <aside class="players-card" aria-labelledby="players-title">
+                <h2 id="players-title">玩家命數</h2>
+                <ol id="life-list" class="life-list"></ol>
+            </aside>
+
+            <div class="stage">
+                <div class="prompt-row">
+                    <section class="prompt" aria-live="polite">
+                        <p id="turn-name" class="turn-name"></p>
+                        <p class="need">
+                            <span>要接「</span><strong id="need-char" class="need-char"></strong><span id="need-tail">」開頭</span>
+                            <small id="need-reading" class="need-reading"></small>
+                        </p>
+                        <p id="homophones" class="homophones"></p>
+                    </section>
+                    <div id="ring" class="ring" role="timer" aria-label="剩餘秒數">
+                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                            <circle class="ring-track" cx="60" cy="60" r="54"/>
+                            <circle id="ring-bar" class="ring-bar" cx="60" cy="60" r="54"/>
+                        </svg>
+                        <p class="ring-text"><strong id="clock">0</strong><span>秒</span></p>
+                    </div>
+                </div>
+
+                <div class="train-info">
+                    <p id="chain-count" class="chain-count"></p>
+                    <p id="notice" class="notice" role="status"></p>
+                    <p id="prev-word" class="prev-word"></p>
+                    <button id="flag-button" class="flag-button" type="button"><svg class="icon"><use href="#i-flag"/></svg>這題有問題</button>
+                </div>
+                <div id="train" class="train" aria-label="已接的詞"></div>
+
+                <!-- 主持人輸入 -->
+                <section id="input-panel" class="input-panel" aria-labelledby="input-title">
+                    <p id="input-title" class="input-title">主持人輸入</p>
+                    <form id="word-form" class="word-form" autocomplete="off">
+                        <input id="word-input" class="word-input" type="text" maxlength="12" placeholder="輸入接的詞" aria-label="輸入接的詞" lang="zh-Hant" enterkeyhint="send">
+                        <button id="send-button" class="cyan-button" type="submit"><svg class="icon"><use href="#i-send"/></svg>送出<kbd class="key">Enter</kbd></button>
+                        <button id="skip-button" class="gray-button" type="button"><svg class="icon"><use href="#i-skip"/></svg>跳過（扣命）<kbd class="key">S</kbd></button>
+                    </form>
+                    <p id="input-help" class="input-help"></p>
+                </section>
+
+                <!-- 03 接錯 -->
+                <section id="error-panel" class="message-panel is-error" role="alert" hidden>
+                    <p id="error-title" class="message-title"></p>
+                    <p id="error-detail" class="message-detail"></p>
+                    <div class="message-actions">
+                        <button id="retry-button" class="coral-button" type="button">再試一次<kbd class="key">Enter</kbd></button>
+                    </div>
+                    <p id="error-hint" class="message-hint"></p>
+                </section>
+
+                <!-- 04 辭典沒收 -->
+                <section id="dict-panel" class="message-panel is-dict" role="alert" hidden>
+                    <p id="dict-title" class="message-title"></p>
+                    <p id="dict-detail" class="message-detail"></p>
+                    <div class="message-actions">
+                        <button id="force-button" class="cyan-button" type="button"><svg class="icon"><use href="#i-check"/></svg>算對（主持人判定）<kbd class="key">F</kbd></button>
+                        <button id="reject-button" class="gray-button" type="button">不算<kbd class="key">Esc</kbd></button>
+                    </div>
+                    <button id="dict-add-button" class="flag-button" type="button"><svg class="icon"><use href="#i-list"/></svg>以後都算：加入詞表</button>
+                </section>
+
+                <footer class="tool-row">
+                    <button id="hint-button" class="tool-button" type="button" aria-expanded="false" aria-controls="drawer"><svg class="icon"><use href="#i-bulb"/></svg><span id="hint-label">提示</span><kbd class="key">H</kbd></button>
+                    <button id="restart-button" class="tool-button" type="button"><svg class="icon"><use href="#i-swap"/></svg>換詞重來<kbd class="key">N</kbd></button>
+                    <button id="pause-button" class="tool-button" type="button"><svg class="icon"><use href="#i-pause"/></svg><span id="pause-label">暫停</span><kbd class="key">P</kbd></button>
+                    <button id="quit-button" class="tool-button" type="button"><svg class="icon"><use href="#i-stop"/></svg>結束<kbd class="key">Q</kbd></button>
+                </footer>
+            </div>
+
+            <!-- 05 提示抽屜（只給主持人） -->
+            <aside id="drawer" class="drawer" aria-labelledby="drawer-title" hidden>
+                <div class="drawer-head">
+                    <h2 id="drawer-title">可以接的詞</h2>
+                    <span>只給主持人看</span>
+                </div>
+                <ul id="hint-list" class="hint-list"></ul>
+                <p id="hint-empty" class="hint-empty" hidden></p>
+                <button id="drawer-close" class="soft-button" type="button">收起提示<kbd class="key">H</kbd></button>
+            </aside>
+
+            <div id="paused" class="paused" hidden>
+                <p>暫停中</p>
+                <button id="resume-button" class="coral-button" type="button"><svg class="icon"><use href="#i-play"/></svg>繼續<kbd class="key">P</kbd></button>
+            </div>
+        </main>
+
+        <!-- 06 結算 -->
+        <main id="result" class="view result" hidden>
+            <section class="result-card" aria-labelledby="winner">
+                <p class="result-eyebrow">本站終點・結算</p>
+                <h1 id="winner" class="winner"></h1>
+                <p id="result-total" class="result-total"></p>
+                <div class="result-grid">
+                    <section class="result-box" aria-labelledby="rank-title">
+                        <h2 id="rank-title">排行（出局順序）</h2>
+                        <ol id="rank-list" class="rank-list"></ol>
+                    </section>
+                    <section class="result-box" aria-labelledby="longest-title">
+                        <h2 id="longest-title">最長的一段火車</h2>
+                        <p id="longest-note" class="longest-note"></p>
+                        <div id="longest" class="longest"></div>
+                    </section>
+                </div>
+                <footer class="result-foot">
+                    <button id="again-button" class="coral-button" type="button"><svg class="icon"><use href="#i-redo"/></svg>再玩<kbd class="key">R</kbd></button>
+                    <button id="setup-button" class="teal-button" type="button"><svg class="icon"><use href="#i-back"/></svg>回設定<kbd class="key">S</kbd></button>
+                </footer>
+            </section>
+        </main>
+
+        <!-- 結束確認 -->
+        <dialog id="quit-dialog" class="dialog small" aria-labelledby="quit-title">
+            <form method="dialog">
+                <h2 id="quit-title">結束這局？</h2>
+                <p class="dialog-help">直接看結算，排名照目前的命數與接的詞數。</p>
+                <div class="dialog-foot">
+                    <button class="soft-button" type="submit" value="cancel">繼續玩<kbd class="key">Esc</kbd></button>
+                    <button class="coral-button" type="submit" value="end">結束並結算<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- 快速鍵 -->
+        <dialog id="keys-dialog" class="dialog keys-dialog" aria-labelledby="keys-title">
+            <form method="dialog">
+                <header class="dialog-head">
+                    <h2 id="keys-title">快速鍵</h2>
+                    <button class="icon-button" type="submit" aria-label="關閉"><svg class="icon"><use href="#i-x"/></svg></button>
+                </header>
+                <div class="keys-grid">
+                    <div>
+                        <h3>設定</h3>
+                        <p><kbd>Enter</kbd> 開始</p>
+                        <h3>輸入框裡</h3>
+                        <p><kbd>Enter</kbd> 送出（注音選字中按 Enter 不會送出）</p>
+                        <p><kbd>Esc</kbd> 離開輸入框，才能用下面的快速鍵</p>
+                    </div>
+                    <div>
+                        <h3>遊戲中</h3>
+                        <p><kbd>Enter</kbd>／<kbd>/</kbd> 回到輸入框</p>
+                        <p><kbd>S</kbd> 跳過（扣一條命）</p>
+                        <p><kbd>F</kbd> 辭典沒收時算對</p>
+                        <p><kbd>H</kbd> 打開／收起提示</p>
+                        <p><kbd>N</kbd> 換詞重來（不扣命）</p>
+                        <p><kbd>P</kbd> 暫停／繼續</p>
+                        <p><kbd>Q</kbd> 結束這局（先確認）</p>
+                    </div>
+                    <div>
+                        <h3>結算</h3>
+                        <p><kbd>R</kbd>／<kbd>Enter</kbd> 再玩</p>
+                        <p><kbd>S</kbd>／<kbd>Esc</kbd> 回設定</p>
+                        <h3>隨時</h3>
+                        <p><kbd>M</kbd> 音效開關（最後 3 秒提示音）</p>
+                        <p><kbd>?</kbd> 開關這個一覽</p>
+                    </div>
+                </div>
+            </form>
+        </dialog>
+
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>

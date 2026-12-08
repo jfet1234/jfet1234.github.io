@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>詞語接龍限時賽操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="詞語接龍">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>詞語接龍限時賽操作說明</h1>
+            <p class="docs-intro">大家輪流接詞：用上一個詞的<strong>最後一個字</strong>開頭，說出一個新詞。例：火車 → 車站 → 站長 → 長城。每一輪的時間越來越短，超時或放棄就扣一條命，命用完出局，剩最後一人獲勝。1 位玩家時是單人挑戰，看能接幾個。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li><strong>設定</strong>：輸入玩家（1～12 人，Enter 加入、× 移除）、模式（詞語 2～4 字／只接成語）、同音字也算、不管聲調、起始秒數、每輪減秒、最少秒數、命數（1～3 條）。設定會記在這台電腦。</li>
+                    <li><strong>開始</strong>：系統從常用詞挑第一個詞（保證接得下去），第一位玩家先接。畫面顯示輪到誰、要接哪個字；同音字開著時列出可接的同音字與注音。</li>
+                    <li><strong>接詞</strong>：輪到的人口頭說，主持人在輸入框打字按 Enter 送出（注音輸入法選字時按的 Enter 不會送出）；開了手機連線時，輪到的人也可以用手機自己打。接對了火車多一節，換下一位、重新倒數。</li>
+                    <li><strong>接錯</strong>：重複、接不上、字數不對時，車廂晃動並顯示原因，<strong>不扣命、時間繼續跑</strong>，按「再試一次」（Enter）重新輸入。</li>
+                    <li><strong>辭典沒收</strong>：教育部辭典查不到的詞（或成語模式下不是成語），主持人可以依現場約定按「算對」（F）讓它通過，或按「不算」（Esc）。接不上、重複、字數不對不能算對。</li>
+                    <li><strong>扣命</strong>：時間到自動扣一條命；按「跳過（扣命）」（S）也是扣一條命。扣命後換下一位，接同一個字。</li>
+                    <li><strong>提示</strong>（H）：右邊打開「可以接的詞」，只給主持人看，點一下會填進輸入框。</li>
+                    <li><strong>換詞重來</strong>（N）：換一個新的起點詞，不扣命、不換人。某個字已經沒有詞可以接時，系統會自動換詞並提示。</li>
+                    <li><strong>結算</strong>：贏家、出局順序排行、整局接了幾個詞，以及最長的一段火車。按「再玩」（R）用同樣設定再一局。</li>
+                </ol>
+            </section>
+            <section id="rules" class="doc-section">
+                <h2>規則細節</h2>
+                <ul>
+                    <li>時限：第 n 輪是「起始秒數 −（n−1）× 每輪減秒」，最少到「最少秒數」。所有還在場的人都接過一次算一輪。</li>
+                    <li>同音字也算：開頭字和要接的字有任一個讀音相同就可以（多音字全部算）。「不管聲調」開著時，ㄔㄤˇ 也能接 ㄔㄤˊ。</li>
+                    <li>收詞：教育部《重編國語辭典修訂本》2～4 字的詞（不收純人名、地名等專有名詞），成語取自《成語典》。</li>
+                    <li>這一局用過的詞（包含起點詞）不能再用。</li>
+                </ul>
+            </section>
+            <section id="bank" class="doc-section">
+                <h2>調整詞表（題庫管理）</h2>
+                <ul>
+                    <li><strong>編輯題庫</strong>（設定頁，<kbd>E</kbd>）：用新分頁開「題庫管理」，可以自己加詞（辭典沒收、但你們想算的詞；成語可以勾「成語」）或禁用詞（當作辭典沒收）。</li>
+                    <li><strong>這題有問題</strong>（遊戲中「上一詞」旁邊的小按鈕）：覺得目前這個詞不該算時，到題庫管理預先新增一筆「禁用的詞」；主持人判定算對的詞則改成「加入詞表」。</li>
+                    <li><strong>以後都算：加入詞表</strong>（辭典沒收的訊息框）：到題庫管理把這個詞加進自訂詞，下次就不用再判定。成語模式的四字詞會當成語加入。</li>
+                    <li>題庫管理改完要按存檔；回到這一頁<strong>重新整理</strong>就會用新詞表（進行中的一局不受影響）。</li>
+                    <li>題庫管理只能從工具中心（127.0.0.1:8765）存檔；從手機服務開的遊戲按這些按鈕一樣會開工具中心的題庫管理。</li>
+                </ul>
+            </section>
+            <section id="phone" class="doc-section">
+                <h2>手機連線</h2>
+                <ol>
+                    <li>設定頁打開「手機連線」，按「啟動手機連線」（會啟動聚會手機服務並換到 <code>localhost:8769</code> 的主畫面）。</li>
+                    <li>手機和電腦連同一個 Wi-Fi，掃 QR code，點自己的名字。</li>
+                    <li>輪到你時手機顯示要接的字、倒數和輸入框，打字按「送出」；判定一樣在大螢幕進行，接錯的原因會顯示在手機上。沒輪到時顯示輪到誰與目前的詞。</li>
+                    <li>沒有手機也能玩：主持人照樣可以代打。</li>
+                </ol>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <ul>
+                    <li>設定：<kbd>Enter</kbd> 開始、<kbd>E</kbd> 編輯題庫。</li>
+                    <li>輸入框裡：<kbd>Enter</kbd> 送出、<kbd>Esc</kbd> 離開輸入框（離開後才能用下面的字母快速鍵）。</li>
+                    <li>遊戲中：<kbd>Enter</kbd>／<kbd>/</kbd> 回到輸入框、<kbd>S</kbd> 跳過（扣命）、<kbd>F</kbd> 辭典沒收時算對、<kbd>H</kbd> 提示、<kbd>N</kbd> 換詞重來、<kbd>P</kbd> 暫停、<kbd>Q</kbd> 結束（先確認）。</li>
+                    <li>結算：<kbd>R</kbd>／<kbd>Enter</kbd> 再玩、<kbd>S</kbd>／<kbd>Esc</kbd> 回設定。</li>
+                    <li>隨時：<kbd>M</kbd> 音效（最後 3 秒提示音）、<kbd>?</kbd> 快速鍵一覽。</li>
+                </ul>
+            </section>
+            <section id="source" class="doc-section">
+                <h2>詞表來源</h2>
+                <p>教育部《重編國語辭典修訂本》、《國語辭典簡編本》、《成語典》，依 CC BY-ND 3.0 TW 授權，僅供個人使用。</p>
+            </section>
+        </main>
+    </body>
+</html>
