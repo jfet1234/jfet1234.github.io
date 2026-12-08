@@ -1,0 +1,2732 @@
+/*
+ * 猜 Logo：依 ui demo/logo-*.png。
+ * 主外觀「機場出發大廳」（data-skin="airport"），大字投影「綜藝益智節目棚」（data-skin="stage"）。
+ * 顏色只用 theme.css 的 --hub-logo-*；背景是照片，不跟淺色／深色切換。
+ */
+
+[hidden] {
+    display: none !important;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(12px, 2.6vh, 24px) clamp(14px, 5.4vw, 78px) clamp(12px, 2.4vh, 22px);
+    font-family: var(--hub-font-sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--hub-logo-ink);
+    background: var(--hub-logo-ink) url("assets/airport.jpg") center / cover fixed no-repeat;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: clamp(10px, 2.2vh, 20px);
+}
+
+body[data-skin="stage"] {
+    background: var(--hub-logo-stage-deep) url("assets/stage.jpg") center / cover fixed no-repeat;
+    color: var(--hub-logo-stage-text);
+}
+
+.icon-sprite {
+    display: none;
+}
+
+.icon {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.icon .fill,
+.icon path.fill {
+    fill: currentColor;
+    stroke: none;
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+:focus-visible {
+    outline: 3px solid var(--hub-logo-gold);
+    outline-offset: 2px;
+}
+
+/* ---------- 翻牌看板 ---------- */
+
+.flapboard {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 2.4vw, 40px);
+    padding: clamp(10px, 1.9vh, 18px) clamp(14px, 1.6vw, 22px);
+    border: 2px solid var(--hub-logo-board-edge);
+    border-radius: 20px;
+    background: var(--hub-logo-board);
+    box-shadow: var(--hub-logo-shadow);
+}
+
+.flap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: clamp(48px, 8.6vh, 72px);
+    padding: 4px 10px;
+    border: 1px solid var(--hub-logo-flap-line);
+    border-radius: 8px;
+    background: var(--hub-logo-flap);
+    color: var(--hub-logo-flap-text);
+    font-family: var(--hub-font-mono);
+    font-size: clamp(16px, 2.6vh, 22px);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* 翻牌的中線 */
+.flap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px solid var(--hub-logo-flap-line);
+}
+
+.flap span {
+    position: relative;
+    z-index: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.flap.urgent span,
+body[data-state="asking"] .flap.urgent span {
+    color: var(--hub-logo-gold);
+}
+
+/* ---------- 共用卡片（登機證） ---------- */
+
+.pass {
+    border: 3px solid var(--hub-logo-blue);
+    border-radius: 25px;
+    background: var(--hub-logo-paper);
+    box-shadow: var(--hub-logo-shadow);
+    overflow: hidden;
+}
+
+.pass-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(10px, 1.8vh, 16px) clamp(18px, 2.3vw, 32px);
+    background: var(--hub-logo-blue);
+    color: var(--hub-logo-paper);
+}
+
+.pass-head h1,
+.pass-head h2,
+.pass-head h3 {
+    margin: 0;
+    font-size: clamp(20px, 3vh, 26px);
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.pass-head p,
+.pass-head small {
+    margin: 2px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pass-head small {
+    display: block;
+}
+
+.badge {
+    flex: none;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--hub-logo-ink);
+    color: var(--hub-logo-paper);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.head-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.head-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--hub-logo-ink);
+    color: var(--hub-logo-paper);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* ---------- 按鈕 ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1.2;
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.btn:not(:disabled):hover {
+    filter: brightness(1.06);
+}
+
+.btn:not(:disabled):active {
+    transform: translateY(1px);
+}
+
+.btn:disabled {
+    opacity: 0.45;
+}
+
+.btn-go {
+    background: var(--hub-logo-go);
+    color: var(--hub-logo-on-go);
+}
+
+.btn-soft {
+    background: var(--hub-logo-blue-deep);
+    color: var(--hub-logo-paper);
+}
+
+.btn-quiet {
+    background: var(--hub-logo-muted);
+    color: var(--hub-logo-paper);
+}
+
+.btn-gold {
+    background: var(--hub-logo-gold);
+    color: var(--hub-logo-ink);
+}
+
+.btn-line {
+    background: var(--hub-logo-paper);
+    border-color: var(--hub-logo-blue);
+    color: var(--hub-logo-blue-deep);
+}
+
+.btn-tool {
+    min-height: 38px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--hub-logo-glass);
+    border-color: var(--hub-logo-paper-line);
+    color: var(--hub-logo-ink);
+    font-size: 14px;
+}
+
+/* ---------- 設定 ---------- */
+
+.setup {
+    min-height: 0;
+    display: grid;
+}
+
+.setup-pass {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 0;
+}
+
+.setup-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-areas:
+        "cats mode answer"
+        "players names names"
+        "row row row";
+    gap: clamp(10px, 2vh, 18px) clamp(16px, 2.2vw, 30px);
+    padding: clamp(12px, 2.2vh, 22px) clamp(18px, 2.3vw, 32px) 0;
+    align-content: start;
+}
+
+.field {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.field legend {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: clamp(16px, 2.3vh, 18px);
+    font-weight: 800;
+}
+
+.field legend small {
+    color: var(--hub-logo-muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.field-cats { grid-area: cats; }
+.field-mode { grid-area: mode; }
+.field-answer { grid-area: answer; }
+.field-players { grid-area: players; }
+.field-names { grid-area: names; }
+
+.field-cats {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.cat-list {
+    display: grid;
+    /* 14 個主題：5 欄排成 3 列，設定頁才放得進一個畫面。 */
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.cat-list .check-card {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 12px;
+}
+
+.cat-list .check-card span {
+    font-size: 17px;
+    white-space: nowrap;
+}
+
+/* 勾選圈放在右下角、跟題數同一行，窄卡片的主題名稱才不會被壓到。 */
+.cat-list .check-card .box {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+}
+
+.cat-list .check-card small {
+    margin-left: 0;
+}
+
+.check-card,
+.radio-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: clamp(40px, 6vh, 50px);
+    padding: 6px 12px;
+    border: 2px solid var(--hub-logo-paper-line);
+    border-radius: 14px;
+    background: var(--hub-logo-paper);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.check-card input,
+.radio-card input,
+.toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.check-card small {
+    margin-left: auto;
+    color: var(--hub-logo-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.check-card .box,
+.radio-card .dot {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--hub-logo-muted);
+    border-radius: 50%;
+}
+
+.check-card:has(input:checked) {
+    border-color: var(--hub-logo-blue);
+    background: var(--hub-logo-blue-soft);
+}
+
+.check-card:has(input:checked) .box {
+    border-color: var(--hub-logo-blue);
+    background: var(--hub-logo-blue);
+}
+
+.check-card:has(input:checked) .box::after {
+    content: "";
+    width: 9px;
+    height: 5px;
+    margin-top: -3px;
+    border-left: 2.5px solid var(--hub-logo-paper);
+    border-bottom: 2.5px solid var(--hub-logo-paper);
+    transform: rotate(-45deg);
+}
+
+.check-card:has(input:focus-visible),
+.radio-card:has(input:focus-visible),
+.toggle:has(input:focus-visible) {
+    outline: 3px solid var(--hub-logo-gold);
+    outline-offset: 2px;
+}
+
+.radio-list {
+    display: grid;
+    gap: 6px;
+}
+
+.radio-list .radio-card {
+    min-height: clamp(34px, 4.8vh, 40px);
+    border-radius: 12px;
+}
+
+.radio-card:has(input:checked) {
+    border-color: var(--hub-logo-blue);
+    background: var(--hub-logo-blue-soft);
+}
+
+.radio-card:has(input:checked) .dot {
+    border-color: var(--hub-logo-blue);
+    box-shadow: inset 0 0 0 4px var(--hub-logo-paper), inset 0 0 0 10px var(--hub-logo-blue);
+}
+
+.segment {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.segment .radio-card:has(input:checked) {
+    background: var(--hub-logo-ink);
+    border-color: var(--hub-logo-ink);
+    color: var(--hub-logo-paper);
+}
+
+.segment .radio-card:has(input:checked) .dot {
+    border-color: var(--hub-logo-gold);
+    box-shadow: inset 0 0 0 4px var(--hub-logo-ink), inset 0 0 0 10px var(--hub-logo-gold);
+}
+
+.name-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.name-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: clamp(40px, 6vh, 50px);
+    padding: 4px 6px 4px 12px;
+    border: 2px solid var(--who);
+    border-radius: 14px;
+    background: var(--hub-logo-paper);
+}
+
+.who-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--who);
+}
+
+.name-chip input {
+    width: 5.2em;
+    min-height: 34px;
+    padding: 2px 4px;
+    border: 0;
+    border-bottom: 2px dashed transparent;
+    background: transparent;
+    font-weight: 800;
+    font-size: 16px;
+}
+
+.name-chip input:focus {
+    outline: none;
+    border-bottom-color: var(--hub-logo-blue);
+}
+
+.chip-x {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--hub-logo-muted);
+}
+
+.chip-x:hover {
+    background: var(--hub-logo-blue-soft);
+}
+
+.name-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: clamp(40px, 6vh, 50px);
+    padding: 4px 16px;
+    border: 2px dashed var(--hub-logo-blue);
+    border-radius: 14px;
+    background: transparent;
+    color: var(--hub-logo-blue-deep);
+    font-weight: 800;
+}
+
+.field-row {
+    grid-area: row;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.8fr) minmax(0, 1.25fr) minmax(0, 0.95fr) minmax(0, 0.7fr);
+    gap: clamp(10px, 1.6vw, 22px);
+    padding-top: clamp(8px, 1.6vh, 16px);
+    border-top: 2px solid var(--hub-logo-paper-line);
+}
+
+.pick,
+.toggle {
+    display: grid;
+    gap: 6px;
+    font-weight: 800;
+}
+
+.pick span,
+.toggle span {
+    font-size: 14px;
+    color: var(--hub-logo-muted);
+}
+
+.pick select {
+    min-height: clamp(42px, 6.2vh, 52px);
+    padding: 6px 14px;
+    border: 2px solid var(--hub-logo-paper-line);
+    border-radius: 14px;
+    background: var(--hub-logo-paper);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.toggle {
+    position: relative;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 10px;
+    cursor: pointer;
+}
+
+.toggle span {
+    grid-column: 1 / -1;
+}
+
+.toggle i {
+    position: relative;
+    width: 56px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--hub-logo-paper-line);
+    transition: background 0.15s ease;
+}
+
+.toggle i::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--hub-logo-paper);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease;
+}
+
+.toggle:has(input:checked) i {
+    background: var(--hub-logo-blue);
+}
+
+.toggle:has(input:checked) i::after {
+    transform: translateX(24px);
+}
+
+.toggle em {
+    font-style: normal;
+    font-size: 18px;
+}
+
+.setup-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(10px, 1.8vh, 18px) clamp(18px, 2.3vw, 32px);
+}
+
+.rules {
+    margin: 0;
+    color: var(--hub-logo-muted);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.rules .warn {
+    color: var(--hub-logo-wrong);
+}
+
+.setup-foot .btn-go {
+    min-width: 220px;
+    min-height: 52px;
+    font-size: 20px;
+    border-radius: 16px;
+}
+
+/* ---------- 遊戲：機場大廳 ---------- */
+
+.game {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "ticket answer"
+        "pass pass";
+    gap: clamp(10px, 2.2vh, 22px) clamp(16px, 3.3vw, 46px);
+}
+
+.ticket {
+    grid-area: ticket;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+}
+
+.ticket .pass-head small {
+    font-size: 13px;
+}
+
+.ticket-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 0;
+}
+
+.gate {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 18px clamp(12px, 2vw, 30px);
+    border-right: 2px solid var(--hub-logo-paper-line);
+    color: var(--hub-logo-muted);
+    font-weight: 800;
+}
+
+.gate small {
+    font-size: 13px;
+}
+
+.gate strong {
+    color: var(--hub-logo-ink);
+    font-size: clamp(24px, 3.6vh, 30px);
+    font-family: var(--hub-font-mono);
+}
+
+.gate .gate-cat {
+    margin-top: 8px;
+    writing-mode: vertical-rl;
+    letter-spacing: 0.2em;
+}
+
+.screen {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    min-height: 0;
+    padding: clamp(14px, 2.6vh, 26px) clamp(16px, 2.4vw, 34px) clamp(10px, 1.8vh, 18px);
+}
+
+.canvas-box {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.canvas-box canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.canvas-box.pop canvas {
+    animation: pop 0.45s ease;
+}
+
+@keyframes pop {
+    from { transform: scale(0.94); opacity: 0.4; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.pause-cover {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    background: var(--hub-logo-veil);
+    color: var(--hub-logo-paper);
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.pause-cover .icon {
+    width: 40px;
+    height: 40px;
+}
+
+.reveal-meter {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--hub-logo-paper-line);
+    overflow: hidden;
+}
+
+.reveal-meter i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--hub-logo-blue);
+}
+
+.caption {
+    margin: 0;
+    text-align: center;
+    color: var(--hub-logo-muted);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+/* 機場版的倒數在翻牌看板上，大螢幕的倒數環只在投影版出現 */
+.countdown {
+    display: none;
+}
+
+/* ---------- 作答區 ---------- */
+
+.answer-pane {
+    grid-area: answer;
+    display: grid;
+    min-width: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 12px;
+    min-height: 0;
+}
+
+.pane {
+    min-height: 0;
+}
+
+.pane-title {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--hub-logo-ink);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+#pane-choice {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.stub-list {
+    display: grid;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    min-height: 0;
+}
+
+.stub {
+    display: grid;
+    grid-template-columns: clamp(64px, 6vw, 86px) minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 56px;
+    max-height: 84px;
+    padding: 0;
+    border: 2px solid var(--stub);
+    border-radius: 14px;
+    background: var(--hub-logo-paper);
+    color: var(--hub-logo-ink);
+    text-align: left;
+    overflow: hidden;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.stub:not(:disabled):hover {
+    transform: translateX(-3px);
+    box-shadow: var(--hub-logo-shadow);
+}
+
+.stub-letter {
+    display: grid;
+    place-items: center;
+    background: var(--stub);
+    color: var(--hub-logo-paper);
+    font-size: clamp(20px, 3vh, 26px);
+    font-weight: 900;
+}
+
+.stub-text {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    padding: 4px 18px 4px 22px;
+    border-left: 3px dotted var(--hub-logo-paper-line);
+    margin-left: 14px;
+    min-width: 0;
+}
+
+.stub-text strong {
+    font-size: clamp(20px, 3vh, 25px);
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stub-text small {
+    color: var(--hub-logo-muted);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stub.is-right {
+    border-color: var(--hub-logo-right);
+    background: var(--hub-logo-right-soft);
+}
+
+.stub.is-right .stub-letter {
+    background: var(--hub-logo-right);
+}
+
+.stub.is-wrong {
+    border-color: var(--hub-logo-wrong);
+    background: var(--hub-logo-wrong-soft);
+}
+
+.stub.is-wrong .stub-letter {
+    background: var(--hub-logo-wrong);
+}
+
+.stub:disabled:not(.is-right):not(.is-wrong) {
+    opacity: 0.55;
+}
+
+/* 打字 */
+.type-card {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.type-stat {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.type-stat b {
+    font-size: 18px;
+}
+
+.type-body {
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    padding: clamp(14px, 2.4vh, 24px) clamp(16px, 2vw, 28px);
+}
+
+.type-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 16px;
+}
+
+.type-label small {
+    color: var(--hub-logo-muted);
+    font-size: 13px;
+}
+
+#type-input {
+    min-height: clamp(52px, 8vh, 66px);
+    padding: 8px 18px;
+    border: 3px solid var(--hub-logo-blue);
+    border-radius: 16px;
+    background: var(--hub-logo-paper);
+    font-size: clamp(22px, 3.6vh, 30px);
+    font-weight: 800;
+}
+
+#type-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--hub-logo-blue-soft);
+}
+
+.type-feedback {
+    min-height: 1.5em;
+    margin: 0;
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.type-feedback.wrong {
+    color: var(--hub-logo-wrong);
+    animation: shake 0.3s ease;
+}
+
+.type-feedback.hint {
+    color: var(--hub-logo-blue-deep);
+}
+
+@keyframes shake {
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.type-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* 主持人 */
+.host-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.host-card .host-list {
+    flex: 1;
+    min-height: 0;
+}
+
+.host-card .pass-head {
+    flex-wrap: wrap;
+    row-gap: 2px;
+}
+
+.host-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    gap: 10px;
+    padding: 16px clamp(16px, 2vw, 24px) 6px;
+}
+
+.btn-team {
+    min-height: 52px;
+    background: var(--who);
+    color: var(--hub-logo-paper);
+    font-size: 18px;
+}
+
+.host-extra {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 6px clamp(16px, 2vw, 24px) 16px;
+}
+
+/* 公布答案 */
+.reveal-card {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.reveal-mark {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--hub-logo-go);
+    color: var(--hub-logo-paper);
+}
+
+.reveal-mark .icon {
+    width: 28px;
+    height: 28px;
+    stroke-width: 3;
+}
+
+.reveal-card.is-wrong .reveal-mark {
+    background: var(--hub-logo-wrong);
+}
+
+.reveal-body {
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    padding: clamp(12px, 2.2vh, 22px) clamp(18px, 2.3vw, 32px);
+}
+
+.reveal-body p {
+    margin: 0;
+}
+
+.reveal-who {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.reveal-points {
+    color: var(--hub-logo-coral);
+    font-size: clamp(34px, 6vh, 48px);
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.reveal-points.zero {
+    color: var(--hub-logo-muted);
+}
+
+.reveal-change {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.reveal-names {
+    padding-top: 8px;
+    border-top: 2px solid var(--hub-logo-paper-line);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--hub-logo-blue-deep);
+}
+
+.reveal-note {
+    color: var(--hub-logo-muted);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.reveal-body .btn-go {
+    justify-self: end;
+    min-width: 180px;
+    margin-top: 6px;
+    font-size: 18px;
+}
+
+.game-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
+
+.game-tools .btn {
+    white-space: nowrap;
+}
+
+/* ---------- 護照（玩家分數） ---------- */
+
+.passports {
+    grid-area: pass;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(12px, 2vw, 28px);
+    padding: clamp(10px, 1.8vh, 16px) clamp(16px, 2.2vw, 30px);
+    border: 2px solid var(--hub-logo-paper-line);
+    border-radius: 24px;
+    background: var(--hub-logo-glass);
+}
+
+.passports-title {
+    display: grid;
+    gap: 2px;
+}
+
+.passports-title strong {
+    font-size: 16px;
+}
+
+.passports-title small {
+    color: var(--hub-logo-muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.passport-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.passport {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: stretch;
+    width: min(300px, 100%);
+    min-height: clamp(66px, 11vh, 100px);
+    border: 2px solid var(--who);
+    border-radius: 16px;
+    background: var(--hub-logo-paper);
+    overflow: hidden;
+}
+
+.passport-list[data-count="3"] .passport {
+    width: 250px;
+}
+
+/* 4 人時名字要放得下：印章收起來（5、6 人連護照書背也收） */
+.passport-list[data-count="4"] .passport {
+    width: 210px;
+}
+
+.passport-list[data-count="4"] .stamps {
+    display: none;
+}
+
+/* 5、6 人：平均分一排的寬度（名字太長就截斷），不換行 */
+.passport-list[data-count="5"],
+.passport-list[data-count="6"] {
+    flex-wrap: nowrap;
+}
+
+.passport-list[data-count="5"] .passport,
+.passport-list[data-count="6"] .passport {
+    flex: 0 1 150px;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.passport-list[data-count="5"] .passport-spine,
+.passport-list[data-count="6"] .passport-spine,
+.passport-list[data-count="5"] .stamps,
+.passport-list[data-count="6"] .stamps {
+    display: none;
+}
+
+.passport.is-turn {
+    box-shadow: 0 0 0 4px var(--hub-logo-gold);
+}
+
+.passport-spine {
+    display: grid;
+    align-content: start;
+    padding: 12px 14px;
+    background: var(--who);
+    color: var(--hub-logo-paper);
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.passport-main {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    padding: 8px 14px;
+    min-width: 0;
+}
+
+.passport-main strong {
+    font-size: 19px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.passport-main b {
+    color: var(--hub-logo-coral);
+    font-size: 19px;
+}
+
+.stamps {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 3px;
+    width: 92px;
+    padding: 6px 8px 6px 0;
+}
+
+.stamp {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--who);
+    border-radius: 50%;
+    color: var(--who);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 900;
+    transform: rotate(-8deg);
+}
+
+.turn-box {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    min-width: 220px;
+    padding: 12px 20px;
+    border: 2px solid var(--hub-logo-paper-line);
+    border-radius: 16px;
+    background: var(--hub-logo-paper);
+}
+
+.turn-box small {
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.turn-box strong {
+    color: var(--hub-logo-coral);
+    font-size: 20px;
+}
+
+/* ---------- 遊戲：綜藝棚大字投影 ---------- */
+
+body[data-view="game"][data-skin="stage"] {
+    grid-template-columns: clamp(200px, 17vw, 240px) minmax(0, 1fr) clamp(260px, 22vw, 320px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: clamp(16px, 2.4vw, 34px);
+    padding-left: clamp(14px, 2.4vw, 34px);
+    padding-right: clamp(14px, 2.4vw, 46px);
+}
+
+body[data-view="game"][data-skin="stage"] .flapboard {
+    grid-column: 2 / 4;
+    border: 1px solid var(--hub-logo-stage-line);
+    background: var(--hub-logo-stage-panel);
+    box-shadow: none;
+}
+
+body[data-skin="stage"] .flap {
+    background: transparent;
+    border: 0;
+    color: var(--hub-logo-stage-text);
+    font-family: var(--hub-font-sans);
+    font-size: clamp(18px, 3vh, 24px);
+}
+
+body[data-skin="stage"] .flap::after {
+    display: none;
+}
+
+body[data-skin="stage"] .flap.urgent span {
+    color: var(--hub-logo-stage-gold);
+}
+
+body[data-view="game"][data-skin="stage"] .game {
+    display: contents;
+}
+
+body[data-skin="stage"] .passports {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: stretch;
+    padding: 22px 16px;
+    border: 3px solid var(--hub-logo-stage-gold);
+    border-radius: 24px;
+    background: var(--hub-logo-stage-panel);
+    color: var(--hub-logo-stage-text);
+}
+
+body[data-skin="stage"] .passports-title {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--hub-logo-stage-line);
+}
+
+body[data-skin="stage"] .passports-title strong {
+    font-size: 28px;
+    color: var(--hub-logo-stage-gold);
+}
+
+body[data-skin="stage"] .passports-title small {
+    display: none;
+}
+
+body[data-skin="stage"] .passport-list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+body[data-skin="stage"] .passport {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 10px 16px;
+    border: 1px solid var(--hub-logo-stage-line);
+    background: var(--hub-logo-stage-card);
+    color: var(--hub-logo-stage-text);
+}
+
+body[data-skin="stage"] .passport.is-turn {
+    box-shadow: 0 0 0 3px var(--hub-logo-stage-cyan);
+}
+
+body[data-skin="stage"] .passport-spine,
+body[data-skin="stage"] .stamps {
+    display: none;
+}
+
+body[data-skin="stage"] .passport-main {
+    padding: 0;
+}
+
+body[data-skin="stage"] .passport-main strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+}
+
+body[data-skin="stage"] .passport-main strong::before {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--who);
+}
+
+body[data-skin="stage"] .passport-main b {
+    color: var(--hub-logo-stage-text);
+    font-size: clamp(30px, 6vh, 46px);
+    line-height: 1.1;
+}
+
+body[data-skin="stage"] .passport-list[data-count] .passport {
+    flex: none;
+}
+
+body[data-skin="stage"] .passport-list[data-count="5"] .passport-main b,
+body[data-skin="stage"] .passport-list[data-count="6"] .passport-main b {
+    font-size: clamp(24px, 4vh, 32px);
+}
+
+body[data-skin="stage"] .turn-box {
+    min-width: 0;
+    border: 1px solid var(--hub-logo-stage-line);
+    background: var(--hub-logo-stage-card);
+    color: var(--hub-logo-stage-text);
+}
+
+body[data-skin="stage"] .turn-box strong {
+    color: var(--hub-logo-stage-gold);
+}
+
+/* 中間大螢幕與右側作答區 */
+body[data-view="game"][data-skin="stage"] .ticket {
+    grid-row: 2;
+    grid-column: 2;
+}
+
+body[data-view="game"][data-skin="stage"] .answer-pane {
+    grid-row: 2;
+    grid-column: 3;
+}
+
+body[data-skin="stage"] .ticket {
+    border: 4px solid var(--hub-logo-stage-gold);
+    background: var(--hub-logo-stage-screen);
+    color: var(--hub-logo-stage-text);
+}
+
+body[data-skin="stage"] .ticket .pass-head {
+    background: transparent;
+    padding-top: 18px;
+}
+
+body[data-skin="stage"] .ticket .pass-head small {
+    color: var(--hub-logo-stage-muted);
+    font-size: 16px;
+}
+
+body[data-skin="stage"] .ticket .pass-head h2 {
+    font-size: clamp(26px, 4.2vh, 34px);
+}
+
+body[data-skin="stage"] .badge {
+    background: var(--hub-logo-stage-cyan);
+    color: var(--hub-logo-stage-deep);
+    font-size: 16px;
+}
+
+body[data-skin="stage"] .gate {
+    display: none;
+}
+
+body[data-skin="stage"] .ticket-body {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-skin="stage"] .screen {
+    padding-top: 6px;
+}
+
+body[data-skin="stage"] .canvas-box {
+    border-radius: 10px;
+    background: var(--hub-logo-paper);
+}
+
+body[data-skin="stage"] .caption {
+    color: var(--hub-logo-stage-text);
+    font-size: clamp(18px, 3vh, 24px);
+}
+
+body[data-skin="stage"] .reveal-meter {
+    background: var(--hub-logo-stage-line);
+}
+
+body[data-skin="stage"] .reveal-meter i {
+    background: var(--hub-logo-stage-cyan);
+}
+
+body[data-skin="stage"] .countdown {
+    position: absolute;
+    top: -78px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background:
+        radial-gradient(closest-side, var(--hub-logo-stage-deep) 80%, transparent 81%),
+        conic-gradient(var(--hub-logo-stage-gold) calc(var(--left, 1) * 360deg), var(--hub-logo-stage-line) 0);
+    color: var(--hub-logo-stage-text);
+    line-height: 1;
+}
+
+body[data-skin="stage"] .countdown b {
+    font-size: 36px;
+}
+
+body[data-skin="stage"] .countdown small {
+    font-size: 13px;
+}
+
+body[data-skin="stage"] .countdown.urgent b {
+    color: var(--hub-logo-stage-gold);
+}
+
+body[data-skin="stage"][data-state="right"] .countdown,
+body[data-skin="stage"][data-state="wrong"] .countdown {
+    display: none;
+}
+
+body[data-skin="stage"] .pane-title {
+    color: var(--hub-logo-stage-text);
+    text-shadow: none;
+    font-size: 22px;
+}
+
+body[data-skin="stage"] .stub {
+    grid-template-columns: 64px minmax(0, 1fr);
+    max-height: none;
+    border: 0;
+    background: var(--stub);
+    color: var(--hub-logo-paper);
+}
+
+body[data-skin="stage"] .stub-letter {
+    background: rgba(255, 255, 255, 0.18);
+    margin: 10px 0 10px 10px;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    align-self: center;
+}
+
+body[data-skin="stage"] .stub-text {
+    border-left: 0;
+    margin-left: 0;
+    padding-left: 12px;
+}
+
+body[data-skin="stage"] .stub-text strong {
+    font-size: clamp(24px, 4vh, 30px);
+}
+
+body[data-skin="stage"] .stub-text small {
+    color: var(--hub-logo-paper);
+    opacity: 0.85;
+}
+
+body[data-skin="stage"] .stub.is-right {
+    background: var(--hub-logo-right);
+    box-shadow: 0 0 0 4px var(--hub-logo-stage-gold);
+}
+
+body[data-skin="stage"] .stub.is-wrong {
+    background: var(--hub-logo-wrong);
+}
+
+body[data-skin="stage"] .stub.is-right .stub-letter,
+body[data-skin="stage"] .stub.is-wrong .stub-letter {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+body[data-skin="stage"] .answer-pane .pass {
+    border: 1px solid var(--hub-logo-stage-line);
+    background: var(--hub-logo-stage-panel);
+    color: var(--hub-logo-stage-text);
+}
+
+body[data-skin="stage"] .answer-pane .pass-head {
+    background: transparent;
+    justify-content: center;
+    text-align: center;
+}
+
+body[data-skin="stage"] .host-list {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-skin="stage"] .host-extra {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-skin="stage"] .btn-team,
+body[data-skin="stage"] .host-extra .btn {
+    min-height: clamp(48px, 7vh, 58px);
+    font-size: 20px;
+}
+
+body[data-skin="stage"] #type-input {
+    background: var(--hub-logo-paper);
+    color: var(--hub-logo-ink);
+}
+
+body[data-skin="stage"] .type-label small,
+body[data-skin="stage"] .reveal-note {
+    color: var(--hub-logo-stage-muted);
+}
+
+body[data-skin="stage"] .type-feedback.hint {
+    color: var(--hub-logo-stage-cyan);
+}
+
+body[data-skin="stage"] .reveal-points {
+    color: var(--hub-logo-stage-cyan);
+    font-size: clamp(44px, 8vh, 60px);
+}
+
+body[data-skin="stage"] .reveal-who,
+body[data-skin="stage"] .reveal-change {
+    font-size: 22px;
+}
+
+body[data-skin="stage"] .reveal-names {
+    color: var(--hub-logo-stage-gold);
+    border-color: var(--hub-logo-stage-line);
+    font-size: 20px;
+}
+
+body[data-skin="stage"] .reveal-body .btn-go {
+    justify-self: stretch;
+    min-height: 58px;
+    font-size: 22px;
+}
+
+body[data-skin="stage"] .btn-tool {
+    background: var(--hub-logo-stage-card);
+    border-color: var(--hub-logo-stage-line);
+    color: var(--hub-logo-stage-text);
+}
+
+/* ---------- 結算 ---------- */
+
+.result-pass {
+    align-self: start;
+}
+
+.podium {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    padding: 22px 24px 8px;
+}
+
+.podium-card {
+    width: 340px;
+}
+
+.podium-card .passport-main b {
+    font-size: 17px;
+    white-space: nowrap;
+}
+
+.podium-card.is-winner {
+    box-shadow: 0 0 0 4px var(--hub-logo-gold);
+}
+
+.winner-star {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 0 14px 0 14px;
+    background: var(--hub-logo-gold);
+    color: var(--hub-logo-ink);
+}
+
+.log-table {
+    width: calc(100% - 48px);
+    margin: 16px 24px 0;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+    font-size: 15px;
+}
+
+.log-table th {
+    padding: 10px 12px;
+    background: var(--hub-logo-ink);
+    color: var(--hub-logo-paper);
+    font-size: 14px;
+    text-align: left;
+}
+
+.log-table th:first-child {
+    border-radius: 12px 0 0 12px;
+}
+
+.log-table th:last-child {
+    border-radius: 0 12px 12px 0;
+}
+
+.log-table td {
+    padding: 6px 12px;
+    background: var(--hub-logo-blue-soft);
+    font-weight: 700;
+}
+
+.log-table tr.is-miss td {
+    background: var(--hub-logo-paper);
+}
+
+.log-table td:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+.log-table td:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+.log-table .name {
+    font-weight: 900;
+}
+
+.log-table .ok {
+    color: var(--hub-logo-right);
+}
+
+.log-table .bad {
+    color: var(--hub-logo-wrong);
+}
+
+.log-table .pts {
+    color: var(--hub-logo-coral);
+    font-weight: 900;
+}
+
+.thumb-cell {
+    width: 80px;
+}
+
+.thumb {
+    display: block;
+    width: 64px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.thumb.flag {
+    object-fit: cover;
+    border: 1px solid var(--hub-logo-paper-line);
+    border-radius: 3px;
+}
+
+.result-foot {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 16px 24px 24px;
+}
+
+.result-foot p {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.result-actions {
+    display: flex;
+    gap: 14px;
+}
+
+.result-actions .btn {
+    min-width: 200px;
+    min-height: 50px;
+    font-size: 18px;
+}
+
+/* ---------- 對話框 ---------- */
+
+.dialog {
+    width: min(420px, calc(100vw - 32px));
+    padding: 24px;
+    border: 3px solid var(--hub-logo-blue);
+    border-radius: 22px;
+    background: var(--hub-logo-paper);
+    color: var(--hub-logo-ink);
+}
+
+.dialog::backdrop {
+    background: var(--hub-logo-veil);
+}
+
+.dialog h3 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.dialog p {
+    margin: 0 0 18px;
+    color: var(--hub-logo-muted);
+    font-weight: 700;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* ---------- 快速鍵 ---------- */
+
+kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.7em;
+    padding: 1px 6px;
+    border: 1px solid var(--hub-logo-paper-line);
+    border-radius: 6px;
+    background: var(--hub-logo-paper);
+    color: var(--hub-logo-ink);
+    font-family: var(--hub-font-mono);
+    font-size: 0.78em;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+/* 按鈕上的按鍵提示：半透明白底，深色、淺色按鈕都看得清楚 */
+.btn kbd.key {
+    margin-left: 2px;
+    border-color: currentColor;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+}
+
+.keys-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--hub-logo-ink);
+    color: var(--hub-logo-paper);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.keys-open kbd {
+    border-color: var(--hub-logo-paper);
+    background: transparent;
+    color: inherit;
+}
+
+#sound.is-off {
+    opacity: 0.7;
+}
+
+.keys-dialog {
+    width: min(760px, calc(100vw - 32px));
+}
+
+.keys-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 20px;
+    margin-bottom: 18px;
+}
+
+.keys-grid h4 {
+    margin: 0 0 6px;
+    color: var(--hub-logo-blue-deep);
+    font-size: 15px;
+}
+
+.keys-grid p {
+    margin: 0 0 6px;
+    color: var(--hub-logo-ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+/* 沒有實體鍵盤（觸控）時不顯示按鍵提示 */
+@media (hover: none), (pointer: coarse) {
+    kbd.key,
+    .keys-open,
+    [data-keys-open] {
+        display: none !important;
+    }
+}
+
+/* ---------- 手機連線（聚會手機服務） ---------- */
+
+/* 設定頁：作答方式下面的 QR code 與加入人數 */
+.phone-box {
+    margin-top: 10px;
+}
+
+.phone-ready {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+}
+
+.qr-mini {
+    display: grid;
+    place-items: center;
+    width: 86px;
+    height: 86px;
+    padding: 4px;
+    border: 2px solid var(--hub-logo-blue);
+    border-radius: 10px;
+    background: var(--hub-logo-paper);
+    color: var(--hub-logo-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: zoom-in;
+}
+
+.qr-art,
+.qr-art svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.phone-text {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.phone-text strong {
+    font-size: 15px;
+}
+
+.phone-text small {
+    color: var(--hub-logo-muted);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.phone-off {
+    display: grid;
+    gap: 6px;
+}
+
+.phone-off .btn {
+    min-height: 42px;
+    font-size: 15px;
+}
+
+.party-message {
+    color: var(--hub-logo-muted);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* 名單排成兩行時（手機加入的人多了）：選項、名字框改矮一點，設定頁照樣一頁放完 */
+.setup-grid.is-crowded .radio-list {
+    gap: 4px;
+}
+
+.setup-grid.is-crowded .radio-list .radio-card {
+    min-height: 32px;
+}
+
+.setup-grid.is-crowded .name-list {
+    gap: 10px 8px;
+}
+
+.setup-grid.is-crowded .name-chip,
+.setup-grid.is-crowded .name-add {
+    min-height: 36px;
+}
+
+.setup-grid.is-crowded .name-chip input {
+    min-height: 28px;
+}
+
+.setup-grid.is-crowded .qr-mini {
+    width: 76px;
+    height: 76px;
+}
+
+/* 名字旁的「已加入／未加入」：貼在名字框上緣，不撐寬名字框 */
+.name-chip {
+    position: relative;
+}
+
+.chip-status {
+    position: absolute;
+    top: -9px;
+    right: 10px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--hub-logo-paper);
+    color: var(--hub-logo-muted);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 16px;
+}
+
+.chip-status.is-on {
+    background: var(--hub-logo-right);
+    color: var(--hub-logo-paper);
+}
+
+.qr-dialog {
+    width: min(460px, calc(100vw - 32px));
+    text-align: center;
+}
+
+.qr-big {
+    width: min(340px, 70vh);
+    aspect-ratio: 1;
+    margin: 6px auto 10px;
+}
+
+.qr-big svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.qr-dialog .qr-url {
+    color: var(--hub-logo-ink);
+    font-family: var(--hub-font-mono);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.qr-dialog .dialog-actions {
+    justify-content: center;
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 20;
+    margin: 0;
+    padding: 12px 22px;
+    border: 2px solid var(--hub-logo-gold);
+    border-radius: 999px;
+    background: var(--hub-logo-ink);
+    color: var(--hub-logo-paper);
+    font-weight: 800;
+    transform: translateX(-50%);
+    box-shadow: var(--hub-logo-shadow);
+}
+
+/* 遊戲：大家用手機作答，大螢幕只顯示誰送出了 */
+.phone-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.phone-card > * {
+    flex: none;
+}
+
+.phone-card .phone-list {
+    flex: 1 1 auto;
+}
+
+.phone-card .pass-head small {
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.phone-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 14px clamp(14px, 1.8vw, 22px) 0;
+    list-style: none;
+}
+
+.phone-option {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: center;
+    min-height: 40px;
+    border: 2px solid var(--stub);
+    border-radius: 10px;
+    overflow: hidden;
+    font-weight: 800;
+}
+
+.phone-option b {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    background: var(--stub);
+    color: var(--hub-logo-paper);
+}
+
+.phone-option span {
+    padding: 0 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.phone-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 12px clamp(14px, 1.8vw, 22px);
+    list-style: none;
+    min-height: 0;
+}
+
+.phone-list[data-count="4"],
+.phone-list[data-count="5"],
+.phone-list[data-count="6"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.phone-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 8px 4px 12px;
+    border: 2px solid var(--who);
+    border-radius: 12px;
+    background: var(--hub-logo-paper);
+}
+
+.phone-row strong {
+    font-size: 17px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.phone-state {
+    color: var(--hub-logo-muted);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.phone-row.is-sent {
+    background: var(--hub-logo-right-soft);
+}
+
+.phone-row.is-sent .phone-state {
+    color: var(--hub-logo-right);
+}
+
+.phone-row.is-off {
+    border-style: dashed;
+}
+
+.proxy-open {
+    min-height: 32px;
+    padding: 2px 10px;
+    border: 2px solid var(--hub-logo-blue);
+    border-radius: 999px;
+    background: var(--hub-logo-blue-soft);
+    color: var(--hub-logo-blue-deep);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.phone-extra {
+    display: grid;
+    padding: 0 clamp(14px, 1.8vw, 22px) 14px;
+}
+
+.phone-extra .btn {
+    min-height: 50px;
+    font-size: 18px;
+}
+
+/* 主持人公布：搶答順序 */
+.buzz-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin: 0;
+    padding: 12px clamp(16px, 2vw, 24px) 0;
+    list-style: none;
+}
+
+.buzz-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px 4px 4px;
+    border: 2px solid var(--who);
+    border-radius: 999px;
+    background: var(--hub-logo-paper);
+    color: var(--hub-logo-ink);
+    font-weight: 800;
+}
+
+.buzz-item b {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--who);
+    color: var(--hub-logo-paper);
+    font-size: 13px;
+}
+
+.buzz-item:first-child {
+    box-shadow: 0 0 0 3px var(--hub-logo-gold);
+}
+
+.buzz-empty {
+    color: var(--hub-logo-muted);
+    font-weight: 800;
+}
+
+.btn-team {
+    position: relative;
+}
+
+.btn-team[data-order]:not([data-order=""])::before {
+    content: attr(data-order);
+    position: absolute;
+    top: -8px;
+    left: -6px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--hub-logo-ink);
+    color: var(--hub-logo-paper);
+    font-size: 13px;
+}
+
+.btn-team.is-first {
+    box-shadow: 0 0 0 4px var(--hub-logo-gold);
+}
+
+/* 公布：每個人的對錯與得分 */
+.reveal-rows {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reveal-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 6px;
+    border-left: 5px solid var(--who);
+    border-radius: 10px;
+    background: var(--hub-logo-wrong-soft);
+    font-weight: 800;
+}
+
+.reveal-row.is-right {
+    background: var(--hub-logo-right-soft);
+}
+
+.row-mark {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--hub-logo-wrong);
+    color: var(--hub-logo-paper);
+}
+
+.reveal-row.is-right .row-mark {
+    background: var(--hub-logo-right);
+}
+
+.row-mark .icon {
+    width: 15px;
+    height: 15px;
+    stroke-width: 3;
+}
+
+.reveal-row strong {
+    white-space: nowrap;
+}
+
+.row-text {
+    color: var(--hub-logo-muted);
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.row-points {
+    color: var(--hub-logo-coral);
+    font-size: 18px;
+}
+
+.reveal-row:not(.is-right) .row-points {
+    color: var(--hub-logo-muted);
+}
+
+.row-total {
+    min-width: 4em;
+    color: var(--hub-logo-ink);
+    font-size: 13px;
+    text-align: right;
+}
+
+.who-cell {
+    max-width: 260px;
+}
+
+/* 代答視窗 */
+.proxy-dialog {
+    width: min(520px, calc(100vw - 32px));
+}
+
+.proxy-choices {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.proxy-choices .stub {
+    min-height: 52px;
+}
+
+.proxy-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+#proxy-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 50px;
+    padding: 6px 14px;
+    border: 3px solid var(--hub-logo-blue);
+    border-radius: 14px;
+    background: var(--hub-logo-paper);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.proxy-dialog .type-feedback {
+    margin-bottom: 12px;
+}
+
+/* 投影版 */
+body[data-skin="stage"] .phone-card .pass-head {
+    flex-direction: column;
+}
+
+body[data-skin="stage"] .phone-options {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* 投影版右欄窄：5、6 人時選項只留在手機上，大螢幕放得下每個人的送出狀態 */
+body[data-skin="stage"] .phone-card[data-count="5"] .phone-options,
+body[data-skin="stage"] .phone-card[data-count="6"] .phone-options {
+    display: none;
+}
+
+body[data-skin="stage"] .phone-option {
+    border: 0;
+    background: var(--stub);
+    color: var(--hub-logo-paper);
+    font-size: 18px;
+}
+
+body[data-skin="stage"] .phone-option b {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+body[data-skin="stage"] .phone-list,
+body[data-skin="stage"] .phone-list[data-count] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+}
+
+body[data-skin="stage"] .phone-row {
+    border-width: 1px;
+    border-color: var(--hub-logo-stage-line);
+    background: var(--hub-logo-stage-card);
+    color: var(--hub-logo-stage-text);
+}
+
+body[data-skin="stage"] .phone-row .who-dot {
+    background: var(--who);
+}
+
+body[data-skin="stage"] .phone-state {
+    color: var(--hub-logo-stage-muted);
+}
+
+body[data-skin="stage"] .phone-row.is-sent {
+    border-color: var(--hub-logo-stage-cyan);
+}
+
+body[data-skin="stage"] .phone-row.is-sent .phone-state {
+    color: var(--hub-logo-stage-cyan);
+}
+
+body[data-skin="stage"] .buzz-item {
+    background: var(--hub-logo-stage-card);
+    color: var(--hub-logo-stage-text);
+}
+
+body[data-skin="stage"] .buzz-item:first-child {
+    box-shadow: 0 0 0 3px var(--hub-logo-stage-gold);
+}
+
+body[data-skin="stage"] .buzz-empty {
+    color: var(--hub-logo-stage-muted);
+}
+
+body[data-skin="stage"] .btn-team.is-first {
+    box-shadow: 0 0 0 4px var(--hub-logo-stage-gold);
+}
+
+body[data-skin="stage"] .reveal-row {
+    background: var(--hub-logo-stage-card);
+    color: var(--hub-logo-stage-text);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+body[data-skin="stage"] .reveal-row .row-text,
+body[data-skin="stage"] .reveal-row .row-total {
+    display: none;
+}
+
+body[data-skin="stage"] .reveal-row.is-right .row-points {
+    color: var(--hub-logo-stage-cyan);
+}
+
+body[data-skin="stage"] .reveal-row:not(.is-right) .row-points {
+    color: var(--hub-logo-stage-muted);
+}
+
+/* ---------- 一個畫面放完：設定、遊戲固定在可視高度 ---------- */
+
+@media (min-width: 900px) and (min-height: 620px) {
+    body[data-view="setup"],
+    body[data-view="game"] {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+}
+
+/* ---------- 手機與窄螢幕 ---------- */
+
+@media (max-width: 899px) {
+    body {
+        padding: 10px 12px 18px;
+        gap: 10px;
+        background-attachment: scroll;
+    }
+
+    .flapboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 8px;
+        border-radius: 14px;
+    }
+
+    .flap {
+        min-height: 36px;
+        font-size: 14px;
+    }
+
+    .pass {
+        border-radius: 18px;
+    }
+
+    .setup-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "cats" "mode" "answer" "players" "names" "row";
+    }
+
+    .cat-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .radio-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .setup-foot {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .setup-foot .btn-go {
+        min-width: 0;
+    }
+
+    .pass-head {
+        flex-wrap: wrap;
+    }
+
+    .game,
+    body[data-view="game"][data-skin="stage"] .game {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "ticket" "answer" "pass";
+        grid-template-rows: auto auto auto;
+    }
+
+    body[data-view="game"][data-skin="stage"] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body[data-view="game"][data-skin="stage"] .flapboard,
+    body[data-view="game"][data-skin="stage"] .ticket,
+    body[data-view="game"][data-skin="stage"] .answer-pane,
+    body[data-skin="stage"] .passports {
+        grid-column: auto;
+        grid-row: auto;
+    }
+
+    .ticket .pass-head {
+        padding: 10px 16px;
+    }
+
+    .ticket .pass-head h2 {
+        font-size: 19px;
+    }
+
+    .gate {
+        display: none;
+    }
+
+    .ticket-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .screen {
+        padding: 12px;
+    }
+
+    .canvas-box {
+        height: 34vh;
+        min-height: 180px;
+    }
+
+    .stub-list {
+        grid-template-rows: none;
+    }
+
+    .stub {
+        min-height: 58px;
+    }
+
+    .type-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .passports,
+    body[data-skin="stage"] .passports {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        padding: 12px;
+    }
+
+    .passports-title small {
+        display: none;
+    }
+
+    .passport-list {
+        justify-content: stretch;
+    }
+
+    body[data-skin="stage"] .passport-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .passport,
+    .passport-list[data-count="3"] .passport,
+    .passport-list[data-count="4"] .passport,
+    body[data-skin="stage"] .passport {
+        width: calc(50% - 6px);
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    .passport-spine,
+    .stamps {
+        display: none;
+    }
+
+    .passport-main {
+        grid-auto-flow: column;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+
+    .passport-main strong,
+    .passport-main b {
+        font-size: 16px;
+    }
+
+    body[data-skin="stage"] .passport-main b {
+        font-size: 22px;
+    }
+
+    .turn-box {
+        min-width: 0;
+        padding: 8px 12px;
+    }
+
+    .log-table {
+        width: calc(100% - 16px);
+        margin: 10px 8px 0;
+        font-size: 13px;
+    }
+
+    .log-table th:nth-child(4),
+    .log-table td:nth-child(4),
+    .log-table th:nth-child(5),
+    .log-table td:nth-child(5),
+    .log-table th:nth-child(8),
+    .log-table td:nth-child(8) {
+        display: none;
+    }
+
+    .log-table th,
+    .log-table td {
+        padding: 6px;
+    }
+
+    .thumb-cell {
+        width: 52px;
+    }
+
+    .thumb {
+        width: 44px;
+        height: 30px;
+    }
+
+    .podium {
+        padding: 14px 10px 4px;
+    }
+
+    .result-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .result-actions .btn {
+        min-width: 0;
+    }
+
+    kbd.key {
+        display: none;
+    }
+
+    .keys-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .canvas-box.pop canvas,
+    .type-feedback.wrong {
+        animation: none;
+    }
+
+    .btn,
+    .stub {
+        transition: none;
+    }
+}
+
+/* ---------- 題庫管理連結（編輯題庫、這題有問題） ---------- */
+
+.bank-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--hub-logo-ink);
+    color: var(--hub-logo-paper);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.bank-open kbd {
+    border-color: var(--hub-logo-paper);
+    background: transparent;
+    color: inherit;
+}
+
+.ticket-tags {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+}
+
+.flag-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    padding: 3px 10px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.75;
+}
+
+.flag-open:hover,
+.flag-open:focus-visible {
+    opacity: 1;
+}
+
+.flag-open[hidden] {
+    display: none;
+}
+
+/* 打包版（build_netlify.py 加上 data-standalone，D-150）：題庫管理、用手機作答在打包版沒有作用，藏起來（元素留著給 app.js 抓）。 */
+[data-standalone] [data-hub-only] {
+    display: none !important;
+}

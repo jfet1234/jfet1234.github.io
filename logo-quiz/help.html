@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>猜 Logo 操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="猜 Logo">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>猜 Logo 操作說明</h1>
+            <p class="docs-intro">畫面出現一個 Logo 或一面國旗，猜猜看是什麼。可以自己玩、跟家人輪流玩，也可以分隊搶答、投影到電視上玩。</p>
+
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li>勾選想猜的主題（可以複選）：汽車、名牌精品、國旗、科技／3C、App、速食・飲料、運動品牌、台灣日常、百貨購物、電視台、手搖飲、NBA、棒球（MLB＋中華職棒）、航空公司。</li>
+                    <li>選出題方式、作答方式、玩家模式，輸入玩家或隊伍名稱，設定題數、每題秒數與難度。</li>
+                    <li>按「開始登機」。每題倒數，時間內答對就得分；時間到會直接公布答案。</li>
+                    <li>公布答案時會顯示完整 Logo、中英文名稱與一句小知識，按「下一題」繼續。最後一題答完看結算，這局的每一題整份列出來。</li>
+                </ol>
+            </section>
+
+            <section id="modes" class="doc-section">
+                <h2>出題方式</h2>
+                <ul>
+                    <li><strong>直接看</strong>：完整清楚的 Logo，最簡單，適合小孩。</li>
+                    <li><strong>模糊漸清</strong>：一開始很模糊，隨時間慢慢變清楚。越早答對，剩的秒數越多、分數越高。</li>
+                    <li><strong>局部放大</strong>：只露出 Logo 的一小部分（放大約 4 倍），慢慢拉遠露出全貌。</li>
+                    <li><strong>剪影</strong>：有顏色的地方都變成同一個深色，只留白色的部分，只能看形狀。</li>
+                    <li><strong>隨機混合</strong>：每題隨機用上面四種的其中一種。</li>
+                </ul>
+                <p>很多品牌 Logo 上直接寫著品牌名稱（例如 Jeep、CHANEL），直接看就等於認字。設定頁的「文字 Logo 改局部放大」打開時，這種題目選直接看或剪影會改用局部放大，畫面下方會寫「Logo 上有品牌文字，改用局部放大」；預設關閉，選什麼就出什麼。</p>
+            </section>
+
+            <section id="answers" class="doc-section">
+                <h2>作答方式與玩家</h2>
+                <ul>
+                    <li><strong>四選一</strong>：點選四張票根其中一張，選了就公布。錯誤選項會挑長得像的（國旗看配色和洲別、品牌看同國家）。</li>
+                    <li><strong>打字</strong>：輸入中文、英文或常見別名都算對（例如「賓士」「Benz」「Mercedes」），不分大小寫，英文名稱打錯一個字母也算對。答錯可以一直重試，直到時間到。卡住時可以「看首字」「看字數」，各扣 3 分。</li>
+                    <li><strong>主持人公布</strong>：大家搶答，主持人按「某某答對」或「沒人答對」。</li>
+                    <li><strong>單人</strong>：只有自己，結算會記錄每種題數的最高分。</li>
+                    <li><strong>家人輪流</strong>：四選一、打字時一題輪一個人；主持人公布時大家搶答。最多 6 人。</li>
+                    <li><strong>分隊搶答</strong>：2～6 隊，玩法同家人輪流，只是名稱是隊伍。</li>
+                    <li><strong>大字投影</strong>：設定頁打開後，遊戲畫面改成綜藝棚外觀，左邊是大字計分台、右邊是作答區，適合接電視或投影機。</li>
+                </ul>
+            </section>
+
+
+            <section id="score" class="doc-section">
+                <h2>計分</h2>
+                <ul>
+                    <li>答對得分 = 10 ＋ 剩餘秒數；打字模式每用一次提示扣 3 分，答對最少 1 分。</li>
+                    <li>答錯、跳過、時間到都是 0 分。</li>
+                    <li>答對時護照會蓋上那個主題的印章。</li>
+                </ul>
+            </section>
+
+            <section id="keys" class="doc-section">
+                <h2>快速鍵（有鍵盤時）</h2>
+                <p>按 <kbd>?</kbd> 隨時打開快速鍵一覽（遊戲中會先暫停倒數）。按鈕上也會標出對應的按鍵，手機、平板不顯示。開著注音輸入法也能用。</p>
+                <ul>
+                    <li>設定頁：<kbd>Enter</kbd> 開始登機。</li>
+                    <li>遊戲中：<kbd>P</kbd> 暫停／繼續、<kbd>Q</kbd> 結束這局（確認視窗裡 <kbd>Enter</kbd> 或再按 <kbd>Q</kbd> 結束並結算、<kbd>Esc</kbd> 繼續玩）、<kbd>M</kbd> 音效開關；公布答案後 <kbd>Enter</kbd>、<kbd>空白鍵</kbd> 或 <kbd>→</kbd> 下一題。</li>
+                    <li>四選一：<kbd>A</kbd>～<kbd>D</kbd> 或 <kbd>1</kbd>～<kbd>4</kbd> 選答案。</li>
+                    <li>打字：<kbd>Enter</kbd> 送出、<kbd>↑</kbd> 看首字、<kbd>↓</kbd> 看字數、<kbd>Esc</kbd> 連按兩下跳過。游標在輸入框時字母會打進框裡，要用 P、Q、M 先點一下框外面；在框外按字母或數字會回到輸入框。</li>
+                    <li>主持人公布：<kbd>1</kbd>～<kbd>6</kbd> 第幾位（隊）答對、<kbd>0</kbd> 沒人答對、<kbd>Enter</kbd> 公布答案。</li>
+                    <li>結算：<kbd>Enter</kbd> 或 <kbd>R</kbd> 再玩一次、<kbd>Esc</kbd> 或 <kbd>S</kbd> 回到設定。</li>
+                </ul>
+            </section>
+
+            <section id="data" class="doc-section">
+                <h2>題庫與資料</h2>
+                <ul>
+                    <li>國旗圖片來自開源的 flag-icons（MIT 授權）。品牌 Logo 來自 Simple Icons（CC0）與維基共享資源、維基百科，商標屬於各品牌，只供娛樂使用。</li>
+                    <li>最近出過的 400 題會先避開，題目不夠時才再出。</li>
+                    <li>設定、最近出過的題目與單人最高分存在這台電腦的瀏覽器（localStorage <code>logo_quiz_v1</code>），進行中的局不會保存。</li>
+                </ul>
+            </section>
+        </main>
+    </body>
+</html>

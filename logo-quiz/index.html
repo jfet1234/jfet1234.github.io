@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#1a3045">
+        <title>猜 Logo</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="data.js" defer></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="猜 Logo">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup" data-skin="airport">
+        <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7M12 17v.2"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M8 5v14l11-7Z"/></symbol>
+            <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+            <symbol id="i-skip" viewBox="0 0 24 24"><path d="m6 5 8 7-8 7M18 5v14"/></symbol>
+            <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+            <symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.5 21 12 17l-1-5-7.5 2.5V12L11 8.5V4.5a1.5 1.5 0 0 1 3 0v4L21.5 12v2.5L14 12l-1 5 1.5 4Z"/></symbol>
+            <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+            <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+            <symbol id="i-flag" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.2"/></symbol>
+            <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+            <symbol id="i-star" viewBox="0 0 24 24"><path class="fill" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+        </svg>
+
+        <!-- 翻牌看板：設定、遊戲、結算共用 -->
+        <header class="flapboard" aria-label="看板">
+            <div class="flap" id="flap-0"><span>猜 Logo 報到櫃台</span></div>
+            <div class="flap" id="flap-1"><span></span></div>
+            <div class="flap" id="flap-2"><span></span></div>
+            <div class="flap" id="flap-3"><span></span></div>
+        </header>
+
+        <!-- 設定 -->
+        <main id="setup" class="setup">
+            <section class="pass setup-pass" aria-labelledby="setup-title">
+                <header class="pass-head">
+                    <div>
+                        <h1 id="setup-title">選好旅程，開始登機</h1>
+                        <p>畫面出現 Logo 或國旗，猜猜看是什麼。</p>
+                    </div>
+                    <nav class="head-links" aria-label="頁面連結">
+                        <a href="help.html"><svg class="icon"><use href="#i-help"/></svg>說明</a>
+                        <button class="keys-open" type="button" data-keys-open><kbd>?</kbd>快速鍵</button>
+                        <button id="bank-button" class="bank-open" type="button" data-hub-only title="到題庫管理改中文名、別名、難度或停用題目（新分頁）；改完存檔後重新整理這一頁就會用新題目"><svg class="icon"><use href="#i-list"/></svg>編輯題庫<kbd class="key">E</kbd></button>
+                    </nav>
+                </header>
+
+                <div class="setup-grid">
+                    <fieldset class="field field-cats">
+                        <legend>想猜哪些主題？<small>可複選</small></legend>
+                        <div id="cat-list" class="cat-list"></div>
+                    </fieldset>
+                    <fieldset class="field field-mode">
+                        <legend>出題方式</legend>
+                        <div id="mode-list" class="radio-list"></div>
+                    </fieldset>
+                    <fieldset class="field field-answer">
+                        <legend>作答方式</legend>
+                        <div id="answer-list" class="radio-list"></div>
+                        <!-- 手機連線（聚會手機服務 8769）：打開「用手機作答」才出現 -->
+                        <div id="phone-box" class="phone-box" hidden>
+                            <div id="phone-ready" class="phone-ready" hidden>
+                                <button id="qr-button" class="qr-mini" type="button" title="放大 QR code" aria-label="放大 QR code"><span id="qr-box" class="qr-art"></span></button>
+                                <div class="phone-text">
+                                    <strong id="joined-count">已加入 0 支手機</strong>
+                                    <small>手機掃 QR code，點自己的名字或輸入名字加入</small>
+                                </div>
+                            </div>
+                            <div id="phone-off" class="phone-off" hidden>
+                                <button id="party-launch" class="btn btn-soft" type="button"><svg class="icon"><use href="#i-phone"/></svg>啟動手機連線</button>
+                                <small id="party-message" class="party-message" role="alert">設定會一起帶到聚會手機服務的畫面</small>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="field field-players">
+                        <legend>玩家模式</legend>
+                        <div id="player-mode-list" class="segment"></div>
+                    </fieldset>
+                    <fieldset class="field field-names">
+                        <legend><span id="names-label">玩家名單</span><small id="names-note"></small></legend>
+                        <div id="name-list" class="name-list"></div>
+                    </fieldset>
+
+                    <div class="field-row">
+                        <label class="pick">
+                            <span>題數</span>
+                            <select id="count-select"></select>
+                        </label>
+                        <label class="pick">
+                            <span>每題秒數</span>
+                            <select id="seconds-select"></select>
+                        </label>
+                        <label class="pick">
+                            <span>難度</span>
+                            <select id="level-select"></select>
+                        </label>
+                        <label class="toggle">
+                            <span>大字投影</span>
+                            <input id="big-toggle" type="checkbox" role="switch">
+                            <i aria-hidden="true"></i>
+                            <em id="big-state">關</em>
+                        </label>
+                        <label class="toggle" title="Logo 上直接寫著品牌名稱時，直接看或剪影會改用局部放大">
+                            <span>文字 Logo 改局部放大</span>
+                            <input id="textzoom-toggle" type="checkbox" role="switch">
+                            <i aria-hidden="true"></i>
+                            <em id="textzoom-state">關</em>
+                        </label>
+                        <label class="toggle" data-hub-only title="大家同時用自己的手機作答；主持人公布時手機變成搶答鈕">
+                            <span>用手機作答</span>
+                            <input id="phone-toggle" type="checkbox" role="switch">
+                            <i aria-hidden="true"></i>
+                            <em id="phone-state">關</em>
+                        </label>
+                        <label class="toggle">
+                            <span>音效</span>
+                            <input id="sound-toggle" type="checkbox" role="switch">
+                            <i aria-hidden="true"></i>
+                            <em id="sound-state">開</em>
+                        </label>
+                    </div>
+                </div>
+
+                <footer class="setup-foot">
+                    <p class="rules">答對得分 = 10 ＋ 剩餘秒數・打字提示每次 −3 分・答錯或時間到 0 分<br><span id="pool-note"></span></p>
+                    <button id="start" class="btn btn-go" type="button"><svg class="icon"><use href="#i-plane"/></svg>開始登機<kbd class="key">Enter</kbd></button>
+                </footer>
+            </section>
+        </main>
+
+        <!-- 遊戲 -->
+        <main id="game" class="game" hidden>
+            <section class="pass ticket" aria-labelledby="ticket-title">
+                <header class="pass-head">
+                    <div>
+                        <small id="ticket-kicker">登機證</small>
+                        <h2 id="ticket-title">猜猜看這個 Logo</h2>
+                    </div>
+                    <div class="ticket-tags">
+                        <button id="flag-button" class="flag-open" type="button" title="這題有問題：到題庫管理改或停用這一題（新分頁，遊戲會先暫停）" aria-label="這題有問題：到題庫管理改或停用這一題（新分頁，遊戲會先暫停）" hidden><svg class="icon"><use href="#i-flag"/></svg>這題有問題</button>
+                        <span id="ticket-badge" class="badge"></span>
+                    </div>
+                </header>
+                <div class="ticket-body">
+                    <div class="gate">
+                        <small>登機門</small>
+                        <strong id="gate-no">01</strong>
+                        <small class="gate-cat" id="gate-cat"></small>
+                    </div>
+                    <div class="screen">
+                        <div class="countdown" id="countdown" aria-hidden="true"><b id="countdown-num">20</b><small>秒</small></div>
+                        <div id="canvas-box" class="canvas-box">
+                            <canvas id="logo-canvas" aria-label="題目圖片"></canvas>
+                            <div id="pause-cover" class="pause-cover" hidden><svg class="icon"><use href="#i-pause"/></svg>暫停中</div>
+                        </div>
+                        <div class="reveal-meter" id="reveal-meter"><i id="reveal-fill"></i></div>
+                        <p id="ticket-caption" class="caption"></p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="answer-pane" aria-live="polite">
+                <!-- 四選一 -->
+                <div id="pane-choice" class="pane" hidden>
+                    <h3 class="pane-title">選一張登機證票根</h3>
+                    <div id="choice-list" class="stub-list"></div>
+                </div>
+
+                <!-- 打字 -->
+                <form id="pane-type" class="pane pass type-card" hidden autocomplete="off">
+                    <header class="pass-head">
+                        <h3>輸入目的地</h3>
+                        <span class="type-stat">得分 <b id="type-score">0</b>　連對 <b id="type-streak">0</b></span>
+                    </header>
+                    <div class="type-body">
+                        <label for="type-input" class="type-label">你的答案<small>中文、英文或常見別名都可以</small></label>
+                        <input id="type-input" type="text" enterkeyhint="send" spellcheck="false">
+                        <p id="type-feedback" class="type-feedback"></p>
+                        <div class="type-actions">
+                            <button id="hint-first" class="btn btn-soft" type="button">看首字 −3<kbd class="key">↑</kbd></button>
+                            <button id="hint-length" class="btn btn-soft" type="button">看字數 −3<kbd class="key">↓</kbd></button>
+                            <button id="type-skip" class="btn btn-quiet" type="button">跳過<kbd class="key">Esc</kbd></button>
+                            <button id="type-submit" class="btn btn-go" type="submit">送出<kbd class="key">Enter</kbd></button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- 主持人公布 -->
+                <div id="pane-host" class="pane pass host-card" hidden>
+                    <header class="pass-head"><h3>主持人判定</h3><small id="host-tip">誰先答對就按誰</small></header>
+                    <ol id="buzz-list" class="buzz-list" hidden></ol>
+                    <div id="host-list" class="host-list"></div>
+                    <div class="host-extra">
+                        <button id="host-none" class="btn btn-quiet" type="button">沒人答對<kbd class="key">0</kbd></button>
+                        <button id="host-reveal" class="btn btn-gold" type="button">公布答案<kbd class="key">Enter</kbd></button>
+                    </div>
+                </div>
+
+                <!-- 手機同時作答：大螢幕只顯示誰送出了，看不到內容 -->
+                <div id="pane-phone" class="pane pass phone-card" hidden>
+                    <header class="pass-head">
+                        <h3 id="phone-title">大家用手機作答</h3>
+                        <small id="phone-count">已送出 0／0</small>
+                    </header>
+                    <ol id="phone-options" class="phone-options" hidden></ol>
+                    <ul id="phone-list" class="phone-list"></ul>
+                    <div class="phone-extra">
+                        <button id="phone-reveal" class="btn btn-gold" type="button">公布答案<kbd class="key">Enter</kbd></button>
+                    </div>
+                </div>
+
+                <!-- 公布答案 -->
+                <div id="pane-reveal" class="pane pass reveal-card" hidden>
+                    <header class="pass-head">
+                        <h3 id="reveal-title">已登機！</h3>
+                        <span id="reveal-mark" class="reveal-mark"><svg class="icon"><use href="#i-check"/></svg></span>
+                    </header>
+                    <div class="reveal-body">
+                        <p id="reveal-who" class="reveal-who"></p>
+                        <p id="reveal-points" class="reveal-points"></p>
+                        <p id="reveal-change" class="reveal-change"></p>
+                        <ul id="reveal-rows" class="reveal-rows" hidden></ul>
+                        <p id="reveal-names" class="reveal-names"></p>
+                        <p id="reveal-note" class="reveal-note"></p>
+                        <button id="next" class="btn btn-go" type="button">下一題<svg class="icon"><use href="#i-next"/></svg></button>
+                    </div>
+                </div>
+
+                <div class="game-tools">
+                    <button id="pause" class="btn btn-tool" type="button"><svg class="icon"><use href="#i-pause"/></svg><span>暫停</span><kbd class="key">P</kbd></button>
+                    <button id="quit" class="btn btn-tool" type="button"><svg class="icon"><use href="#i-stop"/></svg><span>結束</span><kbd class="key">Q</kbd></button>
+                    <button id="sound" class="btn btn-tool" type="button" aria-pressed="true"><svg class="icon"><use href="#i-sound"/></svg><span>音效</span><kbd class="key">M</kbd></button>
+                </div>
+            </section>
+
+            <section class="passports" aria-label="玩家分數">
+                <div class="passports-title">
+                    <strong id="passports-heading">家庭旅客</strong>
+                    <small>收集到的主題印章</small>
+                </div>
+                <div id="passport-list" class="passport-list"></div>
+                <div class="turn-box">
+                    <small id="turn-line">輪到小安選答案</small>
+                    <strong id="turn-cheer">全家一起猜！</strong>
+                </div>
+            </section>
+        </main>
+
+        <!-- 結算 -->
+        <main id="result" class="result" hidden>
+            <section class="pass result-pass" aria-labelledby="result-title">
+                <header class="pass-head">
+                    <div>
+                        <h2 id="result-title">本次旅程結算</h2>
+                        <p id="result-sub"></p>
+                    </div>
+                </header>
+                <div id="podium" class="podium"></div>
+                <table class="log-table">
+                    <thead>
+                        <tr><th>題</th><th>圖</th><th>答案</th><th>主題</th><th>出題方式</th><th>誰答</th><th>結果</th><th>剩餘</th><th>得分</th></tr>
+                    </thead>
+                    <tbody id="log-body"></tbody>
+                </table>
+                <footer class="result-foot">
+                    <p id="result-total"></p>
+                    <div class="result-actions">
+                        <button id="again" class="btn btn-go" type="button">再玩一次<kbd class="key">Enter</kbd></button>
+                        <button id="to-setup" class="btn btn-line" type="button">回到設定<kbd class="key">Esc</kbd></button>
+                    </div>
+                </footer>
+            </section>
+        </main>
+
+        <dialog id="quit-dialog" class="dialog">
+            <form method="dialog">
+                <h3>結束這一局？</h3>
+                <p>已經答完的題目會直接結算。</p>
+                <div class="dialog-actions">
+                    <button value="cancel" class="btn btn-line">繼續玩<kbd class="key">Esc</kbd></button>
+                    <button value="end" class="btn btn-go">結束並結算<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="proxy-dialog" class="dialog proxy-dialog" aria-labelledby="proxy-title">
+            <h3 id="proxy-title">主持人代答</h3>
+            <p id="proxy-note">沒有手機的人說出答案，主持人替他輸入。</p>
+            <div id="proxy-choices" class="proxy-choices"></div>
+            <form id="proxy-form" class="proxy-form" autocomplete="off">
+                <input id="proxy-input" type="text" spellcheck="false" aria-label="代答的答案" enterkeyhint="send">
+                <button class="btn btn-go" type="submit">送出</button>
+            </form>
+            <p id="proxy-feedback" class="type-feedback"></p>
+            <div class="dialog-actions">
+                <button id="proxy-skip" class="btn btn-quiet" type="button">放棄這題</button>
+                <button id="proxy-close" class="btn btn-line" type="button">關閉<kbd class="key">Esc</kbd></button>
+            </div>
+        </dialog>
+        <dialog id="qr-dialog" class="dialog qr-dialog" aria-labelledby="qr-title">
+            <h3 id="qr-title">手機掃這個 QR code 加入</h3>
+            <div id="qr-big" class="qr-big"></div>
+            <p id="qr-url" class="qr-url"></p>
+            <form method="dialog" class="dialog-actions">
+                <button class="btn btn-go">關閉<kbd class="key">Esc</kbd></button>
+            </form>
+        </dialog>
+        <p id="toast" class="toast" role="status" hidden></p>
+        <dialog id="keys-dialog" class="dialog keys-dialog" aria-labelledby="keys-title">
+            <h3 id="keys-title">快速鍵</h3>
+            <div class="keys-grid">
+                <section>
+                    <h4>設定與結算</h4>
+                    <p><kbd>Enter</kbd> 開始登機／再玩一次</p>
+                    <p><kbd>R</kbd> 再玩一次</p>
+                    <p><kbd>Esc</kbd> 或 <kbd>S</kbd> 結算後回到設定</p>
+                </section>
+                <section>
+                    <h4>遊戲中</h4>
+                    <p><kbd>P</kbd> 暫停／繼續</p>
+                    <p><kbd>Q</kbd> 結束這局（再按 <kbd>Enter</kbd> 或 <kbd>Q</kbd> 結算、<kbd>Esc</kbd> 繼續玩）</p>
+                    <p><kbd>M</kbd> 音效開關</p>
+                    <p><kbd>Enter</kbd>、<kbd>空白鍵</kbd> 或 <kbd>→</kbd> 公布答案後下一題</p>
+                </section>
+                <section>
+                    <h4>四選一</h4>
+                    <p><kbd>A</kbd>～<kbd>D</kbd> 或 <kbd>1</kbd>～<kbd>4</kbd> 選答案</p>
+                </section>
+                <section>
+                    <h4>打字</h4>
+                    <p><kbd>Enter</kbd> 送出</p>
+                    <p><kbd>↑</kbd> 看首字、<kbd>↓</kbd> 看字數（各 −3 分）</p>
+                    <p><kbd>Esc</kbd> 連按兩下跳過</p>
+                    <p>游標在輸入框時字母會打進框裡；要用 P、Q、M 先點一下框外面，再按字母就會回到輸入框。</p>
+                </section>
+                <section>
+                    <h4>主持人公布</h4>
+                    <p><kbd>1</kbd>～<kbd>6</kbd> 第幾位（隊）答對</p>
+                    <p><kbd>0</kbd> 沒人答對、<kbd>Enter</kbd> 公布答案</p>
+                </section>
+                <section data-hub-only>
+                    <h4>用手機作答</h4>
+                    <p>四選一、打字：<kbd>Enter</kbd> 提早公布答案</p>
+                </section>
+                <section>
+                    <h4>其他</h4>
+                    <p><kbd>?</kbd> 打開／關閉這個一覽（遊戲中會先暫停）</p>
+                    <p>開著注音輸入法也可以用。</p>
+                </section>
+            </div>
+            <form method="dialog" class="dialog-actions">
+                <button class="btn btn-go">知道了<kbd class="key">Esc</kbd></button>
+            </form>
+        </dialog>
+    </body>
+</html>
