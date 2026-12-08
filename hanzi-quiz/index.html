@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>字字千金</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="pad.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="字字千金">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup">
+        <main id="setup" class="setup">
+            <!-- 版型的底板（控制台金框、三步驟第三欄的卡片、海報與設定面板），只是裝飾。 -->
+            <div class="setup-frame" aria-hidden="true"></div>
+            <div class="setup-poster" aria-hidden="true">
+                <span class="poster-coin poster-coin-1"></span>
+                <span class="poster-coin poster-coin-2"></span>
+                <span class="poster-coin poster-coin-3"></span>
+                <span class="poster-brush"></span>
+            </div>
+
+            <header class="setup-head">
+                <div class="brand-block">
+                    <h1>字字千金</h1>
+                    <p class="lead">中文字分隊對抗賽：輪流答題拿金幣，答錯開放搶答，最後一輪是加倍的千金題。</p>
+                </div>
+                <div class="head-actions">
+                    <div class="layout-switch">
+                        <span id="layout-title" class="layout-title">版型</span>
+                        <div id="layout-list" class="segmented segmented-small" role="radiogroup" aria-labelledby="layout-title"></div>
+                    </div>
+                    <a class="ghost" href="help.html">說明</a>
+                    <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+                </div>
+            </header>
+
+            <div id="setup-tabs" class="setup-tabs" role="tablist" aria-label="設定分頁">
+                <button id="tab-types" type="button" role="tab" data-tab="types" aria-controls="types-panel">題型</button>
+                <button id="tab-teams" type="button" role="tab" data-tab="teams" aria-controls="teams-panel">隊伍</button>
+                <button id="tab-rules" type="button" role="tab" data-tab="rules" aria-controls="rules-panel">規則</button>
+            </div>
+            <dl id="setup-summary" class="setup-summary" aria-label="目前設定"></dl>
+
+            <section id="types-panel" class="panel panel-types" data-tab="types" aria-labelledby="types-title">
+                <p class="step"><span>一</span>選題型</p>
+                <div class="panel-head">
+                    <h2 id="types-title">題型<small>（可複選）</small></h2>
+                    <button id="all-types" class="link-button" type="button">全選</button>
+                </div>
+                <div id="type-list" class="type-list"></div>
+            </section>
+
+            <section id="teams-panel" class="panel panel-teams" data-tab="teams" aria-labelledby="teams-title">
+                <p class="step"><span>二</span>排隊伍</p>
+                <div class="panel-head">
+                    <h2 id="teams-title">隊伍與難度</h2>
+                    <div id="team-count" class="segmented segmented-small" role="radiogroup" aria-label="隊伍數"></div>
+                </div>
+                <ol id="team-list" class="team-list"></ol>
+                <div id="party-level" class="party-level" hidden>
+                    <h2 id="party-level-title">難度（全場同一個）</h2>
+                    <div id="party-level-list" class="segmented segmented-small" role="radiogroup" aria-labelledby="party-level-title"></div>
+                </div>
+                <p id="pool-info" class="muted small" aria-live="polite"></p>
+            </section>
+
+            <section id="rules-panel" class="panel panel-rounds" data-tab="rules" aria-label="題數與時間">
+                <p class="step"><span>三</span>定規則</p>
+                <div class="field">
+                    <h2 id="rounds-title">每隊幾題</h2>
+                    <div id="round-list" class="segmented segmented-small" role="radiogroup" aria-labelledby="rounds-title"></div>
+                </div>
+                <div class="field">
+                    <h2 id="seconds-title">每題時間</h2>
+                    <div id="seconds-list" class="segmented segmented-small" role="radiogroup" aria-labelledby="seconds-title"></div>
+                </div>
+            </section>
+
+            <section class="panel panel-rules" data-tab="rules" aria-labelledby="rules-title">
+                <h2 id="rules-title">規則</h2>
+                <div class="rules">
+                    <label id="steal-switch" class="switch"><input id="steal-toggle" type="checkbox" role="switch"> 答錯或時間到，開放其他隊搶答</label>
+                    <label class="switch"><input id="double-toggle" type="checkbox" role="switch"> <span id="double-text">最後一輪「千金題」分數加倍</span></label>
+                    <label class="switch"><input id="sound-toggle" type="checkbox" role="switch"> 音效</label>
+                </div>
+                <p id="rules-note" class="muted small">各隊難度不同也能一起玩，答對都是 100 金幣；每隊整場一次提示或刪去法。</p>
+            </section>
+
+            <section id="answer-modes" class="panel panel-modes" data-tab="rules" aria-labelledby="modes-title">
+                <h2 id="modes-title">作答方式</h2>
+                <div id="link-mode" class="link-mode">
+                    <h3 id="link-mode-title">字字珠璣怎麼答</h3>
+                    <div id="link-mode-list" class="segmented segmented-small" role="radiogroup" aria-labelledby="link-mode-title"></div>
+                </div>
+                <div id="four-mode" class="link-mode">
+                    <h3 id="four-mode-title">四說新語怎麼答</h3>
+                    <div id="four-mode-list" class="segmented segmented-small" role="radiogroup" aria-labelledby="four-mode-title"></div>
+                </div>
+            </section>
+
+            <section class="panel panel-phone" data-tab="rules" aria-labelledby="phone-title">
+                <h2 id="phone-title">手機作答</h2>
+                <div id="phone-mode" class="phone-mode" hidden>
+                    <label class="switch"><input id="phone-toggle" type="checkbox" role="switch"> 用手機作答（每題所有隊伍同時作答）</label>
+                    <button id="phone-qr-button" class="secondary-button phone-qr-button" type="button">手機加入</button>
+                    <span id="phone-online" class="muted small phone-online"></span>
+                </div>
+                <p id="phone-off" class="phone-off phone-start"><button id="phone-start" class="secondary-button" type="button">啟動手機作答</button><span class="muted small">讓各隊掃 QR code 用手機作答</span><span id="phone-start-message" class="small phone-start-message" role="alert"></span></p>
+            </section>
+
+            <div class="start-bar">
+                <p class="keys">
+                    <span><kbd>Enter</kbd> 開始比賽</span>
+                    <span><kbd>空白鍵</kbd> 出題／下一題</span>
+                    <span><kbd>1</kbd>～<kbd>4</kbd> 或 <kbd>A</kbd>～<kbd>D</kbd> 選答案</span>
+                    <span><kbd>H</kbd> 提示</span>
+                    <span><kbd>?</kbd> 看全部快速鍵</span>
+                </p>
+                <button id="start-button" class="start-button" type="button">開始比賽<span aria-hidden="true"> →</span></button>
+            </div>
+        </main>
+
+        <section id="play" class="play stage-bg" aria-label="比賽中" hidden>
+            <div class="play-bar">
+                <span class="play-brand">字字千金</span>
+                <span id="play-round" class="play-round"></span>
+                <span id="play-final" class="final-badge" hidden>★ 千金題 ×2</span>
+            </div>
+
+            <div class="play-top">
+                <ol id="scoreboard" class="scoreboard" aria-label="各隊金幣"></ol>
+                <div class="ring" aria-hidden="false">
+                    <svg viewBox="0 0 80 80" aria-hidden="true">
+                        <circle class="ring-track" cx="40" cy="40" r="34"></circle>
+                        <circle id="ring-arc" class="ring-arc" cx="40" cy="40" r="34"></circle>
+                    </svg>
+                    <span id="play-timer" class="play-timer" role="timer" aria-label="剩餘秒數"></span>
+                </div>
+            </div>
+
+            <div id="stage" class="board">
+                <div id="ready" class="ready">
+                    <p id="ready-team" class="ready-team"></p>
+                    <p id="ready-level" class="ready-level"></p>
+                    <p class="ready-points"><small>答對可得</small><span><strong id="ready-points"></strong> 金幣</span></p>
+                    <button id="ready-button" class="start-button ready-button" type="button"><kbd>空白鍵</kbd> 出題</button>
+                </div>
+
+                <div id="card" class="card" hidden>
+                    <div class="card-tags">
+                        <span id="card-type" class="tag"></span>
+                        <span id="card-level" class="tag tag-soft"></span>
+                        <span id="card-turn" class="tag tag-turn"></span>
+                        <button id="report-button" class="tag-report" type="button" title="這題有問題：到題庫管理改或停用（新分頁）" aria-label="這題有問題：到題庫管理改或停用（新分頁）" hidden>這題有問題</button>
+                    </div>
+                    <p id="card-ask" class="card-ask"></p>
+                    <div id="prompt" class="prompt" aria-live="polite"></div>
+                    <div id="choices" class="choices"></div>
+                    <div id="wall" class="wall" hidden>
+                        <p id="wall-answer" class="wall-answer"></p>
+                        <ol id="wall-teams" class="wall-teams"></ol>
+                    </div>
+                    <div id="open" class="open-answer" hidden>
+                        <p id="open-tip" class="open-tip"></p>
+                        <p id="open-hint" class="write-hint" hidden></p>
+                        <button id="open-done" class="start-button open-done" type="button"><kbd>空白鍵</kbd> 公布答案</button>
+                    </div>
+                    <div id="write" class="write" hidden>
+                        <div class="write-info">
+                            <p id="write-sentence" class="write-sentence"></p>
+                            <p id="write-tip" class="write-tip"></p>
+                            <p id="write-hint" class="write-hint" hidden></p>
+                            <button id="write-done" class="start-button write-done" type="button"><kbd>空白鍵</kbd> 寫好了，公布答案</button>
+                        </div>
+                        <div id="write-pad" class="write-pad" hidden>
+                            <canvas id="write-canvas" class="write-canvas" aria-label="手寫板：用滑鼠或手指寫字"></canvas>
+                            <button id="write-clear" class="write-clear" type="button">清除重寫</button>
+                        </div>
+                        <div id="write-answer" class="write-answer" hidden>
+                            <span id="write-char" class="write-char"></span>
+                            <a id="write-stroke" class="write-stroke" target="_blank" rel="noopener">看教育部筆順</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="steal" class="steal" hidden>
+                    <p id="steal-title" class="steal-title"></p>
+                    <div class="steal-row">
+                        <div id="steal-teams" class="steal-teams"></div>
+                        <button id="steal-none" class="secondary-button" type="button"><kbd>N</kbd> 沒有人搶答，公布答案</button>
+                    </div>
+                </div>
+
+                <div id="party" class="steal party" hidden>
+                    <p id="party-title" class="steal-title"></p>
+                    <div class="steal-row">
+                        <button id="party-reveal" class="judge-button" type="button"><kbd>空白鍵</kbd> 公布答案</button>
+                    </div>
+                </div>
+
+                <div id="judge" class="steal" hidden>
+                    <p id="judge-title" class="steal-title"></p>
+                    <div class="steal-row">
+                        <button id="judge-right" class="judge-button" type="button"><kbd>Y</kbd> 寫對了</button>
+                        <button id="judge-wrong" class="secondary-button" type="button"><kbd>N</kbd> 寫錯了</button>
+                        <span id="judge-score" class="judge-score" hidden></span>
+                        <button id="judge-confirm" class="judge-button" type="button" hidden><kbd>Enter</kbd> 確定計分</button>
+                    </div>
+                </div>
+
+                <div id="feedback" class="feedback" hidden>
+                    <div class="feedback-text">
+                        <p id="feedback-result" class="feedback-result"></p>
+                        <p id="feedback-solution" class="feedback-solution"></p>
+                        <p id="feedback-note" class="feedback-note"></p>
+                    </div>
+                    <button id="next-button" class="start-button" type="button"><kbd>空白鍵</kbd> <span id="next-label">下一題</span></button>
+                </div>
+
+                <div id="paused" class="overlay" hidden>
+                    <p class="overlay-title">暫停中</p>
+                    <p>題目先藏起來了</p>
+                    <button id="resume-button" class="start-button" type="button"><kbd>P</kbd> 繼續</button>
+                </div>
+            </div>
+
+            <div class="play-tools">
+                <button id="hint-button" class="stage-button" type="button" data-key="H">刪去法</button>
+                <button id="pause-button" class="stage-button" type="button" data-key="P">暫停</button>
+                <button id="play-qr-button" class="stage-button" type="button" data-key="J" hidden>手機加入</button>
+                <button id="quit-button" class="stage-button" type="button" data-key="Q">結束比賽</button>
+                <button id="keys-button" class="stage-button" type="button" data-key="?">快速鍵</button>
+            </div>
+        </section>
+
+        <section id="result" class="result stage-bg" aria-labelledby="result-title" hidden>
+            <div class="result-head">
+                <h2 id="result-title" class="result-title">比賽結束</h2>
+                <p id="result-summary" class="result-summary"></p>
+            </div>
+            <ol id="stand" class="stand" aria-hidden="true"></ol>
+            <div class="result-body">
+                <section class="result-panel" aria-label="完整名次">
+                    <h3>完整名次</h3>
+                    <ol id="podium" class="podium"></ol>
+                </section>
+                <details class="result-panel history">
+                    <summary>這一局的題目與答案</summary>
+                    <ol id="history-list" class="history-list"></ol>
+                </details>
+            </div>
+            <div class="result-actions">
+                <button id="setup-button" class="secondary-button" type="button"><kbd>Esc</kbd> 回設定</button>
+                <button id="again-button" class="start-button" type="button"><kbd>Enter</kbd> 再比一局</button>
+            </div>
+        </section>
+
+        <div id="keys-dialog" class="phone-dialog keys-dialog" role="dialog" aria-modal="true" aria-labelledby="keys-dialog-title" hidden>
+            <div class="phone-dialog-box keys-box">
+                <h2 id="keys-dialog-title">快速鍵</h2>
+                <div class="keys-grid">
+                    <section>
+                        <h3>流程</h3>
+                        <dl>
+                            <dt><kbd>Enter</kbd></dt><dd>設定頁：開始比賽</dd>
+                            <dt><kbd>空白鍵</kbd> <kbd>Enter</kbd></dt><dd>出題、公布答案、下一題</dd>
+                            <dt><kbd>P</kbd> <kbd>Esc</kbd></dt><dd>暫停／繼續</dd>
+                            <dt><kbd>Q</kbd></dt><dd>結束比賽</dd>
+                            <dt><kbd>Enter</kbd> <kbd>R</kbd></dt><dd>結算：再比一局</dd>
+                            <dt><kbd>Esc</kbd> <kbd>S</kbd></dt><dd>結算：回設定</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>作答與判定</h3>
+                        <dl>
+                            <dt><kbd>1</kbd>～<kbd>4</kbd> <kbd>A</kbd>～<kbd>D</kbd></dt><dd>選答案</dd>
+                            <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>錯字題：移到字上，再按 Enter</dd>
+                            <dt><kbd>H</kbd></dt><dd>提示／刪去法（每隊一次）</dd>
+                            <dt><kbd>Y</kbd> <kbd>N</kbd></dt><dd>主持人判定答對／答錯</dd>
+                            <dt><kbd>1</kbd>～<kbd>4</kbd> <kbd>N</kbd></dt><dd>搶答：選隊伍／沒有人搶答</dd>
+                            <dt><kbd>C</kbd></dt><dd>自己玩：清除手寫格</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>題型</h3>
+                        <dl>
+                            <dt>成語填字</dt><dd>方向鍵換格、刪除鍵退回、Enter 公布</dd>
+                            <dt>舉一反三</dt><dd><kbd>1</kbd>～<kbd>3</kbd> 切換每列對錯、Enter 確定</dd>
+                            <dt>四說新語</dt><dd>點字作答：方向鍵移動、空白鍵點字、刪除鍵取消上一個</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>其他</h3>
+                        <dl>
+                            <dt><kbd>M</kbd></dt><dd>開關音效</dd>
+                            <dt><kbd>?</kbd></dt><dd>打開／關掉這個說明</dd>
+                        </dl>
+                    </section>
+                </div>
+                <button id="keys-dialog-close" class="start-button" type="button">好了</button>
+            </div>
+        </div>
+
+        <div id="phone-dialog" class="phone-dialog" role="dialog" aria-modal="true" aria-labelledby="phone-dialog-title" hidden>
+            <div class="phone-dialog-box">
+                <h2 id="phone-dialog-title">用手機掃描加入</h2>
+                <p class="phone-dialog-note">手機要和這台電腦連同一個 Wi-Fi。一隊用一支手機，掃描後選自己是哪一隊。</p>
+                <div id="phone-qr" class="phone-qr"></div>
+                <p id="phone-url" class="phone-url"></p>
+                <ul id="phone-teams" class="phone-teams"></ul>
+                <button id="phone-dialog-close" class="start-button" type="button">好了</button>
+            </div>
+        </div>
+
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>字字千金操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="字字千金">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始比賽</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>字字千金操作說明</h1>
+            <p class="docs-intro">中文字分隊對抗賽，玩法參考電視上的國語文益智節目。用電腦或電視出題，大家一起看畫面搶答。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li>選題型（可以多選）、隊伍數（自己玩或 2～4 隊）、每隊的難度、每隊幾題、每題幾秒。設定頁右上的「版型」可以換成控制台、三步驟或海報三種排法，選的內容都一樣，會記住你習慣的那一種（手機上只有一種排法）。</li>
+                    <li>按「開始比賽」。畫面先顯示「輪到哪一隊」，準備好再按「出題」（空白鍵），倒數才開始。</li>
+                    <li>作答的隊伍說出答案，主持人點選；答對加金幣，畫面會公布正確答案與說明。</li>
+                    <li>答錯或時間到，可以讓其他隊搶答（按隊伍的數字鍵）；沒人要搶就按「沒有人搶答，公布答案」。</li>
+                    <li>各隊輪流，題目答完就看結果；也可以隨時按「結束比賽」提早結算。</li>
+                    <li>提筆寫字題：輪到的隊在紙上寫，寫好按「寫好了，公布答案」，主持人對照標準字按「寫對了」或「寫錯了」。這種題不開放搶答。</li>
+                    <li>去無成字題：輪到的隊寫在紙上或說出答案，按「公布答案」，主持人按「答對了」或「答錯了」。這種題也不開放搶答。</li>
+                    <li>四說新語題預設也是寫或說出答案、主持人判定；設定改成「點字作答」時，直接在畫面上依序點四個字。</li>
+                </ol>
+            </section>
+            <section id="types" class="doc-section">
+                <h2>十三種題型</h2>
+                <ul>
+                    <li><strong>錯別字挑錯</strong>：一句話裡有一個錯字，直接點那個字。公布時錯字上方會標出正確的字。</li>
+                    <li><strong>字音</strong>：詞語裡標出來的字怎麼念，四個注音選一個。多半是破音字和常念錯的字。</li>
+                    <li><strong>成語填空</strong>：成語缺一個字，從四個同音或形近的字裡選，公布時附上意思。</li>
+                    <li><strong>看注音／解釋猜詞</strong>：簡單題看注音選正確的寫法，中等題看解釋選成語，困難題看注音選不常見的詞。</li>
+                    <li><strong>部首</strong>：這個字的部首是什麼。依教育部部首，例如「氵」算水部、「問」是口部不是門部。</li>
+                    <li><strong>猜字謎</strong>：看謎面猜一個字，例如「一口咬掉牛尾巴」是「告」，公布時附上解說。</li>
+                    <li><strong>相反詞</strong>：選出意思相反的詞，例如「勤勞」的相反詞是「懶惰」。</li>
+                    <li><strong>字字珠璣</strong>：畫面出現 3～4 個提示字，找出能和每個提示字都組成詞的關鍵字，例如「流、水、床、岸」的答案是「河」（河流、河水、河床、河岸）。關鍵字可以在提示字前面或後面。提示字排在九宮格的上下左右，正中間是要找的字。設定裡可以選「四選一」或「只出題」（口頭說答案，公布後主持人判定，不開放搶答；刪去法改成提示二選一）。</li>
+                    <li><strong>成語填字</strong>：幾個四字成語在方格裡縱橫交錯，有的格子給整個字、有的只給部件、有的空白，把格子都填滿。直接在格子裡打字（分隊比賽由主持人幫忙打），公布時自動對答案，依填對幾個成語給分，全對 100 金幣。每題至少 90 秒，提示會顯示更多部件。</li>
+                    <li><strong>舉一反三</strong>：左邊一個注音符號，右邊三列各一個部件，每一列寫出一個字，讀音要有這個注音、字裡要有這個部件，例如ㄐ＋艹→菊、ㄐ＋氵→江、ㄐ＋口→叫。寫在紙上，公布參考答案後主持人一列一列判定；寫對 1 個字 30、2 個 60、3 個 100 金幣。要先準備紙筆，預設不勾選。每題至少 45 秒。</li>
+                    <li><strong>提筆寫字</strong>：看注音和用法，把空格的字真的寫出來，例如「○尬（ㄍㄢ ㄍㄚˋ）」要寫「尷」。分隊比賽寫在紙上（要先準備紙筆，所以預設不勾選）；自己玩時直接寫在畫面上的田字格。公布時顯示標準楷書，附教育部筆順網的連結。每題至少 30 秒。</li>
+                    <li><strong>去無成字</strong>：左邊方框裡有四個會轉動的部件，其中一個用不到。去掉它，把另外三個排列組合成一個字，例如「木、目、心、宀」去掉「宀」是「想」。寫在紙上或說出答案後按「公布答案」，畫面會把多餘的部件劃掉、其他三個合成答案，主持人按「答對了」或「答錯了」。不開放搶答；提示會讓多餘的部件變淡。每題至少 30 秒，難度越高部件轉得越快。</li>
+                    <li><strong>四說新語</strong>：畫面有四句成語，每句挑一個字，合力組出一句新的四字詞語，字的順序可以自己排，例如「有名無實、坐吃山空、炎黃子孫、光明磊落」可以組出「名落孫山」。設定裡可以選「只出題」（寫或說出答案，按「公布答案」後主持人判定，不開放搶答）或「點字作答」（每句點一個字，點的順序就是詞語的順序，點滿四個字自動對答案，答錯可以搶答）。公布時每句被挑的字會亮起來。提示會亮出其中一句要挑的字。每題至少 45 秒。</li>
+                </ul>
+                <p>讀音以教育部《重編國語辭典修訂本》為準。題目和答案由 Claude 整理，如果發現有爭議的題目，請告訴我們修正。</p>
+            </section>
+            <section id="score" class="doc-section">
+                <h2>難度與計分</h2>
+                <ul>
+                    <li>每一隊可以選自己的難度：小朋友選簡單、大人選困難，同一場也能公平地玩。答對一律 100 金幣，難度不影響分數。</li>
+                    <li>搶答時題目不換，搶答答對一樣加分，答錯不扣分；每題只能搶答一次。</li>
+                    <li>最後一輪是「千金題」，答對 200 金幣（設定裡可以關掉）。</li>
+                    <li>每一隊整場有一次「刪去法」：四選一刪掉兩個錯的選項，錯字題只留三個字可以點。搶答的隊伍也可以用自己的刪去法。提筆寫字題沒有選項，改成提示部首（同樣算這一次）。</li>
+                </ul>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>鍵盤操作</h2>
+                <p>任何畫面按 <strong>?</strong> 都會跳出快速鍵一覽（正在作答時會先暫停），比賽畫面下方也有「快速鍵」按鈕。按鈕上的小方框就是它的快速鍵。</p>
+                <ul>
+                    <li>設定頁：<strong>Enter</strong> 開始比賽（游標停在某個按鈕上時，Enter 是按那個按鈕）。</li>
+                    <li><strong>空白鍵、Enter</strong>：出題、公布答案、下一題。</li>
+                    <li><strong>1～4、A～D</strong>：選答案。錯字題用 <strong>←、→</strong> 移到要選的字，再按 Enter。</li>
+                    <li>主持人判定的題目（提筆寫字、去無成字、只出題的字字珠璣和四說新語）：<strong>空白鍵、Enter</strong> 公布答案，<strong>Y</strong> 對了、<strong>N</strong> 錯了。</li>
+                    <li>成語填字：在格子裡打字，<strong>方向鍵</strong> 換格、<strong>刪除鍵</strong> 退回上一格、<strong>Enter</strong> 公布答案。</li>
+                    <li>舉一反三：<strong>空白鍵</strong> 公布答案，<strong>1～3</strong> 切換每一列對錯，<strong>Enter</strong> 確定計分。</li>
+                    <li>四說新語點字作答：<strong>方向鍵</strong> 在字之間移動，<strong>空白鍵、Enter</strong> 點目前的字，<strong>刪除鍵</strong> 取消上一個點的字。</li>
+                    <li><strong>H</strong>：提示或刪去法。<strong>P、Esc</strong>：暫停（題目會藏起來），再按一次繼續。<strong>Q</strong>：結束比賽（會先問一次）。</li>
+                    <li>開放搶答時：<strong>數字鍵</strong>選搶答的隊伍，<strong>N</strong> 沒有人搶答。</li>
+                    <li>自己玩的手寫題：<strong>C</strong> 清除手寫格（舉一反三清除最後寫的那一列）。</li>
+                    <li><strong>M</strong>：開關音效。</li>
+                    <li>結算頁：<strong>Enter、R</strong> 再比一局，<strong>Esc、S</strong> 回設定。</li>
+                </ul>
+                <p>切到別的 App 或分頁時會自動暫停。手機上不顯示快速鍵提示。</p>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>題型、隊伍、難度與規則設定，以及出過的題目都存在這個瀏覽器（localStorage），不會上傳。出過的題目下一局會先避開，同一個難度的題目都出過一輪才重新洗牌。進行中的比賽不保存，重新整理頁面會回到設定畫面。</p>
+            </section>
+        </main>
+    </body>
+</html>
