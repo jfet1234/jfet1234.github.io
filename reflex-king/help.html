@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>一秒反應王操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="反應王">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>一秒反應王操作說明</h1>
+            <p class="docs-intro">聚會反應遊戲。大螢幕先亮起跑燈、顯示「準備…」，隨機 1～4 秒後跳出指令，大家要最快反應。指令出現前就按＝太早按，犯規。</p>
+            <section id="modes" class="doc-section">
+                <h2>兩種玩法</h2>
+                <ul>
+                    <li><strong>現場動作</strong>：不用手機。畫面出現「摸鼻子」「說出一種水果」之類的指令，主持人點最慢或做錯的人扣一顆心。</li>
+                </ul>
+            </section>
+            <section id="live" class="doc-section">
+                <h2>現場動作</h2>
+                <ul>
+                    <li>每人 1～5 顆心（預設 3 顆）。指令出現後，主持人點玩家卡片扣一顆心（或按數字鍵 1～9、0），心沒了出局。</li>
+                    <li><strong>老師說</strong>（預設開，可在「每人幾顆心」旁邊關掉）：約七成指令前面有「老師說：」，照做；沒有「老師說」的指令是陷阱，動了的人扣心。</li>
+                    <li>點錯了按「復原」（Z），可以一直往前復原這個指令裡的扣心。</li>
+                    <li>按「下一個指令」繼續；只剩一人或指令做完就結束。排名看剩幾顆心，出局的人越晚出局越前面。</li>
+                </ul>
+            </section>
+            <section id="controls" class="doc-section">
+                <h2>暫停、結束與總分</h2>
+                <ul>
+                    <li><strong>暫停</strong>：準備中暫停時，這題會重來（重新亮燈）。公布畫面暫停只是蓋住畫面。</li>
+                    <li><strong>結束</strong>：已經公布的題目照算，直接看結算。</li>
+                    <li><strong>總分</strong>：右上角隨時可以看目前排名、答對次數與最快秒數。</li>
+                    <li>結算畫面有前三名頒獎台、其餘名次與整局最快的一次。</li>
+                </ul>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <ul>
+                    <li>設定：<kbd>Enter</kbd> 開始。</li>
+                    <li>遊戲中：<kbd>N</kbd>、<kbd>Enter</kbd>、<kbd>→</kbd> 下一題；<kbd>P</kbd> 暫停／繼續；<kbd>Q</kbd> 結束（再按 <kbd>Enter</kbd> 或 <kbd>Q</kbd> 確定）；<kbd>T</kbd> 總分；<kbd>M</kbd> 音效。</li>
+                    <li>現場動作：<kbd>1</kbd>～<kbd>9</kbd>、<kbd>0</kbd> 第 1～10 位扣心；<kbd>Z</kbd> 復原。</li>
+                    <li>結算：<kbd>R</kbd> 再玩；<kbd>Esc</kbd> 或 <kbd>S</kbd> 回設定。</li>
+                    <li><kbd>?</kbd> 打開快速鍵一覽。開著注音輸入法也可以用。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>模式、題型、題數、心數、玩家名單與音效存在這個瀏覽器（localStorage <code>reflex_v1</code>），不會上傳。進行中的一局不保存。</p>
+            </section>
+        </main>
+    </body>
+</html>

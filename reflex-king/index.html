@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#0c1a3c">
+        <title>一秒反應王</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="bank.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="反應王">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body data-view="setup">
+        <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7M12 17v.2"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M8 5v14l11-7Z"/></symbol>
+            <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+            <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+            <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+            <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+            <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+            <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></symbol>
+            <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+        </svg>
+
+        <header class="topbar">
+            <h1 class="brand">一秒反應王</h1>
+            <nav class="top-links" aria-label="頁面連結">
+                <a href="help.html" class="link-pill"><svg class="icon"><use href="#i-help"/></svg>說明</a>
+                <button class="link-pill" type="button" data-keys-open><kbd>?</kbd>快速鍵</button>
+                <button id="sound" class="link-pill" type="button" aria-pressed="true"><svg class="icon"><use href="#i-sound"/></svg><span>音效</span><kbd class="key">M</kbd></button>
+                <button id="scores-open" class="pill-button pill-cyan" type="button"><svg class="icon"><use href="#i-list"/></svg>總分<kbd class="key">T</kbd></button>
+            </nav>
+        </header>
+
+        <!-- 設定 -->
+        <main id="setup" class="setup">
+            <p class="stage-tag">設定</p>
+            <div class="setup-grid">
+                <section class="frame setup-main" aria-label="遊戲設定">
+                    <div class="frame-inner setup-fields">
+                        <fieldset class="box box-cyan">
+                            <legend>模式</legend>
+                            <div id="mode-list" class="chip-row" role="radiogroup" aria-label="模式"></div>
+                        </fieldset>
+                        <fieldset class="box box-gold">
+                            <legend>題數</legend>
+                            <div id="count-list" class="chip-row" role="radiogroup" aria-label="題數"></div>
+                        </fieldset>
+                        <fieldset id="types-box" class="box box-pink box-wide">
+                            <legend>題型勾選<small>可複選</small></legend>
+                            <div id="type-list" class="check-row"></div>
+                        </fieldset>
+                        <fieldset id="hearts-box" class="box box-pink box-wide" hidden>
+                            <legend>每人幾顆心<small>心沒了出局，最後留下的人贏</small></legend>
+                            <div class="hearts-row">
+                                <div id="heart-list" class="chip-row" role="radiogroup" aria-label="每人幾顆心"></div>
+                                <div id="simon-list" class="simon-list"></div>
+                            </div>
+                        </fieldset>
+                        <fieldset class="box box-purple box-wide box-players">
+                            <legend>玩家名單<small id="player-note"></small></legend>
+                            <div id="player-list" class="player-grid"></div>
+                            <button id="add-player" class="pill-button pill-quiet add-player" type="button"><svg class="icon"><use href="#i-plus"/></svg>新增玩家</button>
+                        </fieldset>
+                        <div class="box box-gold box-wide rules-box">
+                            <p class="rules-title">怎麼算</p>
+                            <p id="rules-text" class="rules-text"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="frame frame-cyan setup-side" aria-label="手機與開始">
+                    <div class="frame-inner side-inner">
+                        <h2 id="side-title" class="side-title">手機搶按</h2>
+                        <!-- 手機搶按、已從聚會手機服務開啟 -->
+                        <div id="phone-ready" class="side-block" hidden>
+                            <p class="side-label">掃 QR code 加入</p>
+                            <div id="qr-box" class="qr-box"></div>
+                            <p id="qr-url" class="qr-url"></p>
+                            <p class="side-label">已加入的手機<span id="joined-count"></span></p>
+                        </div>
+                        <!-- 手機搶按、沒有開手機服務 -->
+                        <div id="phone-off" class="side-block" hidden>
+                            <p class="side-note">手機搶按要連手機，必須從聚會手機服務（<strong>8769</strong>）開這個遊戲。</p>
+                            <button id="party-launch" class="pill-button pill-cyan big-pill" type="button"><svg class="icon"><use href="#i-phone"/></svg>啟動手機連線</button>
+                            <p id="party-message" class="side-error" role="alert"></p>
+                            <p class="side-hint">也可以改玩「現場動作」，不用手機。</p>
+                        </div>
+                        <!-- 現場動作 -->
+                        <div id="live-info" class="side-block" hidden>
+                            <p class="side-note">畫面跳出指令，大家最快照做。</p>
+                            <ul class="side-rules">
+                                <li>先亮起跑燈，隨機 1～4 秒後出指令</li>
+                                <li>主持人點最慢或做錯的人扣一顆心</li>
+                                <li>心沒了出局，最後留下的人贏</li>
+                            </ul>
+                        </div>
+                        <p id="setup-problem" class="side-error" role="alert"></p>
+                        <button id="start" class="pill-button pill-gold start-button" type="button">開始<kbd class="key">Enter</kbd></button>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- 遊戲 -->
+        <main id="game" class="game" hidden>
+            <div class="game-head">
+                <p id="stage-tag" class="stage-tag"></p>
+                <div id="lights" class="lights" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i>
+                </div>
+            </div>
+            <section id="board" class="frame board" aria-live="polite" data-tone="">
+                <div class="frame-inner board-inner">
+                    <p id="board-top" class="board-top"></p>
+                    <div id="board-main" class="board-main"></div>
+                    <p id="board-sub" class="board-sub"></p>
+                </div>
+                <button id="report" class="report-link" type="button" title="這題有問題：到題庫管理改或刪這個指令（新分頁）" aria-label="這題有問題：到題庫管理改或刪這個指令（新分頁）" hidden>這題有問題</button>
+                <div id="paused" class="paused" hidden>
+                    <p>暫停中</p>
+                    <button id="resume" class="pill-button pill-cyan" type="button"><svg class="icon"><use href="#i-play"/></svg>繼續<kbd class="key">P</kbd></button>
+                </div>
+            </section>
+            <div id="cards" class="cards"></div>
+            <footer class="controls">
+                <p id="totals" class="totals"></p>
+                <div class="control-buttons">
+                    <button id="undo" class="pill-button pill-quiet" type="button" hidden><svg class="icon"><use href="#i-undo"/></svg>復原<kbd class="key">Z</kbd></button>
+                    <button id="pause" class="pill-button pill-cyan" type="button"><svg class="icon"><use href="#i-pause"/></svg><span>暫停</span><kbd class="key">P</kbd></button>
+                    <button id="quit" class="pill-button pill-pink" type="button"><svg class="icon"><use href="#i-stop"/></svg>結束<kbd class="key">Q</kbd></button>
+                    <button id="next" class="pill-button pill-gold" type="button"><span>下一題</span><svg class="icon"><use href="#i-next"/></svg><kbd class="key">N</kbd></button>
+                </div>
+            </footer>
+        </main>
+
+        <!-- 結算 -->
+        <main id="result" class="result" hidden>
+            <p id="result-tag" class="stage-tag"></p>
+            <section class="frame result-frame" aria-labelledby="result-title">
+                <div class="frame-inner result-inner">
+                    <header class="result-head">
+                        <h2 id="result-title">一秒反應王</h2>
+                        <p id="result-sub"></p>
+                    </header>
+                    <div class="result-body">
+                        <div id="podium" class="podium"></div>
+                        <section class="others" aria-labelledby="others-title">
+                            <h3 id="others-title">其餘名次</h3>
+                            <ol id="others" class="others-list"></ol>
+                        </section>
+                    </div>
+                    <p id="fastest" class="fastest"></p>
+                </div>
+            </section>
+            <footer class="result-actions">
+                <button id="again" class="pill-button pill-cyan big-pill" type="button">再玩<kbd class="key">R</kbd></button>
+                <button id="to-setup" class="pill-button pill-gold big-pill" type="button">回設定<kbd class="key">Esc</kbd></button>
+            </footer>
+        </main>
+
+        <dialog id="scores-dialog" class="dialog" aria-labelledby="scores-title">
+            <h3 id="scores-title">總分</h3>
+            <table class="score-table">
+                <thead><tr><th>名次</th><th>玩家</th><th id="scores-col">總分</th><th>答對</th><th>最快</th></tr></thead>
+                <tbody id="scores-body"></tbody>
+            </table>
+            <form method="dialog" class="dialog-actions">
+                <button class="pill-button pill-cyan">關閉<kbd class="key">Esc</kbd></button>
+            </form>
+        </dialog>
+
+        <dialog id="quit-dialog" class="dialog">
+            <form method="dialog">
+                <h3>結束這一局？</h3>
+                <p>已經公布的題目照算，直接看結算。</p>
+                <div class="dialog-actions">
+                    <button value="cancel" class="pill-button pill-cyan">繼續玩<kbd class="key">Esc</kbd></button>
+                    <button value="end" class="pill-button pill-gold">結束並結算<kbd class="key">Enter</kbd></button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog id="keys-dialog" class="dialog keys-dialog" aria-labelledby="keys-title">
+            <h3 id="keys-title">快速鍵</h3>
+            <div class="keys-grid">
+                <section>
+                    <h4>設定與結算</h4>
+                    <p><kbd>Enter</kbd> 開始</p>
+                    <p><kbd>R</kbd> 結算後再玩一次</p>
+                    <p><kbd>Esc</kbd> 或 <kbd>S</kbd> 結算後回設定</p>
+                </section>
+                <section>
+                    <h4>遊戲中</h4>
+                    <p><kbd>N</kbd>、<kbd>Enter</kbd>、<kbd>→</kbd> 下一題</p>
+                    <p><kbd>P</kbd> 暫停／繼續</p>
+                    <p><kbd>Q</kbd> 結束這局（再按 <kbd>Enter</kbd> 或 <kbd>Q</kbd> 結算）</p>
+                    <p><kbd>T</kbd> 看總分　<kbd>M</kbd> 音效開關</p>
+                </section>
+                <section>
+                    <h4>現場動作</h4>
+                    <p><kbd>1</kbd>～<kbd>9</kbd>、<kbd>0</kbd> 第 1～10 位扣一顆心</p>
+                    <p><kbd>Z</kbd> 復原上一步扣心</p>
+                    <p><kbd>?</kbd> 打開／關閉這個一覽</p>
+                    <p>開著注音輸入法也可以用。</p>
+                </section>
+            </div>
+            <form method="dialog" class="dialog-actions">
+                <button class="pill-button pill-gold">知道了<kbd class="key">Esc</kbd></button>
+            </form>
+        </dialog>
+
+        <p id="toast" class="toast" role="status" hidden></p>
+    </body>
+</html>
