@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>不能答對操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="不能答對">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>不能答對操作說明</h1>
+            <p class="docs-intro">聚會反應遊戲。題目給一個範圍，例如「教室會出現的東西」，大家要說出<strong>不屬於</strong>這個範圍的東西。說了「長頸鹿」很安全；說了「粉筆」就是答對了，出局！</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li>輸入玩家名字（2～10 人），拖曳左邊的 ⠿ 調整順序；選難度、題目類別與起始秒數。</li>
+                    <li>按「開始」抽一題。題目不想玩可以按「換一題」（第一個人回答前才能換）。</li>
+                    <li>按「開始：某某先答」，倒數開始。玩家說出答案後，主持人判定：
+                        <ul>
+                            <li><strong>安全</strong>：答案不屬於範圍，馬上換下一位、重新倒數。</li>
+                            <li><strong>答對了（出局）</strong>：答案真的屬於範圍。</li>
+                            <li><strong>投票</strong>：有爭議時，其他存活玩家舉手表決。</li>
+                        </ul>
+                    </li>
+                    <li>有人出局時黑板會寫出原因，按「下一位」繼續。剩最後一人時遊戲結束，看排名與這局講過的所有答案。</li>
+                </ol>
+            </section>
+            <section id="rules" class="doc-section">
+                <h2>出局規則</h2>
+                <ul>
+                    <li><strong>答對</strong>：說出常識上屬於範圍的東西。</li>
+                    <li><strong>超時</strong>：倒數歸零還沒回答，自動出局。</li>
+                    <li><strong>重複</strong>：講了別人講過的答案。主持人把答案記下來時，工具會自動比對（不分空白、標點、全半形），重複時出局鈕會變成「重複了」。</li>
+                    <li><strong>越來越快</strong>：每繞完一輪，秒數少 1 秒，最少 3 秒。起始 5 秒時是 5 → 4 → 3 → 3 秒。</li>
+                </ul>
+            </section>
+            <section id="answer" class="doc-section">
+                <h2>記下答案</h2>
+                <p>「輪到」卡片下面的輸入框可以記下玩家說的答案（選填）。<strong>開始打字就會停表</strong>，因為玩家已經回答了；打完按 Enter 就算安全。有記下的答案會貼在右邊的軟木板上，用來檢查重複，結算時也會全部列出來。沒空打字也沒關係，直接按按鈕判定即可。</p>
+            </section>
+            <section id="vote" class="doc-section">
+                <h2>投票與常識參考答案</h2>
+                <ul>
+                    <li>按「投票」會停表，答題的人不投票，其他存活玩家舉手，主持人用 ＋／－ 輸入票數。多數決，<strong>平手算安全</strong>。</li>
+                    <li>按「常識參考答案」會停表並打開清單，看這題常見的答案。清單只是參考，有爭議還是以投票為準。</li>
+                </ul>
+            </section>
+            <section id="undo" class="doc-section">
+                <h2>按錯了怎麼辦</h2>
+                <p>按「復原」會回到上一位判定前的狀態，例如誤按出局、超時時主持人來不及判定。可以一直往前復原。「暫停」或 Esc 可以暫停倒數。</p>
+            </section>
+            <section id="topics" class="doc-section">
+                <h2>題庫與難度</h2>
+                <ul>
+                    <li>內建 112 題，分成地點、分類、生活、陷阱四類。</li>
+                    <li>難度看範圍大小：範圍越大，越難想到不屬於的東西。<strong>簡單</strong>如「電影院裡有的東西」，<strong>普通</strong>如「教室會出現的東西」，<strong>地獄</strong>如「有重量的東西」「看得到的東西」。</li>
+                    <li>出過的題目會記下來，先出沒出過的；選的題目全部出過時會重新開始抽。</li>
+                </ul>
+            </section>
+            <section id="bank" class="doc-section" hidden>
+                <h2>編輯題庫</h2>
+                <ul>
+                    <li>設定畫面「題庫」的「編輯題庫」（快速鍵 <strong>E</strong>）會用新分頁開「題庫管理」，直接選好不能答對，可以新增、修改、刪除題目與參考答案。想出自己的題目（例如「我家客廳有的東西」）就在那裡新增。</li>
+                    <li><strong>改完存檔後重新整理這一頁就會用新題目。</strong>題庫管理只能從工具中心（127.0.0.1:8765）開。</li>
+                    <li>遊戲中黑板右上角有小小的「這題有問題」：覺得範圍有爭議、參考答案不對，按下去會先暫停倒數，再開題庫管理並直接標出這一題。</li>
+                </ul>
+            </section>
+            <section id="legacy" class="doc-section" hidden>
+                <h2>舊的自訂題目</h2>
+                <p>以前的「自訂題目」功能已經拿掉，改成都放在題庫裡。如果這個瀏覽器還存著以前的自訂題目，開啟時會問一次要不要匯入：</p>
+                <ul>
+                    <li><strong>匯入</strong>：類別設成「生活」、難度「普通」（以前沒分類別與難度）；沒寫參考答案的補上「待補」，說明寫「從自訂題目匯入，參考答案待補」，之後可以到題庫管理改。題庫裡已經有的範圍會略過。以前有勾「自訂」的話會改勾「生活」與「普通」。匯入成功後舊資料就清掉；沒通過題庫檢查的題目會留著，下次開啟再問。</li>
+                    <li><strong>先不要</strong>：這次不問，下次開啟再問。</li>
+                    <li><strong>不要匯入，直接刪掉</strong>：再確認一次後刪掉舊資料。</li>
+                </ul>
+                <p>匯入要從工具中心開這個遊戲；從其他地方開時會告訴你原因，舊資料先保留。</p>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>玩家名單、難度、類別、秒數、音效與出過的題目都存在這個瀏覽器（localStorage <code>noright_v1</code>），不會上傳。進行中的一局不保存：重新整理會回到設定畫面。支援的瀏覽器在遊戲中會讓螢幕保持常亮。</p>
+            </section>
+        </main>
+    </body>
+</html>
