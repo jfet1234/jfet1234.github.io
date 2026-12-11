@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>UI 風格挑選器</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="UI 風格">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <h1>UI 風格挑選器</h1>
+            <a class="ghost" href="help.html">說明</a>
+            <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+        </header>
+
+        <main class="layout">
+            <section class="toolbar" aria-label="檢視設定">
+                <div class="seg" role="radiogroup" aria-label="檢視">
+                    <button type="button" role="radio" data-view="overview">全部風格</button>
+                    <button type="button" role="radio" data-view="detail">完整欄位</button>
+                </div>
+                <div class="seg" role="radiogroup" aria-label="樣本明暗">
+                    <button type="button" role="radio" data-mode="auto">跟隨網站</button>
+                    <button type="button" role="radio" data-mode="light">淺色</button>
+                    <button type="button" role="radio" data-mode="dark">深色</button>
+                </div>
+                <div class="seg" role="radiogroup" aria-label="密度">
+                    <button type="button" role="radio" data-density="comfortable">舒適</button>
+                    <button type="button" role="radio" data-density="compact">緊湊</button>
+                </div>
+                <div class="seg" role="radiogroup" aria-label="欄位狀態">
+                    <button type="button" role="radio" data-state="normal">一般</button>
+                    <button type="button" role="radio" data-state="error">錯誤</button>
+                    <button type="button" role="radio" data-state="disabled">停用</button>
+                </div>
+                <label class="check">
+                    <input id="only-likes" type="checkbox">
+                    只看喜歡的
+                </label>
+            </section>
+
+            <!-- 全部風格：每個風格一張小樣本卡 -->
+            <section id="overview" class="overview" aria-label="全部風格">
+                <div id="overview-grid" class="overview-grid"></div>
+                <p id="overview-empty" class="empty" hidden>還沒有按喜歡的風格。在卡片右上角按 ♡ 就會加進來。</p>
+            </section>
+
+            <!-- 完整欄位：單一風格的所有欄位型態 -->
+            <section id="detail" class="detail" aria-label="完整欄位" hidden>
+                <nav id="style-tabs" class="style-tabs" aria-label="選擇風格"></nav>
+
+                <div class="detail-body">
+                    <aside class="info panel" aria-labelledby="info-name">
+                        <div class="info-head">
+                            <div>
+                                <h2 id="info-name"></h2>
+                                <p id="info-zh" class="muted small"></p>
+                            </div>
+                            <button id="info-like" class="like" type="button" aria-pressed="false" title="加入喜歡">♡</button>
+                        </div>
+                        <p id="info-summary"></p>
+                        <h3>特徵</h3>
+                        <ul id="info-traits" class="traits"></ul>
+                        <dl class="facts">
+                            <dt>適合</dt><dd id="info-fit"></dd>
+                            <dt>代表</dt><dd id="info-examples"></dd>
+                            <dt>要注意</dt><dd id="info-caution"></dd>
+                        </dl>
+                        <h3>色票</h3>
+                        <div id="info-swatches" class="swatches"></div>
+                        <p id="info-contrast" class="muted small"></p>
+                        <div class="export">
+                            <button id="copy-css" class="primary" type="button">複製 CSS 變數</button>
+                            <button id="show-css" class="ghost" type="button" aria-expanded="false">看程式碼</button>
+                        </div>
+                        <p id="copy-status" class="muted small" role="status"></p>
+                        <pre id="css-code" class="css-code" hidden></pre>
+                    </aside>
+
+                    <div id="specimen" class="specimen" data-style="material">
+                        <form class="s-card" novalidate onsubmit="return false">
+                            <h2 class="s-title">文字輸入</h2>
+                            <div class="s-grid">
+                                <div class="s-field" data-field="text">
+                                    <label class="s-label" for="f-name">姓名 <span class="s-req">*</span></label>
+                                    <input id="f-name" class="s-input" type="text" placeholder="王小明" value="王小明" data-invalid>
+                                    <p class="s-help">請填寫身分證上的姓名</p>
+                                    <p class="s-error">姓名不能少於 2 個字</p>
+                                </div>
+                                <div class="s-field" data-field="email">
+                                    <label class="s-label" for="f-email">電子郵件</label>
+                                    <input id="f-email" class="s-input" type="email" placeholder="name@example.com" value="ming@" data-invalid>
+                                    <p class="s-error">電子郵件格式不正確</p>
+                                </div>
+                                <div class="s-field" data-field="password">
+                                    <label class="s-label" for="f-pass">密碼</label>
+                                    <div class="s-affix">
+                                        <input id="f-pass" class="s-input" type="password" value="hunter22" data-invalid>
+                                        <button class="s-icon-btn" type="button" data-reveal="f-pass" aria-label="顯示密碼">顯示</button>
+                                    </div>
+                                    <div class="s-meter" aria-hidden="true"><span style="width: 60%"></span></div>
+                                    <p class="s-help">強度：普通。至少 8 碼，含英文與數字</p>
+                                    <p class="s-error">密碼需要包含大寫字母</p>
+                                </div>
+                                <div class="s-field" data-field="search">
+                                    <label class="s-label" for="f-search">搜尋</label>
+                                    <div class="s-affix s-has-lead">
+                                        <span class="s-lead" aria-hidden="true">⌕</span>
+                                        <input id="f-search" class="s-input" type="search" placeholder="搜尋商品、訂單…" value="藍牙耳機">
+                                        <button class="s-icon-btn" type="button" data-clear="f-search" aria-label="清除">✕</button>
+                                    </div>
+                                </div>
+                                <div class="s-field" data-field="tel">
+                                    <label class="s-label" for="f-tel">手機號碼</label>
+                                    <div class="s-group">
+                                        <span class="s-addon">+886</span>
+                                        <input id="f-tel" class="s-input" type="tel" inputmode="tel" placeholder="912 345 678" value="912 345 678">
+                                    </div>
+                                </div>
+                                <div class="s-field" data-field="url">
+                                    <label class="s-label" for="f-url">網站</label>
+                                    <div class="s-group">
+                                        <span class="s-addon">https://</span>
+                                        <input id="f-url" class="s-input" type="url" placeholder="example.com">
+                                    </div>
+                                </div>
+                                <div class="s-field" data-field="number">
+                                    <label class="s-label" for="f-qty">數量</label>
+                                    <div class="s-stepper">
+                                        <button class="s-step" type="button" data-step="-1" aria-label="減少">−</button>
+                                        <input id="f-qty" class="s-input" type="number" min="0" max="99" value="2">
+                                        <button class="s-step" type="button" data-step="1" aria-label="增加">＋</button>
+                                    </div>
+                                </div>
+                                <div class="s-field" data-field="currency">
+                                    <label class="s-label" for="f-price">金額</label>
+                                    <div class="s-group">
+                                        <span class="s-addon">NT$</span>
+                                        <input id="f-price" class="s-input s-num" type="text" inputmode="decimal" value="12,800" data-invalid>
+                                        <span class="s-addon">元</span>
+                                    </div>
+                                    <p class="s-error">金額不能超過可用餘額</p>
+                                </div>
+                                <div class="s-field s-wide" data-field="textarea">
+                                    <label class="s-label" for="f-note">備註</label>
+                                    <textarea id="f-note" class="s-input s-textarea" rows="3" maxlength="200" placeholder="想告訴我們的事…">希望週末配送，謝謝。</textarea>
+                                    <p class="s-help s-count"><span data-count-for="f-note">10</span>／200</p>
+                                </div>
+                                <div class="s-field" data-field="autocomplete">
+                                    <label class="s-label" for="f-city">縣市（自動完成）</label>
+                                    <input id="f-city" class="s-input" type="text" list="city-list" placeholder="輸入「台」試試">
+                                    <datalist id="city-list">
+                                        <option value="臺北市"></option>
+                                        <option value="新北市"></option>
+                                        <option value="桃園市"></option>
+                                        <option value="臺中市"></option>
+                                        <option value="臺南市"></option>
+                                        <option value="高雄市"></option>
+                                        <option value="新竹市"></option>
+                                    </datalist>
+                                </div>
+                                <div class="s-field" data-field="otp">
+                                    <span class="s-label" id="otp-label">驗證碼</span>
+                                    <div class="s-otp" role="group" aria-labelledby="otp-label">
+                                        <input class="s-input" type="text" inputmode="numeric" maxlength="1" aria-label="第 1 碼" value="4">
+                                        <input class="s-input" type="text" inputmode="numeric" maxlength="1" aria-label="第 2 碼" value="8">
+                                        <input class="s-input" type="text" inputmode="numeric" maxlength="1" aria-label="第 3 碼">
+                                        <input class="s-input" type="text" inputmode="numeric" maxlength="1" aria-label="第 4 碼">
+                                        <input class="s-input" type="text" inputmode="numeric" maxlength="1" aria-label="第 5 碼">
+                                        <input class="s-input" type="text" inputmode="numeric" maxlength="1" aria-label="第 6 碼">
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                        <form class="s-card" novalidate onsubmit="return false">
+                            <h2 class="s-title">選擇</h2>
+                            <div class="s-grid">
+                                <div class="s-field" data-field="select">
+                                    <label class="s-label" for="f-plan">方案（下拉選單）</label>
+                                    <div class="s-select">
+                                        <select id="f-plan" class="s-input" data-invalid>
+                                            <option value="">請選擇</option>
+                                            <option selected>基本方案（免費）</option>
+                                            <option>進階方案（月繳 290）</option>
+                                            <option>企業方案（洽詢）</option>
+                                        </select>
+                                    </div>
+                                    <p class="s-error">請選擇方案</p>
+                                </div>
+                                <div class="s-field" data-field="multiselect">
+                                    <label class="s-label" for="f-langs">語言（多選清單）</label>
+                                    <select id="f-langs" class="s-input s-list" multiple size="4">
+                                        <option selected>繁體中文</option>
+                                        <option>English</option>
+                                        <option selected>日本語</option>
+                                        <option>한국어</option>
+                                    </select>
+                                    <p class="s-help">按住 ⌘／Ctrl 可多選</p>
+                                </div>
+                                <div class="s-field s-wide" data-field="tags">
+                                    <span class="s-label" id="tags-label">興趣（標籤多選）</span>
+                                    <div class="s-chips" role="group" aria-labelledby="tags-label">
+                                        <button class="s-chip" type="button" aria-pressed="true">旅行</button>
+                                        <button class="s-chip" type="button" aria-pressed="false">攝影</button>
+                                        <button class="s-chip" type="button" aria-pressed="true">料理</button>
+                                        <button class="s-chip" type="button" aria-pressed="false">登山</button>
+                                        <button class="s-chip" type="button" aria-pressed="false">投資</button>
+                                        <button class="s-chip" type="button" aria-pressed="false">閱讀</button>
+                                    </div>
+                                </div>
+                                <fieldset class="s-field s-fieldset" data-field="radio">
+                                    <legend class="s-label">配送方式（單選）</legend>
+                                    <label class="s-option"><input class="s-radio" type="radio" name="ship" checked> 宅配到府</label>
+                                    <label class="s-option"><input class="s-radio" type="radio" name="ship"> 超商取貨</label>
+                                    <label class="s-option"><input class="s-radio" type="radio" name="ship" data-keep-disabled disabled> 門市自取（暫停）</label>
+                                </fieldset>
+                                <fieldset class="s-field s-fieldset" data-field="checkbox">
+                                    <legend class="s-label">通知（核取方塊）</legend>
+                                    <label class="s-option s-all"><input id="f-all" class="s-check" type="checkbox"> 全選</label>
+                                    <label class="s-option"><input class="s-check" type="checkbox" data-group="notify" checked> 電子郵件</label>
+                                    <label class="s-option"><input class="s-check" type="checkbox" data-group="notify"> 簡訊</label>
+                                    <label class="s-option"><input class="s-check" type="checkbox" data-group="notify" checked> App 推播</label>
+                                </fieldset>
+                                <div class="s-field" data-field="switch">
+                                    <span class="s-label">切換鍵</span>
+                                    <label class="s-toggle"><span>深色模式</span><input class="s-switch" type="checkbox" role="switch" checked></label>
+                                    <label class="s-toggle"><span>自動備份</span><input class="s-switch" type="checkbox" role="switch"></label>
+                                    <label class="s-toggle"><span>位置存取</span><input class="s-switch" type="checkbox" role="switch" checked></label>
+                                </div>
+                                <div class="s-field" data-field="segmented">
+                                    <span class="s-label" id="seg-label">檢視（分段控制）</span>
+                                    <div class="s-segmented" role="radiogroup" aria-labelledby="seg-label">
+                                        <button type="button" role="radio" aria-checked="false">日</button>
+                                        <button type="button" role="radio" aria-checked="true">週</button>
+                                        <button type="button" role="radio" aria-checked="false">月</button>
+                                        <button type="button" role="radio" aria-checked="false">年</button>
+                                    </div>
+                                </div>
+                                <div class="s-field" data-field="rating">
+                                    <span class="s-label" id="rating-label">滿意度（評分）</span>
+                                    <div class="s-rating" role="radiogroup" aria-labelledby="rating-label" data-value="4">
+                                        <button type="button" role="radio" aria-label="1 顆星">★</button>
+                                        <button type="button" role="radio" aria-label="2 顆星">★</button>
+                                        <button type="button" role="radio" aria-label="3 顆星">★</button>
+                                        <button type="button" role="radio" aria-label="4 顆星">★</button>
+                                        <button type="button" role="radio" aria-label="5 顆星">★</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                        <form class="s-card" novalidate onsubmit="return false">
+                            <h2 class="s-title">日期與時間</h2>
+                            <div class="s-grid">
+                                <div class="s-field" data-field="date">
+                                    <label class="s-label" for="f-date">生日（日期）</label>
+                                    <input id="f-date" class="s-input" type="date" value="1990-05-20" data-invalid>
+                                    <p class="s-error">日期不能晚於今天</p>
+                                </div>
+                                <div class="s-field" data-field="time">
+                                    <label class="s-label" for="f-time">預約時間</label>
+                                    <input id="f-time" class="s-input" type="time" value="14:30" step="900">
+                                </div>
+                                <div class="s-field" data-field="datetime">
+                                    <label class="s-label" for="f-dt">開始（日期＋時間）</label>
+                                    <input id="f-dt" class="s-input" type="datetime-local" value="2026-10-20T09:00">
+                                </div>
+                                <div class="s-field" data-field="month">
+                                    <label class="s-label" for="f-month">帳單月份</label>
+                                    <input id="f-month" class="s-input" type="month" value="2026-10">
+                                </div>
+                                <div class="s-field" data-field="week">
+                                    <label class="s-label" for="f-week">排班週次</label>
+                                    <input id="f-week" class="s-input" type="week" value="2026-W43">
+                                </div>
+                                <div class="s-field" data-field="daterange">
+                                    <span class="s-label" id="range-label">住宿期間（日期區間）</span>
+                                    <div class="s-range-pair" role="group" aria-labelledby="range-label">
+                                        <input class="s-input" type="date" value="2026-11-01" aria-label="入住">
+                                        <span class="s-sep" aria-hidden="true">→</span>
+                                        <input class="s-input" type="date" value="2026-11-03" aria-label="退房">
+                                    </div>
+                                    <p class="s-help">共 2 晚</p>
+                                </div>
+                            </div>
+                        </form>
+
+                        <form class="s-card" novalidate onsubmit="return false">
+                            <h2 class="s-title">數值、顏色與上傳</h2>
+                            <div class="s-grid">
+                                <div class="s-field" data-field="range">
+                                    <label class="s-label" for="f-vol">音量（滑桿）<output class="s-out" for="f-vol">60</output></label>
+                                    <input id="f-vol" class="s-slider" type="range" min="0" max="100" value="60">
+                                </div>
+                                <div class="s-field" data-field="progress">
+                                    <span class="s-label">上傳進度（進度條）<span class="s-out">72%</span></span>
+                                    <div class="s-progress" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="上傳進度"><span style="width: 72%"></span></div>
+                                    <div class="s-spinner-row"><span class="s-spinner" aria-hidden="true"></span><span class="s-help">讀取中…</span></div>
+                                </div>
+                                <div class="s-field" data-field="color">
+                                    <label class="s-label" for="f-color">品牌色（顏色）</label>
+                                    <div class="s-color">
+                                        <input id="f-color" class="s-color-input" type="color" value="#3b82f6">
+                                        <code class="s-color-value">#3b82f6</code>
+                                    </div>
+                                </div>
+                                <div class="s-field s-wide" data-field="file">
+                                    <span class="s-label">附件（檔案上傳）</span>
+                                    <label class="s-drop">
+                                        <input class="s-file" type="file" multiple>
+                                        <span class="s-drop-icon" aria-hidden="true">⇪</span>
+                                        <span><strong>點這裡選檔案</strong>或拖曳到這裡</span>
+                                        <span class="s-help">PNG、JPG、PDF，單檔 10 MB 以內</span>
+                                    </label>
+                                    <ul class="s-files"><li><span>報價單.pdf</span><span class="s-help">1.2 MB</span></li></ul>
+                                    <p class="s-error">檔案超過 10 MB</p>
+                                </div>
+                            </div>
+                        </form>
+
+                        <form class="s-card" novalidate onsubmit="return false">
+                            <h2 class="s-title">按鈕與回饋</h2>
+                            <div class="s-stack">
+                                <div data-field="buttons">
+                                    <span class="s-label">按鈕</span>
+                                    <div class="s-buttons">
+                                        <button class="s-btn s-btn-primary" type="button">主要動作</button>
+                                        <button class="s-btn s-btn-secondary" type="button">次要</button>
+                                        <button class="s-btn s-btn-outline" type="button">外框</button>
+                                        <button class="s-btn s-btn-text" type="button">文字按鈕</button>
+                                        <button class="s-btn s-btn-danger" type="button">刪除</button>
+                                        <button class="s-btn s-btn-primary" type="button" data-keep-disabled disabled>停用</button>
+                                        <button class="s-btn s-btn-icon" type="button" aria-label="新增">＋</button>
+                                    </div>
+                                </div>
+                                <div data-field="badges">
+                                    <span class="s-label">標籤與徽章</span>
+                                    <div class="s-buttons">
+                                        <span class="s-badge">預設</span>
+                                        <span class="s-badge s-badge-accent">新功能</span>
+                                        <span class="s-badge s-badge-success">已付款</span>
+                                        <span class="s-badge s-badge-danger">逾期</span>
+                                        <span class="s-avatar" aria-hidden="true">明</span>
+                                        <span class="s-dot-wrap">通知<span class="s-dot">3</span></span>
+                                    </div>
+                                </div>
+                                <div data-field="alerts" class="s-alerts">
+                                    <div class="s-alert s-alert-info" role="note"><strong>提示</strong>　資料每 5 分鐘自動儲存一次。</div>
+                                    <div class="s-alert s-alert-success" role="note"><strong>成功</strong>　訂單已送出，確認信已寄到信箱。</div>
+                                    <div class="s-alert s-alert-danger" role="note"><strong>錯誤</strong>　付款失敗，請換一張卡再試。</div>
+                                </div>
+                                <div data-field="tabs">
+                                    <div class="s-tabs" role="tablist" aria-label="分頁範例">
+                                        <button type="button" role="tab" aria-selected="true">總覽</button>
+                                        <button type="button" role="tab" aria-selected="false">訂單</button>
+                                        <button type="button" role="tab" aria-selected="false">設定</button>
+                                    </div>
+                                    <p class="s-help s-tab-panel">這是「總覽」分頁的內容。</p>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <template id="mini-template">
+            <div class="s-mini">
+                <div class="s-field">
+                    <label class="s-label">電子郵件</label>
+                    <input class="s-input" type="email" value="ming@example" data-invalid>
+                    <p class="s-error">格式不正確</p>
+                </div>
+                <div class="s-field">
+                    <label class="s-label">方案</label>
+                    <div class="s-select">
+                        <select class="s-input">
+                            <option>進階方案</option>
+                            <option>基本方案</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="s-mini-row">
+                    <input class="s-input" type="date" value="2026-10-20" aria-label="日期">
+                    <label class="s-toggle"><span>通知</span><input class="s-switch" type="checkbox" role="switch" checked></label>
+                </div>
+                <div class="s-mini-row">
+                    <label class="s-option"><input class="s-check" type="checkbox" checked> 同意</label>
+                    <label class="s-option"><input class="s-radio" type="radio" checked> 宅配</label>
+                    <input class="s-slider" type="range" value="60" aria-label="音量">
+                </div>
+                <div class="s-buttons">
+                    <button class="s-btn s-btn-primary" type="button">送出</button>
+                    <button class="s-btn s-btn-secondary" type="button">取消</button>
+                    <span class="s-badge s-badge-accent">新</span>
+                </div>
+            </div>
+        </template>
+    </body>
+</html>

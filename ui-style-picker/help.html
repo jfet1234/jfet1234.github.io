@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>UI 風格挑選器操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="UI 風格">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始挑選</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>UI 風格挑選器操作說明</h1>
+            <p class="docs-intro">把 10 種主流介面風格套在同一組表單欄位上，方便並排比較、決定新專案要走哪種樣子，選好後可以直接複製那個風格的顏色與圓角變數。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼用</h2>
+                <ol>
+                    <li>先在「全部風格」看 10 張小樣本卡，每張都有輸入框、下拉選單、日期、切換鍵、核取、單選、滑桿與按鈕。</li>
+                    <li>喜歡的按卡片右上角 ♡，勾「只看喜歡的」就能只留下候選。</li>
+                    <li>按「看完整欄位」進入單一風格，看 30 多種欄位型態。上方分頁或鍵盤 ← → 可以換風格（游標不在欄位裡時）。</li>
+                    <li>工具列可以切換：樣本明暗（跟隨網站／淺色／深色）、密度（舒適／緊湊）、欄位狀態（一般／錯誤／停用）。</li>
+                    <li>左側說明欄有風格特徵、適合的產品、代表作與要注意的地方，以及色票與對比數字。</li>
+                    <li>按「複製 CSS 變數」得到淺色＋深色兩組 <code>--ui-*</code> 變數，可直接貼到新專案。</li>
+                </ol>
+            </section>
+            <section id="styles" class="doc-section">
+                <h2>收錄的風格</h2>
+                <ul>
+                    <li><strong>Material 3</strong>：Google／Android，填色輸入框、膠囊按鈕。</li>
+                    <li><strong>iOS</strong>：Apple，灰底白卡、綠色切換鍵、分段控制。</li>
+                    <li><strong>Fluent 2</strong>：Microsoft，小圓角細邊框、聚焦底線。</li>
+                    <li><strong>企業後台</strong>：Ant Design 風，1px 灰邊、高密度。</li>
+                    <li><strong>極簡黑白</strong>：shadcn／Vercel 風，黑白灰、黑色主要按鈕。</li>
+                    <li><strong>玻璃擬態</strong>：半透明毛玻璃疊在漸層上。</li>
+                    <li><strong>新擬物</strong>：同色底，靠亮暗雙陰影做凸起與凹陷。</li>
+                    <li><strong>新野獸派</strong>：粗黑框、錯位實心陰影、高飽和色。</li>
+                    <li><strong>黏土擬態</strong>：大圓角、外陰影加內側高光。</li>
+                    <li><strong>暗色科技</strong>：深底螢光色、光暈、等寬字標籤。</li>
+                </ul>
+            </section>
+            <section id="fields" class="doc-section">
+                <h2>收錄的欄位型態</h2>
+                <ul>
+                    <li><strong>文字輸入</strong>：文字、電子郵件、密碼（顯示切換與強度條）、搜尋（清除鈕）、電話（國碼前綴）、網址、數字步進器、金額（前後綴）、多行文字（字數）、自動完成、驗證碼 6 格。</li>
+                    <li><strong>選擇</strong>：下拉選單、多選清單、標籤多選、單選鈕、核取方塊（含全選半勾）、切換鍵、分段控制、星等評分。</li>
+                    <li><strong>日期與時間</strong>：日期、時間、日期＋時間、月份、週次、日期區間。日曆面板是瀏覽器內建的，各風格只改得到欄位外觀。</li>
+                    <li><strong>數值、顏色與上傳</strong>：滑桿、進度條與讀取圈、顏色選擇、拖放上傳。</li>
+                    <li><strong>按鈕與回饋</strong>：主要、次要、外框、文字、危險、停用、圖示按鈕；徽章、頭像、通知數字；提示訊息；分頁。</li>
+                </ul>
+            </section>
+            <section id="notes" class="doc-section">
+                <h2>注意</h2>
+                <ul>
+                    <li>這是「長相」的示意，不是各家官方元件庫；顏色與尺寸取自各設計系統的公開規範，細節做了簡化。</li>
+                    <li>玻璃擬態的對比會隨背景變，左側只對實色底計算對比。</li>
+                    <li>只在這個瀏覽器記住檢視、風格、喜歡與工具列設定，不會上傳任何資料。</li>
+                </ul>
+            </section>
+        </main>
+    </body>
+</html>
