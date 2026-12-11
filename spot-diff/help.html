@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>大家來找碴操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="大家來找碴">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>大家來找碴操作說明</h1>
+            <p class="docs-intro">大螢幕並排兩張幾乎一樣的圖，找出不一樣的地方。點左右任一張都算；找到的地方畫圈、標上名字與隊色。點錯扣秒，時間到或全部找到就結算。</p>
+            <section id="modes" class="doc-section">
+                <h2>兩種模式</h2>
+                <ul>
+                    <li><strong>自己玩</strong>：大家一起找，看最後找到幾處、用了幾秒。玩家名單是手機座位，也可以只有主持人在大螢幕點。</li>
+                    <li><strong>分隊</strong>：紅藍兩隊搶著找，誰先點到就算那一隊。名單可以按「換隊」鈕或拖曳到另一隊（每隊 1～6 人）。</li>
+                </ul>
+            </section>
+            <section id="settings" class="doc-section">
+                <h2>設定</h2>
+                <ul>
+                    <li><strong>題目來源</strong>：「程式產生」是隨機產生的平面插畫練習題（夜市、教室、客廳、公園、廚房），每次都不一樣；「精緻題庫」是 8 題畫好的臺灣日常插畫（夜市、廟口、教室、海邊、早餐店、過年客廳、露營區、廚房），每題 7 處不同，可以隨機或指定一題。</li>
+                    <li><strong>不同處數量</strong>：3／5／7 處（只對程式產生題有效，精緻題依題目而定）。</li>
+                    <li><strong>限時</strong>：60／90／120／180 秒或不限時；<strong>提示</strong>：0～3 次；<strong>點錯扣秒</strong>：不扣、3 或 5 秒。</li>
+                </ul>
+            </section>
+            <section id="play" class="doc-section">
+                <h2>遊戲中</h2>
+                <ul>
+                    <li><strong>點錯</strong>：點的位置出現紅叉，上方倒數條閃紅並扣秒。點到已經找到的地方不算對也不算錯。</li>
+                    <li><strong>提示</strong>：在兩張圖上畫一個大的黃色虛線圈，答案在圈裡（不一定在正中央），幾秒後淡出。</li>
+                    <li><strong>主持人代點</strong>：分隊時先按數字鍵（或左右欄的名字）選是誰找到的再點圖；沒先選人的話，點完會跳出名單讓你選。自己玩時沒選人就算「主持人」。</li>
+                    <li><strong>暫停</strong>會遮住兩張圖、停住時間；<strong>結束</strong>要再確認一次，直接看結算。</li>
+                    <li><strong>結算</strong>：畫出全部答案（沒找到的用白色虛線圈），顯示隊伍比分與每人找到幾處；可以直接下一題，或回設定。</li>
+                </ul>
+            </section>
+            <section id="bank" class="doc-section">
+                <h2>題庫管理</h2>
+                <ul>
+                    <li><strong>編輯題庫</strong>（設定頁「題目來源」那一列，<kbd>E</kbd>）：用新分頁開「題庫管理」，可以關掉精緻題的「啟用」，停用的題目就不會被抽到。</li>
+                    <li><strong>這題有問題</strong>（遊戲中左下角的小按鈕，只有精緻題才有）：到題庫管理並定位到這一題，可以直接停用。程式產生的練習題每次都不一樣，沒有這個按鈕。</li>
+                    <li>題庫管理改完要按存檔；回到這一頁<strong>重新整理</strong>就會套用（進行中的一題不受影響）。</li>
+                </ul>
+            </section>
+            <section id="phone" class="doc-section">
+                <h2>手機一起玩</h2>
+                <ol>
+                    <li>手機要從聚會手機服務（連接埠 <strong>8769</strong>）開這個遊戲。從工具中心開時，設定畫面按「啟動手機連線」就會換過去，設定會一起帶過去。</li>
+                    <li>手機和電腦連同一個 Wi-Fi，掃 QR code，點自己的名字。手機會顯示自己的隊色。</li>
+                    <li>手機上下兩張圖，點上面或下面都可以。點到的結果、大家找到的圈圈與剩幾秒都會同步。</li>
+                    <li>沒有手機也能玩：主持人直接在大螢幕點。</li>
+                </ol>
+            </section>
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <ul>
+                    <li>設定：<kbd>Enter</kbd> 開始、<kbd>E</kbd> 編輯題庫。</li>
+                    <li>遊戲中：<kbd>H</kbd> 提示；<kbd>P</kbd> 暫停／繼續；<kbd>Q</kbd> 結束（再按 <kbd>Enter</kbd> 確定）；<kbd>1</kbd>～<kbd>9</kbd> 選是誰找到的；<kbd>Esc</kbd> 取消選人。</li>
+                    <li>結算：<kbd>N</kbd> 或 <kbd>R</kbd> 下一題；<kbd>Esc</kbd> 或 <kbd>S</kbd> 回設定。</li>
+                    <li><kbd>M</kbd> 音效；<kbd>?</kbd> 快速鍵一覽。開著注音輸入法也可以用。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>模式、題目來源、主題、不同處數量、秒數、提示、扣秒、名單與音效存在這個瀏覽器（localStorage <code>spot_diff_v1</code>），不會上傳。進行中的一局不保存。手機服務只把狀態放在電腦的記憶體裡，關掉就清空。</p>
+            </section>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,1401 @@
+/* 大家來找碴：深藍介面、兩張圖並排佔滿中央、左右紅藍隊分數柱、上方倒數條（依 ui demo/spot-0*.png）。
+   顏色只用 --hub-spot-*（assets/theme.css）。 */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    display: flow-root;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--hub-spot-bg);
+    color: var(--hub-spot-ink);
+    font-family: var(--hub-font-sans);
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+:focus-visible {
+    outline: 3px solid var(--hub-spot-focus);
+    outline-offset: 2px;
+}
+
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icon {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.icon .fill {
+    fill: currentColor;
+    stroke: none;
+}
+
+kbd {
+    font-family: inherit;
+}
+
+.key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6em;
+    padding: 1px 6px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.3;
+    opacity: 0.78;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .key,
+    [data-keys-open] {
+        display: none !important;
+    }
+}
+
+/* ---------- 上方資訊列 ---------- */
+
+.topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 230px 120px;
+    align-items: center;
+    gap: 26px;
+    height: 58px;
+    margin: 22px 24px 0;
+    padding: 0 26px;
+    border: 1px solid var(--hub-spot-bar-line);
+    border-radius: 16px;
+    background: var(--hub-spot-bar);
+}
+
+.brand {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.top-sub {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--hub-spot-muted);
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.top-status {
+    margin: 0;
+    color: var(--hub-spot-gold);
+    font-size: 1.65rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.timebar {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--hub-spot-track);
+}
+
+.timebar i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--hub-spot-gold);
+    transition: width 0.2s linear, background-color 0.2s;
+}
+
+.timebar i[data-low="true"],
+.timebar i[data-tone="miss"] {
+    background: var(--hub-spot-miss);
+}
+
+.time-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: 3px 14px;
+    border-radius: 999px;
+    background: var(--hub-spot-miss);
+    color: var(--hub-spot-mark-ink);
+    font-size: 1.05rem;
+    font-weight: 900;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    animation: badge-pop 0.25s ease-out;
+}
+
+@keyframes badge-pop {
+    from {
+        transform: translate(-50%, -50%) scale(0.6);
+    }
+}
+
+.top-time {
+    margin: 0;
+    font-size: 1.85rem;
+    font-weight: 900;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+body[data-view="setup"] .timebar {
+    visibility: hidden;
+}
+
+/* ---------- 按鈕 ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 26px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.btn:disabled {
+    opacity: 0.45;
+}
+
+.btn-gold {
+    background: var(--hub-spot-gold);
+    color: var(--hub-spot-on-gold);
+}
+
+.btn-amber {
+    background: var(--hub-spot-gold-deep);
+    color: var(--hub-spot-on-gold);
+}
+
+.btn-chip {
+    border-color: var(--hub-spot-chip-line);
+    background: var(--hub-spot-chip);
+    color: var(--hub-spot-ink);
+}
+
+.btn-red {
+    background: var(--hub-spot-red-btn);
+    color: var(--hub-spot-on-red);
+}
+
+.btn.big {
+    min-height: 54px;
+    min-width: 160px;
+    font-size: 1.2rem;
+}
+
+.btn.small {
+    min-height: 38px;
+    padding: 0 16px;
+    font-size: 0.95rem;
+}
+
+.link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--hub-spot-chip-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--hub-spot-muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.link-pill:hover {
+    color: var(--hub-spot-ink);
+    background: var(--hub-spot-chip);
+}
+
+.link-pill kbd:not(.key) {
+    padding: 0 5px;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    font-size: 0.75rem;
+}
+
+/* ---------- 設定 ---------- */
+
+.setup {
+    padding: 22px 24px 24px;
+}
+
+.card {
+    border: 1px solid var(--hub-spot-panel-line);
+    border-radius: 22px;
+    background: var(--hub-spot-panel);
+}
+
+.setup-card {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 22px 40px 26px;
+}
+
+.card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.card-head h2 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 900;
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.setup-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 36px;
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    min-height: 54px;
+}
+
+.row-label {
+    color: var(--hub-spot-muted);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    min-width: 64px;
+    padding: 0 16px;
+    border: 1px solid var(--hub-spot-chip-line);
+    border-radius: 12px;
+    background: var(--hub-spot-chip);
+    color: var(--hub-spot-ink);
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.chip:hover:not(:disabled) {
+    background: var(--hub-spot-chip-hover);
+}
+
+.chip[aria-checked="true"] {
+    border-color: var(--hub-spot-gold);
+    background: var(--hub-spot-gold);
+    color: var(--hub-spot-on-gold);
+}
+
+.chip:disabled {
+    opacity: 0.45;
+}
+
+.row-note {
+    margin-left: 4px;
+    color: var(--hub-spot-muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.theme-select {
+    min-height: 42px;
+    min-width: 260px;
+    padding: 0 14px;
+    border: 1px solid var(--hub-spot-gold);
+    border-radius: 12px;
+    background: var(--hub-spot-chip);
+    font-size: 1.02rem;
+    font-weight: 800;
+}
+
+.rules-text {
+    margin: 10px 0 0;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--hub-spot-panel-deep);
+    color: var(--hub-spot-muted);
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.rosters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.rosters[data-count="1"] {
+    grid-template-columns: 1fr;
+}
+
+.roster {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 338px;
+    padding: 12px;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    background: var(--hub-spot-panel-deep);
+}
+
+.roster.is-over {
+    border-color: var(--hub-spot-gold);
+}
+
+.roster-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 2px;
+    font-size: 1.1rem;
+    font-weight: 900;
+}
+
+.roster-red .roster-title {
+    color: var(--hub-spot-red);
+}
+
+.roster-blue .roster-title {
+    color: var(--hub-spot-blue);
+}
+
+.roster-players .roster-title {
+    color: var(--hub-spot-gold);
+}
+
+.roster-title small {
+    color: var(--hub-spot-muted);
+    font-size: 0.85rem;
+}
+
+.mates {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rosters[data-count="1"] .mates {
+    grid-template-columns: 1fr 1fr;
+}
+
+.mate {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.mate.is-dragging {
+    opacity: 0.5;
+}
+
+.grip {
+    display: inline-flex;
+    color: var(--hub-spot-faint);
+    cursor: grab;
+}
+
+.mate-name {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--hub-spot-chip-line);
+    border-radius: 9px;
+    background: var(--hub-spot-chip);
+    font-size: 1.02rem;
+    font-weight: 800;
+}
+
+.mate-status {
+    flex: none;
+    color: var(--hub-spot-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mate-status.is-on {
+    color: var(--hub-spot-green);
+}
+
+.mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    flex: none;
+    min-width: 34px;
+    height: 36px;
+    padding: 0 5px;
+    border: 1px solid var(--hub-spot-chip-line);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--hub-spot-muted);
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.mini .icon {
+    width: 15px;
+    height: 15px;
+}
+
+.mini-blue {
+    color: var(--hub-spot-blue);
+}
+
+.mini-red {
+    color: var(--hub-spot-red);
+}
+
+.mini:disabled {
+    opacity: 0.35;
+}
+
+.add-mate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    margin-top: auto;
+    border: 1px dashed var(--hub-spot-chip-line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--hub-spot-muted);
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.add-mate:disabled {
+    opacity: 0.4;
+}
+
+.side-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.phone-box {
+    min-height: 124px;
+}
+
+.phone-ready {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.qr-box {
+    flex: none;
+    width: 124px;
+    height: 124px;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--hub-spot-qr-paper);
+    color: var(--hub-spot-on-gold);
+    font-size: 0.8rem;
+}
+
+.qr-box svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.phone-text {
+    min-width: 0;
+}
+
+.phone-title {
+    margin: 0 0 4px;
+    font-size: 1.1rem;
+    font-weight: 900;
+}
+
+.qr-url,
+.joined,
+.phone-note {
+    margin: 0 0 4px;
+    color: var(--hub-spot-muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.phone-off {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--hub-spot-panel-deep);
+}
+
+.side-error {
+    margin: 0;
+    color: var(--hub-spot-warn);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.side-error:empty {
+    display: none;
+}
+
+.start-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.start-button {
+    width: 100%;
+    min-height: 56px;
+    font-size: 1.3rem;
+}
+
+/* ---------- 遊戲 ---------- */
+
+.game {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr) 132px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "left stage right"
+        "ctrl ctrl ctrl";
+    gap: 14px 16px;
+    height: calc(100vh - 80px);
+    min-height: 600px;
+    padding: 16px 24px 16px;
+}
+
+/* 自己玩沒有藍隊欄：不留右邊空欄，兩張圖吃滿剩下的寬度。 */
+body[data-mode="solo"] .game {
+    grid-template-columns: 132px minmax(0, 1fr);
+    grid-template-areas:
+        "left stage"
+        "ctrl ctrl";
+}
+
+#col-left {
+    grid-area: left;
+}
+
+#col-right {
+    grid-area: right;
+}
+
+.team-col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    padding: 24px 10px 14px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--hub-spot-panel);
+}
+
+.team-col::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--hub-spot-solo);
+}
+
+.team-col[data-team="red"]::before {
+    background: var(--hub-spot-red);
+}
+
+.team-col[data-team="blue"]::before {
+    background: var(--hub-spot-blue);
+}
+
+.col-head {
+    text-align: center;
+}
+
+.col-name {
+    margin: 4px 0 0;
+    color: var(--hub-spot-solo);
+    font-size: 1.4rem;
+    font-weight: 900;
+}
+
+.team-col[data-team="red"] .col-name {
+    color: var(--hub-spot-red);
+}
+
+.team-col[data-team="blue"] .col-name {
+    color: var(--hub-spot-blue);
+}
+
+.col-score {
+    margin: 0;
+    font-size: 4.2rem;
+    font-weight: 900;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.col-people {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: auto;
+    min-height: 0;
+}
+
+.col-label {
+    margin: 0;
+    color: var(--hub-spot-muted);
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 8px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: var(--hub-spot-panel-deep);
+    color: var(--hub-spot-ink);
+    font-size: 1rem;
+    font-weight: 800;
+    text-align: left;
+}
+
+.person[aria-pressed="true"] {
+    border-color: var(--hub-spot-gold);
+}
+
+.person .key {
+    flex: none;
+    min-width: 1.4em;
+    padding: 0 4px;
+}
+
+.person-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.person-count {
+    flex: none;
+    color: var(--hub-spot-gold);
+    font-variant-numeric: tabular-nums;
+}
+
+.stage {
+    position: relative;
+    grid-area: stage;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+}
+
+.stage-tag {
+    margin: 0;
+    padding: 5px 30px;
+    border-radius: 999px;
+    background: var(--hub-spot-green);
+    color: var(--hub-spot-on-green);
+    font-size: 0.98rem;
+    font-weight: 900;
+}
+
+.pics {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+    min-height: 0;
+}
+
+.pic {
+    position: relative;
+    flex: none;
+    box-sizing: content-box;
+    overflow: hidden;
+    border: 3px solid var(--hub-spot-frame);
+    border-radius: 14px;
+    background: var(--hub-spot-panel-deep);
+    box-shadow: 0 10px 26px var(--hub-spot-shadow);
+}
+
+#pic-a,
+#pic-b {
+    cursor: crosshair;
+    touch-action: manipulation;
+}
+
+.pic-art,
+.pic-marks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.pic-art img,
+.pic-art svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.pic-marks {
+    pointer-events: none;
+    overflow: visible;
+}
+
+.paused {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    border-radius: 18px;
+    background: var(--hub-spot-panel-deep);
+}
+
+.paused p {
+    margin: 0;
+    font-size: 3rem;
+    font-weight: 900;
+}
+
+.controls {
+    grid-area: ctrl;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    min-height: 56px;
+}
+
+.armed {
+    margin: 0;
+    color: var(--hub-spot-muted);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.penalty-note {
+    margin: 0;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: var(--hub-spot-red-fill);
+    color: var(--hub-spot-ink);
+    font-size: 1.3rem;
+    font-weight: 900;
+}
+
+.control-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* 分隊代點：選是誰找到的 */
+.who-menu {
+    position: fixed;
+    z-index: 30;
+    width: 250px;
+    padding: 12px;
+    border: 2px solid var(--hub-spot-gold);
+    border-radius: 16px;
+    background: var(--hub-spot-panel);
+    box-shadow: 0 16px 36px var(--hub-spot-shadow);
+}
+
+.who-title {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.who-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.who {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 8px;
+    border: 1px solid var(--hub-spot-chip-line);
+    border-left: 6px solid var(--hub-spot-solo);
+    border-radius: 9px;
+    background: var(--hub-spot-panel-deep);
+    font-weight: 800;
+    text-align: left;
+}
+
+.who-red {
+    border-left-color: var(--hub-spot-red);
+}
+
+.who-blue {
+    border-left-color: var(--hub-spot-blue);
+}
+
+.who span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* ---------- 結算 ---------- */
+
+.result {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: calc(100vh - 80px);
+    min-height: 600px;
+    padding: 16px 24px 16px;
+}
+
+.result-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    padding: 16px 28px 14px;
+}
+
+.result-title {
+    margin: 0;
+    color: var(--hub-spot-gold);
+    font-size: 2.6rem;
+    font-weight: 900;
+}
+
+.result-title[data-team="red"] {
+    color: var(--hub-spot-red);
+}
+
+.result-title[data-team="blue"] {
+    color: var(--hub-spot-blue);
+}
+
+.result-score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 900;
+}
+
+.score-red {
+    color: var(--hub-spot-red);
+}
+
+.score-blue {
+    color: var(--hub-spot-blue);
+}
+
+.score-sub {
+    margin-left: 10px;
+    color: var(--hub-spot-muted);
+    font-size: 1.05rem;
+}
+
+.result-pics {
+    margin-top: 4px;
+}
+
+.result-people {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    margin: 0;
+    color: var(--hub-spot-ink);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.result-people strong {
+    color: var(--hub-spot-muted);
+}
+
+.result-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+}
+
+.result-total {
+    margin: 0 auto 0 0;
+    color: var(--hub-spot-muted);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+/* ---------- 對話框與提示 ---------- */
+
+.dialog {
+    width: min(560px, calc(100vw - 32px));
+    padding: 24px 26px;
+    border: 1px solid var(--hub-spot-panel-line);
+    border-radius: 20px;
+    background: var(--hub-spot-panel);
+    color: var(--hub-spot-ink);
+}
+
+.dialog::backdrop {
+    background: var(--hub-spot-veil);
+}
+
+.dialog h3 {
+    margin: 0 0 10px;
+    font-size: 1.5rem;
+}
+
+.dialog p {
+    color: var(--hub-spot-muted);
+    font-weight: 700;
+}
+
+.dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.keys-dialog {
+    width: min(860px, calc(100vw - 32px));
+}
+
+.keys-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.keys-grid h4 {
+    margin: 0 0 8px;
+    color: var(--hub-spot-gold);
+}
+
+.keys-grid p {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+}
+
+.keys-grid kbd {
+    padding: 0 6px;
+    border: 1px solid var(--hub-spot-chip-line);
+    border-radius: 6px;
+    background: var(--hub-spot-chip);
+    color: var(--hub-spot-ink);
+}
+
+.toast {
+    position: fixed;
+    bottom: 26px;
+    left: 50%;
+    z-index: 40;
+    margin: 0;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: var(--hub-spot-gold);
+    color: var(--hub-spot-on-gold);
+    font-weight: 900;
+    transform: translateX(-50%);
+}
+
+/* ---------- 窄螢幕（手機或小視窗） ---------- */
+
+@media (max-width: 860px) {
+    .topbar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "brand time"
+            "status status"
+            "bar bar";
+        gap: 6px 12px;
+        height: auto;
+        margin: 12px 16px 0;
+        padding: 10px 16px 12px;
+    }
+
+    .brand {
+        grid-area: brand;
+        font-size: 1.4rem;
+    }
+
+    .top-sub {
+        display: none;
+    }
+
+    .top-status {
+        grid-area: status;
+        font-size: 1.15rem;
+    }
+
+    .timebar {
+        grid-area: bar;
+    }
+
+    body[data-view="setup"] .timebar {
+        display: none;
+    }
+
+    .top-time {
+        grid-area: time;
+        font-size: 1.4rem;
+    }
+
+    .setup {
+        padding: 12px 16px 110px;
+    }
+
+    .setup-card {
+        padding: 16px;
+    }
+
+    .card-head {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .links {
+        justify-content: flex-start;
+    }
+
+    .setup-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+        padding: 4px 0;
+    }
+
+    .chip {
+        min-width: 0;
+        padding: 0 12px;
+    }
+
+    .theme-select {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .rosters,
+    .rosters[data-count="1"] .mates {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .roster {
+        min-height: 0;
+    }
+
+    .start-box {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10;
+        padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+        background: var(--hub-spot-bar);
+        border-top: 1px solid var(--hub-spot-bar-line);
+    }
+
+    .game,
+    body[data-mode="solo"] .game {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        grid-template-areas:
+            "left right"
+            "stage stage";
+        height: auto;
+        min-height: 0;
+        padding: 12px 16px 150px;
+    }
+
+    body[data-mode="solo"] #col-left {
+        grid-column: 1 / -1;
+    }
+
+    .team-col {
+        padding: 20px 10px 10px;
+    }
+
+    .col-score {
+        font-size: 2.6rem;
+    }
+
+    .pics {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .controls {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+        padding: 8px 16px max(10px, env(safe-area-inset-bottom));
+        background: var(--hub-spot-bar);
+        border-top: 1px solid var(--hub-spot-bar-line);
+    }
+
+    .armed {
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    .armed:empty {
+        display: none;
+    }
+
+    .control-buttons .key,
+    .result-actions .key {
+        display: none;
+    }
+
+    .penalty-note {
+        justify-self: center;
+        padding: 4px 14px;
+        font-size: 1rem;
+    }
+
+    .control-buttons {
+        justify-content: stretch;
+        gap: 8px;
+    }
+
+    .control-buttons .btn {
+        flex: 1;
+        min-width: 0;
+        padding: 0 10px;
+    }
+
+    .result {
+        height: auto;
+        min-height: 0;
+        padding: 12px 16px 100px;
+    }
+
+    .result-card {
+        padding: 14px;
+    }
+
+    .result-title {
+        font-size: 2rem;
+    }
+
+    .result-score {
+        font-size: 1.25rem;
+    }
+
+    .result-actions {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10;
+        padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+        background: var(--hub-spot-bar);
+        border-top: 1px solid var(--hub-spot-bar-line);
+    }
+
+    .result-total {
+        display: none;
+    }
+
+    .result-actions .btn {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .keys-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- 題庫管理連結（編輯題庫、這題有問題） ---------- */
+
+.source-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+.bank-button .key {
+    margin-left: 0;
+}
+
+.control-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    min-width: 0;
+}
+
+.flag-button {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 0.82rem;
+}
+
+.flag-button[hidden] {
+    display: none;
+}
+
+@media (max-width: 860px) {
+    .control-left {
+        justify-content: center;
+    }
+}
+
+/* 打包成獨立網站時（data-standalone）沒有手機連線與題庫管理，這些區塊不顯示。 */
+[data-standalone] [data-hub-only] {
+    display: none !important;
+}
