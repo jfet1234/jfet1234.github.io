@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>KK 音標教室</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="lessons.js" defer></script>
+        <script src="decode.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="KK 音標">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="brand">
+                <h1>KK 音標教室</h1>
+                <p>看到單字就知道怎麼拆、怎麼念</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="ghost" href="help.html">說明</a>
+                <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+            </div>
+        </header>
+
+        <div class="shell">
+            <div class="toolbar">
+                <nav class="tabs" id="tabs" role="tablist" aria-label="功能">
+                    <button type="button" role="tab" data-tab="course" aria-selected="true">課程</button>
+                    <button type="button" role="tab" data-tab="word" aria-selected="false">拆單字</button>
+                    <button type="button" role="tab" data-tab="abc" aria-selected="false">字母對照</button>
+                    <button type="button" role="tab" data-tab="chart" aria-selected="false">音標表</button>
+                    <button type="button" role="tab" data-tab="read" aria-selected="false">拼讀練習</button>
+                    <button type="button" role="tab" data-tab="quiz" aria-selected="false">聽力挑戰</button>
+                </nav>
+                <div class="voice-bar" aria-label="語音設定">
+                    <label class="field">
+                        <span>語音</span>
+                        <select id="voice-select" aria-label="英文語音"></select>
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox" id="slow-toggle">
+                        <span>慢速</span>
+                    </label>
+                </div>
+            </div>
+            <p class="notice" id="voice-notice" hidden></p>
+
+            <!-- ========== 課程 ========== -->
+            <main class="panel" data-panel="course" role="tabpanel">
+                <div class="row between course-top">
+                    <div class="seg" id="course-seg" role="radiogroup" aria-label="課程種類">
+                        <button type="button" role="radio" data-track="rules" aria-checked="true">規則課程（16 課）</button>
+                        <button type="button" role="radio" data-track="sight" aria-checked="false">常見不規則字（150 字）</button>
+                    </div>
+                    <p class="muted course-hint" id="course-hint"></p>
+                </div>
+                <div class="chart-layout">
+                    <section class="detail card" id="course-main" aria-live="polite"></section>
+                    <section class="board" aria-label="課程清單">
+                        <div class="progress">
+                            <span id="course-progress-text"></span>
+                            <div class="bar" aria-hidden="true"><i id="course-bar"></i></div>
+                        </div>
+                        <div class="lesson-list" id="course-list"></div>
+                    </section>
+                </div>
+            </main>
+
+            <!-- ========== 拆單字 ========== -->
+            <main class="panel" data-panel="word" role="tabpanel" hidden>
+                <div class="card word-card">
+                    <form class="word-form" id="word-form" autocomplete="off">
+                        <label class="sr-only" for="word-input">英文單字</label>
+                        <input id="word-input" type="text" inputmode="latin" autocapitalize="off" spellcheck="false" maxlength="24" placeholder="輸入英文單字，例如 computer">
+                        <button class="btn" type="submit">拆解</button>
+                    </form>
+                    <div class="row between word-tools">
+                        <div class="word-try" id="word-try"></div>
+                        <label class="switch">
+                            <input type="checkbox" id="word-hide">
+                            <span>先自己猜（音先遮住）</span>
+                        </label>
+                    </div>
+                    <p class="notice" id="word-error" hidden></p>
+                    <div id="word-result" aria-live="polite"></div>
+                </div>
+                <template data-word-tips>
+                    <summary>看到一個單字，照這五步拆</summary>
+                    <ol>
+                        <li><b>找母音字母</b>：a、e、i、o、u（y 在字中間或字尾也算）。連在一起的母音字母通常是一組，有幾組母音，大概就有幾個音節。</li>
+                        <li><b>圈出要一起念的字母</b>：sh、ch、th、ph、ck、ng，ee、ea、ai、oa、oo、ou、ow，ar、er、ir、or、ur。字尾的 e 通常不念。</li>
+                        <li><b>每一塊對一個音</b>：子音大多照字母念；母音看後面有沒有子音收尾，有就念短音（cat 的 æ），隔一個子音接 e 就念字母本身的音（cake 的 e）。</li>
+                        <li><b>切音節、找重音</b>：兩個音節的字通常重音在前面；a-、be-、re-、to- 開頭的通常在後面。不念重的母音常變成輕輕的 ə。</li>
+                        <li><b>從左到右念</b>：重音節念大聲、拉長，輕音節輕輕帶過。念完按「聽發音」對答案。</li>
+                    </ol>
+                </template>
+            </main>
+
+            <!-- ========== 字母對照 ========== -->
+            <main class="panel" data-panel="abc" role="tabpanel" hidden>
+                <div class="abc-intro">
+                    <h2>KK 音標是什麼？</h2>
+                    <p>同樣是 a，cat、cake、car 念法都不一樣。KK 用「一個符號＝一個固定的音」寫出實際念法，例如 cat［kæt］。大部分符號就是英文字母，先從認得的字母開始。</p>
+                </div>
+                <div class="chart-layout">
+                    <section class="detail card" id="abc-detail" aria-live="polite"></section>
+                    <section class="board" aria-label="26 個字母">
+                        <div class="group">
+                            <h2>26 個字母</h2>
+                            <p class="group-note">點字母，看它在單字裡通常念成哪幾個 KK 音標。格子下方是字母本身的念法。</p>
+                            <div class="abc-grid" id="abc-board"></div>
+                        </div>
+                        <div class="group">
+                            <h2>長得像字母、念法不一樣</h2>
+                            <p class="group-note">這幾個 KK 符號和英文字母長一樣，但要照 KK 的規則念。</p>
+                            <div class="look-list" id="abc-look"></div>
+                        </div>
+                        <div class="group">
+                            <h2>看不懂的符號怎麼認</h2>
+                            <p class="group-note">不是英文字母的符號，記住長相和常見拼法就好。點符號看嘴型圖，點單字聽發音。</p>
+                            <div class="shape-grid" id="abc-shapes"></div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <!-- ========== 音標表 ========== -->
+            <main class="panel" data-panel="chart" role="tabpanel" hidden>
+                <div class="chart-layout">
+                    <section class="detail card" id="detail" aria-live="polite"></section>
+                    <section class="board" aria-label="全部音標">
+                        <div class="progress">
+                            <span>已學會 <b id="learned-count">0</b>／<span id="total-count">0</span></span>
+                            <div class="bar" aria-hidden="true"><i id="learned-bar"></i></div>
+                        </div>
+                        <div id="board"></div>
+                        <p class="legend">
+                            <span><i class="dot dot-new"></i>中文沒有的音</span>
+                            <span><i class="dot dot-hard"></i>台灣人常搞混</span>
+                            <span><i class="dot dot-done"></i>已學會</span>
+                        </p>
+                    </section>
+                </div>
+            </main>
+
+            <!-- ========== 拼讀練習 ========== -->
+            <main class="panel" data-panel="read" role="tabpanel" hidden>
+                <div class="card read-card">
+                    <div class="row between">
+                        <div class="seg" id="level-seg" role="radiogroup" aria-label="難度"></div>
+                        <label class="switch">
+                            <input type="checkbox" id="hide-word">
+                            <span>先遮住英文</span>
+                        </label>
+                    </div>
+
+                    <div class="read-stage">
+                        <p class="read-count muted" id="read-count"></p>
+                        <div class="read-kk" id="read-kk" aria-label="KK 音標"></div>
+                        <button class="read-word" type="button" id="read-word"></button>
+                        <div class="syllables" id="read-syllables"></div>
+                    </div>
+
+                    <div class="hint-box" id="read-hint">點上面任何一個音標，這裡會告訴你怎麼念。</div>
+
+                    <div class="row center">
+                        <button class="btn" type="button" id="read-play">▶ 聽發音</button>
+                        <button class="ghost" type="button" id="read-prev">← 上一個</button>
+                        <button class="ghost" type="button" id="read-next">下一個 →</button>
+                        <button class="ghost" type="button" id="read-random">隨機</button>
+                    </div>
+                    <div class="rec" data-rec="read"></div>
+                </div>
+                <div class="card tips">
+                    <h2>看 KK 念單字的三個步驟</h2>
+                    <ol>
+                        <li><b>從左到右一個一個念</b>，不認得的音標點一下看提示。</li>
+                        <li><b>找重音符號 ˋ</b>：它後面那個音節要念得比較大聲、比較長。ˏ 是次重音，稍微重一點。</li>
+                        <li><b>字尾子音收住就好</b>，不要多加「ㄜ」：book 是［bʊk］，不是「ㄅㄨ ㄎㄜ」。</li>
+                    </ol>
+                </div>
+            </main>
+
+            <!-- ========== 聽力挑戰 ========== -->
+            <main class="panel" data-panel="quiz" role="tabpanel" hidden>
+                <div class="card quiz-card">
+                    <div class="row between">
+                        <div class="seg" id="mode-seg" role="radiogroup" aria-label="題型">
+                            <button type="button" role="radio" data-mode="pair" aria-checked="true">二選一：聽是哪個字</button>
+                            <button type="button" role="radio" data-mode="fill" aria-checked="false">填空：缺哪個音標</button>
+                        </div>
+                        <p class="score" id="score"></p>
+                    </div>
+
+                    <div class="filter" id="pair-filter" aria-label="練習哪幾組"></div>
+                    <div class="filter" id="fill-filter" aria-label="練習範圍" hidden></div>
+
+                    <div class="quiz-stage">
+                        <p class="quiz-ask" id="quiz-ask"></p>
+                        <div class="quiz-q" id="quiz-q"></div>
+                        <button class="btn big" type="button" id="quiz-play">▶ 再聽一次</button>
+                        <div class="options" id="quiz-options"></div>
+                        <div class="feedback" id="quiz-feedback" hidden></div>
+                        <button class="btn" type="button" id="quiz-next" hidden>下一題 →</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

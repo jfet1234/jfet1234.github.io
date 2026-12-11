@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>KK 音標教室操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="KK 音標">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟 KK 音標教室</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>KK 音標教室操作說明</h1>
+            <p class="docs-intro">給完全不會發音的人：先看懂嘴巴和舌頭怎麼動，再聽示範、跟著念、錄下來比對，最後用聽力挑戰確認自己聽得出差別。</p>
+
+            <section id="order" class="doc-section">
+                <h2>建議的學習順序</h2>
+                <ol>
+                    <li><strong>課程</strong>：照順序學 16 課拼字規則，每課考過才往下；再練 150 個要直接記的常見不規則字。</li>
+                    <li><strong>拆單字</strong>：遇到不會念的字就輸入，看它怎麼拆、每塊念什麼。多拆幾個字，規則自然會記起來。</li>
+                    <li><strong>字母對照</strong>：連符號都看不懂的話，先從認得的 26 個字母開始，看每個字母通常念成哪幾個 KK 音標。</li>
+                    <li><strong>母音</strong>：先學 i／ɪ、ɛ／æ、ʌ／ɑ、ʊ／u 這幾組，台灣人最常搞混。</li>
+                    <li><strong>子音</strong>：大部分和注音很像，先練橘點標示的「中文沒有的音」：v、θ、ð、z、ʒ、r。</li>
+                    <li><strong>雙母音與加 r 的組合</strong>：都是把兩個學過的音連起來。</li>
+                    <li><strong>拼讀練習</strong>：看 KK 念整個單字。</li>
+                    <li><strong>聽力挑戰</strong>：聽得出差別，才念得出差別。</li>
+                </ol>
+            </section>
+
+            <section id="course" class="doc-section">
+                <h2>課程</h2>
+                <ul>
+                    <li>第一次開啟會先看到這個分頁。上方切換「規則課程」和「常見不規則字」。</li>
+                    <li><strong>規則課程</strong>：16 課，從短母音（cat）到長字尾（-tion）。每課有規則說明、重點音標（點了看嘴型）和 12 個例字；點例字會念出來，並把字拆成字母塊給你看。</li>
+                    <li>按「開始測驗」：6 題，「看字選念法」和「聽音選字」交錯。答對 5 題過關，下一課才能考。可以先看還沒解鎖的課，但要照順序考。</li>
+                    <li><strong>常見不規則字</strong>：150 個常用字（the、of、said、one…），照拼字規則一定念錯，要直接記。依常用程度分 10 組，每組 15 個。</li>
+                    <li>練習時看字選念法，錯誤選項常是「照規則念」的念法，選到會提醒你。答錯的字隔幾張會再出現；同一個字連續答對兩次算「熟」。</li>
+                    <li>學會這兩部分，大部分常用字都能念得八九不離十；但英文還是有例外，遇到沒把握的字用「拆單字」查，或聽發音對照。</li>
+                </ul>
+            </section>
+
+            <section id="word" class="doc-section">
+                <h2>拆單字</h2>
+                <ul>
+                    <li>輸入任何英文單字按「拆解」（或點「試試看」的字），會顯示：幾個字母 → 拆成幾塊 → 幾個音 → 幾個音節。</li>
+                    <li><strong>① 字母塊</strong>：一個框是一個音節，「重」的框是重音節。綠底是母音（有幾個母音塊就有幾個音節），劃掉的是不念的字母。點一塊，下方會說明為什麼這樣念，並可跳到嘴型圖。</li>
+                    <li><strong>② 合起來念</strong>：完整的 KK，以及每個音節的中文近似音和要念重還是輕。</li>
+                    <li><strong>內建字典有的字</strong>（約 575 個常用字，以及它們加 -s、-ed、-ing 的變化形）顯示正確念法；不照規則的地方用橘色框標出來，點了會說照規則會念成什麼。</li>
+                    <li><strong>字典沒有的字</strong>是照拼字規則猜的，大部分常見字會對或很接近，但英文例外很多。按「聽發音」用電腦語音對照。</li>
+                    <li>勾「先自己猜」：每一塊的音先遮住，自己想好再點那一塊翻開，全部翻開才顯示合起來的念法。</li>
+                    <li>read、live、close 這類同一個拼法有兩種念法的字，會另外提醒。</li>
+                </ul>
+            </section>
+
+            <section id="abc" class="doc-section">
+                <h2>字母對照</h2>
+                <ul>
+                    <li>點 26 個字母任一個，看字母本身怎麼念、在單字裡常念成哪幾個音標（拼法、中文近似音、例字），以及拼字提醒。</li>
+                    <li>「長得像字母、念法不一樣」：KK 的 j 是「一」（對應字母 y）、e 是「ㄟ」、o 是「ㄡ」等。</li>
+                    <li>「看不懂的符號怎麼認」：17 個不是英文字母的符號，用長相記（例如 ʌ 是倒過來的 v）並列出常見拼法。</li>
+                    <li>點任何一個音標按鈕會跳到音標表看嘴型圖；點單字會念出來。</li>
+                </ul>
+            </section>
+
+            <section id="chart" class="doc-section">
+                <h2>音標表</h2>
+                <ul>
+                    <li>點任何一個音標，上方（手機）或左邊（電腦）會顯示說明：中文近似音、三步驟（嘴巴、舌頭、聲音）、常見錯誤與例字。</li>
+                    <li><strong>口腔側面圖</strong>：臉朝左。粉紅色是舌頭，橘點是發音位置，綠色虛線是氣流（鼻音會從鼻子出去），喉嚨旁的藍色波浪代表聲帶震動。</li>
+                    <li><strong>正面嘴型</strong>：嘴唇是圓、自然還是往兩邊拉，嘴巴張多大。</li>
+                    <li>雙母音和加 r 的組合會自動在「起點」和「終點」之間切換，也可以自己點。</li>
+                    <li>子音左右成對：嘴型一樣，左邊聲帶不震動、右邊震動。把手指放在喉嚨上，有震動就是右邊那個。</li>
+                    <li>學會一個就按「標記為學會」，格子會打勾，上方顯示進度。</li>
+                    <li>格子右上角的橘點是「中文沒有的音」，藍點是「台灣人常搞混」。</li>
+                </ul>
+            </section>
+
+            <section id="read" class="doc-section">
+                <h2>拼讀練習</h2>
+                <ul>
+                    <li>分單音節、兩個音節、多音節三級。先自己看 KK 念一次，再按「聽發音」對答案。</li>
+                    <li>勾「先遮住英文」可以只看音標猜是哪個字。</li>
+                    <li>點 KK 裡任何一個音標會出現提示；按「看嘴型圖」跳回音標表。</li>
+                    <li>下方的音節方塊標出重音：「重」要念大聲、念長，「輕」要輕輕帶過。</li>
+                </ul>
+            </section>
+
+            <section id="quiz" class="doc-section">
+                <h2>聽力挑戰</h2>
+                <ul>
+                    <li><strong>二選一</strong>：念一個字，從兩個只差一個音的字（例如 ship／sheep）選出聽到的那個。可以只練某幾組。</li>
+                    <li><strong>填空</strong>：單字的 KK 少了一個音標，聽發音選出正確的音標。</li>
+                    <li>答錯會標出正解，並可以兩個字都聽一次、直接跳到嘴型圖。最佳連續答對紀錄會保存。</li>
+                </ul>
+            </section>
+
+            <section id="voice" class="doc-section">
+                <h2>語音與慢速</h2>
+                <p>示範音使用瀏覽器內建的英文朗讀，不需要網路服務。頁首可以換語音（美式優先），勾「慢速」會念得比較慢。如果出現「沒有英文語音」，到系統設定的輔助使用 → 語音內容下載英文語音後重新整理。</p>
+                <p>朗讀是電腦合成的聲音，大多數字都準，但少數字（例如 caught、dog）會依語音的口音念得接近 ɑ，這在美國很多地區也是正常的念法。</p>
+            </section>
+
+            <section id="record" class="doc-section">
+                <h2>錄音比對</h2>
+                <p>按「錄我的發音」跟著念，最多錄 4 秒；「示範＋自己」會先念示範再播你的錄音，方便比較。錄音只存在這個頁面的記憶體，不會存檔也不會上傳，關掉或換字就消失。需要用 <code>http://127.0.0.1:8765</code> 或 https 網址開啟，並允許麥克風。</p>
+            </section>
+
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>課程進度（過關的課、最佳成績、每個不規則字的熟悉程度）、上次拆的字、是否先自己猜、上次看的字母、已學會的音標、上次看的音標與分頁、拼讀進度、題型與最佳紀錄、語音與慢速設定，存在這個瀏覽器（localStorage）。無痕模式下不會保存，但功能照常。</p>
+            </section>
+        </main>
+    </body>
+</html>
