@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <title>小瑪莉麻仔台</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="小瑪莉">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <main class="page-shell">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">VIRTUAL ARCADE · LOCAL ONLY</p>
+                    <h1>小瑪莉麻仔台</h1>
+                </div>
+                <div class="top-actions">
+                    <button id="sound-button" class="icon-button" type="button" aria-pressed="true">🔊 音效</button>
+                    <a class="icon-button" href="help.html" target="_blank" rel="noopener">操作說明 ↗</a>
+                </div>
+            </header>
+
+            <section class="notice" aria-label="娛樂用途說明">
+                <strong>純娛樂虛擬點數</strong><span>不能儲值、兌現或交換現金；所有紀錄只保存在此瀏覽器。</span>
+            </section>
+
+            <section id="cabinet" class="cabinet" aria-label="小瑪莉麻仔台遊戲機台">
+                <div class="cabinet-header">
+                    <div class="led-panel"><span>中獎 / BONUS-WIN</span><strong id="win-meter">00000</strong></div>
+                    <div class="marquee"><i></i><span>小瑪莉</span><b>麻仔台</b><i></i></div>
+                    <div class="led-panel"><span>投幣 / CREDIT</span><strong id="credit-meter">10000</strong></div>
+                </div>
+
+                <div id="game-board" class="game-board" aria-label="24 格環形跑燈盤"></div>
+
+                <section class="bet-deck-section" aria-labelledby="bet-deck-title">
+                    <div class="bet-deck-heading">
+                        <div><p class="eyebrow">BET BUTTONS</p><h2 id="bet-deck-title">逐格加注</h2></div>
+                        <p>短按 +1 點 · 長按連續累加</p>
+                    </div>
+                    <div id="bet-deck" class="bet-deck" aria-label="24 格下注按鍵"></div>
+                </section>
+
+                <section class="meter-row" aria-label="本局統計">
+                    <div class="mini-meter"><span>本局下注</span><strong id="bet-total">0</strong></div>
+                    <div class="mini-meter"><span>理論派彩</span><strong id="expected-meter">0.00</strong></div>
+                    <div class="mini-meter"><span>免費重跑</span><strong id="replay-meter">否</strong></div>
+                    <div class="mini-meter"><span>最大派彩</span><strong id="biggest-meter">0</strong></div>
+                </section>
+
+                <div class="controls">
+                    <button id="clear-button" class="control ghost" type="button">清除下注</button>
+                    <button id="repeat-button" class="control ghost" type="button">沿用上一局</button>
+                    <button id="start-button" class="control start" type="button"><span>●</span> 開始跑燈</button>
+                    <button id="reset-button" class="control danger" type="button">重設遊戲</button>
+                </div>
+                <p id="message" class="message" aria-live="polite">在下方任一格短按或長按加注後，按「開始跑燈」。</p>
+            </section>
+
+            <section class="info-grid">
+                <article class="panel payoff-panel">
+                    <div class="panel-heading">
+                        <div><p class="eyebrow">PAYTABLE</p><h2>格位與機率</h2></div>
+                        <span>公開娛樂版規則</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>格位</th><th>派彩</th><th>單格機率</th><th>說明</th></tr></thead>
+                            <tbody id="paytable"></tbody>
+                        </table>
+                    </div>
+                    <p class="small-note">理論派彩會依目前各格下注額、BONUS 平均倍率與 ONCE MORE 免費重跑機率計算。全格各押 1 點時，預設理論回收約 91.4%。</p>
+                </article>
+
+                <article class="panel history-panel">
+                    <div class="panel-heading"><div><p class="eyebrow">LOCAL HISTORY</p><h2>最近紀錄</h2></div><span id="round-count">0 局</span></div>
+                    <ol id="history" class="history"></ol>
+                </article>
+            </section>
+        </main>
+
+        <template id="field-template">
+            <div class="field">
+                <span class="field-lamp" aria-hidden="true"></span>
+                <span class="field-icon"></span>
+                <span class="field-name"></span>
+                <span class="field-payout"></span>
+                <span class="field-bet" aria-label="目前下注"></span>
+            </div>
+        </template>
+        <template id="bet-button-template">
+            <button class="bet-button" type="button">
+                <span class="bet-button-icon"></span>
+                <span class="bet-button-name"></span>
+                <strong class="bet-button-value">0</strong>
+                <small>點</small>
+            </button>
+        </template>
+    </body>
+</html>

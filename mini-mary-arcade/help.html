@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>小瑪莉麻仔台操作說明</title>
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <style>
+            body { margin: 0; color: #dcefff; background: #071426; font-family: "PingFang TC", system-ui, sans-serif; }
+            main { width: min(760px, calc(100% - 36px)); margin: 0 auto; padding: 36px 0 60px; }
+            h1 { color: #ffd36a; } h2 { margin-top: 2rem; color: #8fd9ff; } li, p { line-height: 1.75; } code { border-radius: 4px; padding: .1em .35em; background: #183553; } .notice { border: 1px solid #8d6430; border-radius: 10px; padding: 12px; color: #ffe5a1; background: #281d0d; }
+            a { color: #95daff; }
+        </style>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="小瑪莉">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body><main>
+        <p><a href="index.html">← 回小瑪莉麻仔台</a></p>
+        <h1>小瑪莉麻仔台操作說明</h1>
+        <p class="notice">這是離線娛樂遊戲，所有點數都是本機虛擬點數，不能兌現、轉讓或儲值。</p>
+        <h2>怎麼玩</h2>
+        <ol>
+            <li>在環形跑燈下方的一整排格位按鍵短按加 1 點；按住約 0.35 秒後會持續累加。每格都能下注，單局合計不得超過目前餘額。</li>
+            <li>按「開始跑燈」，或未聚焦按鍵時按空白鍵。</li>
+            <li>跑燈停在已下注的一般格時，依該格倍率派彩；停在未下注格不派彩。</li>
+            <li><strong>ONCE MORE</strong> 會鎖定原下注並免費再跑一次；<strong>BONUS</strong> 會啟動中央三段倍率燈。</li>
+        </ol>
+        <h2>透明機率</h2>
+        <p>每格倍率與單格結果機率均列在遊戲下方。另有未中獎結果，因此同時下注所有格並不保證獲利。理論派彩會依目前實際下注配置計算，並納入 BONUS 平均倍率與 ONCE MORE 免費重跑的機率。</p>
+        <h2>保存與重設</h2>
+        <p>點數、下注、音效與最近 50 筆紀錄會保存於此瀏覽器的 <code>mini_mary_arcade_v1</code>。按「重設遊戲」會清除此工具的資料，重新從 10,000 點開始；不影響其他工具。</p>
+    </main></body>
+</html>
