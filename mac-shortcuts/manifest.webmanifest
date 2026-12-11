@@ -1,0 +1,35 @@
+{
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "name": "Mac 快速鍵",
+  "short_name": "Mac 快速鍵",
+  "description": "Mac 常用鍵盤快速鍵：像系統搜尋一樣打字或直接按組合鍵查，右邊播出執行前 → 執行後；鍵盤畫面一眼看出每一層有哪些鍵有快速鍵；闖關練習每關約 10 題；完整說明表可切換卡片或列表、印成 A4 速查表。內建 Finder、全系統、截圖、文字編輯、Chrome、VS Code、終端機，可以新增、編輯、貼上筆記匯入，資料存在這台電腦。",
+  "background_color": "#f5f7fa",
+  "theme_color": "#f5f7fa",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

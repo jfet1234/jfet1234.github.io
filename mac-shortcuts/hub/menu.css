@@ -1,0 +1,255 @@
+/*
+ * 工具中心共用「選單」的樣式（搭配 assets/menu.js；規範見 docs/dev/DESIGN.md「下拉選單與日期欄」）。
+ *
+ * 顏色跟著工具：在工具的 styles.css 的 :root 設下面這些變數（沒設的用全站 --hub-* 主題色）。
+ * 工具的深色主題換了自己的變數，選單就跟著變深色。
+ *
+ *     --hub-menu-bg       選單底色
+ *     --hub-menu-ink      項目的字
+ *     --hub-menu-line     框線、分隔線
+ *     --hub-menu-hover    滑過、鍵盤選到的項目底色
+ *     --hub-menu-accent   選中項目的字與打勾、鍵盤焦點框
+ *     --hub-menu-danger   刪除這類項目的字
+ *     --hub-menu-muted    分組標題、項目右邊的小字
+ *     --hub-menu-warn     小字的提醒色（data-note-tone="warn"）
+ *     --hub-menu-shadow   陰影
+ *     --hub-select-bg     下拉按鈕（.hub-select-btn）底色，預設同選單底色
+ *     --hub-select-line   下拉按鈕框線，預設同選單框線
+ *     --hub-select-ink    下拉按鈕的字，預設同選單的字
+ *
+ * 深色畫面（例如邊煮邊看）在亮色主題裡打開的選單用 { dark: true }，顏色用 --hub-menu-dark-*（有預設值）。
+ * class 都用 hub-menu／hub-select 開頭；按鈕都先重設，工具自己對 button 的樣式不會影響到這裡。
+ */
+.hub-menu,
+.hub-select-btn {
+    --hubm-bg: var(--hub-menu-bg, var(--hub-surface, #ffffff));
+    --hubm-ink: var(--hub-menu-ink, var(--hub-text, #22362e));
+    --hubm-line: var(--hub-menu-line, var(--hub-line, #dde4da));
+    --hubm-hover: var(--hub-menu-hover, var(--hub-surface-sunken, #f0f3ec));
+    --hubm-accent: var(--hub-menu-accent, var(--hub-accent, #245b48));
+    --hubm-danger: var(--hub-menu-danger, var(--hub-danger-text, #8a3f2c));
+    --hubm-muted: var(--hub-menu-muted, var(--hub-muted, #5c6c64));
+    --hubm-warn: var(--hub-menu-warn, var(--hub-warn-text, #6b5520));
+    --hubm-shadow: var(--hub-menu-shadow, 0 2px 6px rgba(30, 30, 20, 0.08), 0 14px 32px rgba(30, 30, 20, 0.16));
+}
+
+.hub-menu.hub-menu-dark {
+    --hubm-bg: var(--hub-menu-dark-bg, #2f2a25);
+    --hubm-ink: var(--hub-menu-dark-ink, #f3ece3);
+    --hubm-line: var(--hub-menu-dark-line, rgba(255, 255, 255, 0.1));
+    --hubm-hover: var(--hub-menu-dark-hover, rgba(255, 255, 255, 0.1));
+    --hubm-accent: var(--hub-menu-dark-accent, #ff8f7e);
+    --hubm-danger: var(--hub-menu-dark-danger, #ff8f7e);
+    --hubm-muted: var(--hub-menu-dark-muted, rgba(243, 236, 227, 0.6));
+    --hubm-warn: var(--hub-menu-dark-warn, #f2c46d);
+    --hubm-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- 選單 ---------- */
+
+.hub-menu {
+    box-sizing: border-box;
+    position: fixed;
+    z-index: 1000;
+    min-width: 190px;
+    max-width: calc(100vw - 16px);
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--hubm-line);
+    border-radius: 14px;
+    background: var(--hubm-bg);
+    color: var(--hubm-ink);
+    box-shadow: var(--hubm-shadow);
+    font-size: 14px;
+    line-height: 1.3;
+    text-align: left;
+    animation: hub-menu-in 0.12s ease-out;
+}
+
+.hub-menu[hidden] {
+    display: none !important;
+}
+
+@keyframes hub-menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hub-menu {
+        animation: none;
+    }
+}
+
+.hub-menu .hub-menu-item {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 9px;
+    color: var(--hubm-ink);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.hub-menu .hub-menu-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hub-menu .hub-menu-item:hover,
+.hub-menu .hub-menu-item:focus-visible {
+    background: var(--hubm-hover);
+}
+
+.hub-menu .hub-menu-item:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--hubm-accent);
+}
+
+.hub-menu .hub-menu-item[disabled] {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* 選中的：主色字＋右邊打勾，不只靠顏色。 */
+.hub-menu .hub-menu-on {
+    color: var(--hubm-accent);
+    font-weight: 800;
+}
+
+.hub-menu .hub-menu-danger {
+    color: var(--hubm-danger);
+}
+
+.hub-menu svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hub-menu .hub-menu-check {
+    width: 15px;
+    height: 15px;
+    stroke-width: 3;
+    color: var(--hubm-accent);
+}
+
+.hub-menu .hub-menu-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+}
+
+/* 分組標題（<optgroup>、{ head }）與項目右邊的小字（{ note }）。 */
+.hub-menu .hub-menu-head {
+    padding: 10px 12px 4px;
+    color: var(--hubm-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.hub-menu .hub-menu-head:first-child {
+    padding-top: 4px;
+}
+
+.hub-menu .hub-menu-note {
+    flex: none;
+    color: var(--hubm-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.hub-menu .hub-menu-note-warn {
+    color: var(--hubm-warn);
+    font-weight: 700;
+}
+
+.hub-menu .hub-menu-note-accent {
+    color: var(--hubm-accent);
+    font-weight: 700;
+}
+
+.hub-menu hr {
+    margin: 4px 6px;
+    border: 0;
+    border-top: 1px solid var(--hubm-line);
+}
+
+/* ---------- 換掉內建下拉的按鈕（<select data-hub-select>） ---------- */
+
+select.hub-select-native {
+    display: none !important;
+}
+
+.hub-select-btn {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 0 10px 0 12px;
+    border: 1px solid var(--hub-select-line, var(--hubm-line));
+    border-radius: 10px;
+    background: var(--hub-select-bg, var(--hubm-bg));
+    color: var(--hub-select-ink, var(--hubm-ink));
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.hub-select-btn:focus-visible {
+    outline: 2px solid var(--hubm-accent);
+    outline-offset: 2px;
+}
+
+.hub-select-btn[disabled] {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.hub-select-btn .hub-select-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hub-select-btn .hub-select-chev {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.75;
+    transition: transform 0.15s ease;
+}
+
+.hub-select-btn[aria-expanded="true"] .hub-select-chev {
+    transform: rotate(180deg);
+}

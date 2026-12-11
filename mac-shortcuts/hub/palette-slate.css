@@ -1,0 +1,130 @@
+/*
+ * 共用配色：中性藍灰（D-123）。工具與管理類（計算機、房貸、書籤、測速）：冷白灰底、靛藍主色；深色是深海軍藍底。
+ * 用法：在 theme.css 後面載入 <link rel="stylesheet" href="../../assets/palette-slate.css">，規範見 docs/dev/DESIGN.md「共用配色」。
+ * 只覆寫共用的 --hub-* 顏色（37 個）；工具專用顏色照舊寫在 theme.css。改色碼時淺色、深色都要重驗對比。
+ */
+:root {
+    color-scheme: light;
+    --hub-bg: #f5f7fa;
+    --hub-surface: #ffffff;
+    --hub-surface-soft: #eaf0f7;
+    --hub-surface-sunken: #eef2f6;
+    --hub-header: rgba(255,255,255,0.78);
+    --hub-text: #1d2c3e;
+    --hub-muted: #52667a;
+    --hub-placeholder: #738397;
+    --hub-line: #d8e0e8;
+    --hub-line-soft: #e9eef3;
+    --hub-line-strong: #bcc9d6;
+    --hub-accent: #365d9d;
+    --hub-accent-soft: #e2ebf8;
+    --hub-accent-line: #b4c8e8;
+    --hub-on-accent: #ffffff;
+    --hub-focus: #4d79c0;
+    --hub-up: #b04444;
+    --hub-down: #23765f;
+    --hub-up-soft: #f9e8e8;
+    --hub-down-soft: #e1f1eb;
+    --hub-warn-bg: #fbf4df;
+    --hub-warn-line: #e4d19a;
+    --hub-warn-text: #68521e;
+    --hub-danger-bg: #fbeaec;
+    --hub-danger-line: #e8c2c7;
+    --hub-danger-text: #8a3540;
+    --hub-star: #8a681f;
+    --hub-star-fill: #f2e0a4;
+    --hub-chart-1: #416da5;
+    --hub-chart-2: #9a672e;
+    --hub-chart-3: #755f98;
+    --hub-chart-4: #3f7b8a;
+    --hub-chart-grid: #d8e0e8;
+    --hub-shadow: 0 7px 20px rgba(34,54,78,0.06);
+    --hub-backdrop: rgba(18,34,54,0.50);
+    --hub-scroll-thumb: rgba(29,44,62,0.34);
+    --hub-scroll-thumb-hover: rgba(29,44,62,0.56);
+}
+
+/* 深色：系統為深色且未手動選淺色時，或手動選深色時套用（選擇器和 theme.css 一樣，靠載入順序蓋過）。 */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --hub-bg: #101722;
+        --hub-surface: #182231;
+        --hub-surface-soft: #202d3e;
+        --hub-surface-sunken: #131d2a;
+        --hub-header: rgba(16,23,34,0.84);
+        --hub-text: #e4ebf4;
+        --hub-muted: #a6b5c8;
+        --hub-placeholder: #899aae;
+        --hub-line: #2a394b;
+        --hub-line-soft: #223042;
+        --hub-line-strong: #40536a;
+        --hub-accent: #91b5ff;
+        --hub-accent-soft: #1d355e;
+        --hub-accent-line: #355b9e;
+        --hub-on-accent: #15223c;
+        --hub-focus: #91b5ff;
+        --hub-up: #ff8989;
+        --hub-down: #6fd1ad;
+        --hub-up-soft: #442428;
+        --hub-down-soft: #193a31;
+        --hub-warn-bg: #352f1c;
+        --hub-warn-line: #60522b;
+        --hub-warn-text: #f1d88f;
+        --hub-danger-bg: #42242a;
+        --hub-danger-line: #6d3943;
+        --hub-danger-text: #ffb1ba;
+        --hub-star: #f0c957;
+        --hub-star-fill: #5b4c1e;
+        --hub-chart-1: #91b5ff;
+        --hub-chart-2: #dfad63;
+        --hub-chart-3: #c5aaf1;
+        --hub-chart-4: #73c9d6;
+        --hub-chart-grid: #2a394b;
+        --hub-shadow: none;
+        --hub-backdrop: rgba(0,0,0,0.62);
+        --hub-scroll-thumb: rgba(228,235,244,0.30);
+        --hub-scroll-thumb-hover: rgba(228,235,244,0.52);
+    }
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --hub-bg: #101722;
+    --hub-surface: #182231;
+    --hub-surface-soft: #202d3e;
+    --hub-surface-sunken: #131d2a;
+    --hub-header: rgba(16,23,34,0.84);
+    --hub-text: #e4ebf4;
+    --hub-muted: #a6b5c8;
+    --hub-placeholder: #899aae;
+    --hub-line: #2a394b;
+    --hub-line-soft: #223042;
+    --hub-line-strong: #40536a;
+    --hub-accent: #91b5ff;
+    --hub-accent-soft: #1d355e;
+    --hub-accent-line: #355b9e;
+    --hub-on-accent: #15223c;
+    --hub-focus: #91b5ff;
+    --hub-up: #ff8989;
+    --hub-down: #6fd1ad;
+    --hub-up-soft: #442428;
+    --hub-down-soft: #193a31;
+    --hub-warn-bg: #352f1c;
+    --hub-warn-line: #60522b;
+    --hub-warn-text: #f1d88f;
+    --hub-danger-bg: #42242a;
+    --hub-danger-line: #6d3943;
+    --hub-danger-text: #ffb1ba;
+    --hub-star: #f0c957;
+    --hub-star-fill: #5b4c1e;
+    --hub-chart-1: #91b5ff;
+    --hub-chart-2: #dfad63;
+    --hub-chart-3: #c5aaf1;
+    --hub-chart-4: #73c9d6;
+    --hub-chart-grid: #2a394b;
+    --hub-shadow: none;
+    --hub-backdrop: rgba(0,0,0,0.62);
+    --hub-scroll-thumb: rgba(228,235,244,0.30);
+    --hub-scroll-thumb-hover: rgba(228,235,244,0.52);
+}

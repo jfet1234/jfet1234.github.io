@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f7fa">
+        <title>Mac 快速鍵 操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/palette-slate.css">
+        <link rel="stylesheet" href="hub/styles.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Mac 快速鍵">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟 Mac 快速鍵</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>Mac 快速鍵 操作說明</h1>
+            <p class="docs-intro">查 Mac 常用的鍵盤快速鍵與終端機指令。有「查詢」「鍵盤」「練習」「說明表」四個畫面；新增、編輯、貼上匯入在說明表，備份在右上角的「⋯」。改版前的快速鍵資料（常用、自己新增的、改過的）都還在。</p>
+
+            <section id="find" class="doc-section">
+                <h2>查詢</h2>
+                <ul>
+                    <li>打開就可以直接打字：說明文字、按鍵寫法都能搜，例如「隱藏」「command shift」「⌘⇧.」。符合的字會標出來。</li>
+                    <li>搜尋框下面的分類膠囊可以縮小範圍，數字是目前搜尋結果裡各分類有幾筆。</li>
+                    <li><kbd>↑</kbd> <kbd>↓</kbd> 選上一筆、下一筆，右邊馬上播出「執行前 → 執行後」；<kbd>↩</kbd> 複製按鍵（例如 ⇧⌘.），終端機指令就複製整行指令；<kbd>esc</kbd> 清除搜尋。</li>
+                    <li><strong>按鍵查詢</strong>：按 <kbd>⌘K</kbd> 或搜尋框右邊的按鈕，然後直接按要查的組合鍵，就會列出它在各分類做什麼；只按住 ⌘⇧ 這類修飾鍵，會列出用到這組修飾鍵的全部快速鍵。<kbd>esc</kbd> 結束。⌘Q、⌘W、⇧⌘3 這類會被系統或瀏覽器先執行，不要按。</li>
+                    <li>右邊預覽下面可以「加入常用」「標記狀態（已試過／待確認）」「複製」；終端機指令的路徑可以直接改，會記住。</li>
+                </ul>
+            </section>
+
+            <section id="board" class="doc-section">
+                <h2>鍵盤</h2>
+                <ul>
+                    <li>上方「修飾鍵圖層」切換要看哪一層（無、⌘、⇧⌘…），數字是那一層有幾組快速鍵；也可以點鍵盤上的 ⌘⌥⌃⇧ 自己組，或直接按住實體鍵盤的修飾鍵。</li>
+                    <li>有快速鍵的鍵會變藍並標數字（幾組）。點一個鍵（或直接按），會跳出泡泡列出這組按鍵在各分類做什麼，下方播出第一筆的「執行前 → 執行後」，鍵盤上依序亮出要按的鍵；點泡泡裡別的一筆就換那一筆。</li>
+                    <li>分類膠囊可以只看某個分類，例如只看 Finder 的 ⌘ 層。</li>
+                    <li>在鍵盤畫面，按鍵都交給鍵盤圖，換畫面請點上方的「查詢／鍵盤」。<kbd>tab</kbd> 照常移動焦點。</li>
+                </ul>
+            </section>
+
+            <section id="practice" class="doc-section">
+                <h2>練習（闖關）</h2>
+                <ul>
+                    <li>左邊「學習路線」是 7 個分類，圈圈是那個分類過了幾關。點一個分類（或用 <kbd>↑</kbd> <kbd>↓</kbd>），中間列出它的關卡：每關約 10 題，你筆記裡的快速鍵排在最前面。</li>
+                    <li>同一個分類裡，第 1 關一開始就能玩，<strong>答對 8 成</strong>才解鎖下一關；分類之間不用照順序。全對 3 顆星、只錯 1 題 2 顆星、過關 1 顆星。</li>
+                    <li>按「開始」（或 <kbd>↩</kbd>）後，題目是「做什麼」，直接在實體鍵盤按答案；要連續按的一組一組按。每題 15 秒，時間到算答錯（切到別的分頁時會暫停）。答完會亮出正確的鍵、播出「執行後」，<kbd>↩</kbd> 下一題。</li>
+                    <li>會被系統或瀏覽器先執行的組合（⌘Q、⌘W、⇧⌘3 這類），題目會提醒你<strong>不要按</strong>，想好後按「看答案」，自己判斷對錯。答案是單按 esc 的也一樣，因為 <kbd>esc</kbd> 是離開關卡。</li>
+                    <li>右邊「本週戰績」：連續練習天數（每天答對 1 題就算）、本週每天答對幾題、今日目標（10 題）、最常按錯的 3 筆、下一關。</li>
+                </ul>
+            </section>
+
+            <section id="table" class="doc-section">
+                <h2>說明表</h2>
+                <ul>
+                    <li>全部快速鍵一次列出來，照分類排。上方「卡片／列表」切換排法（或按 <kbd>V</kbd>）：卡片字大、有備註，列表像一張速查海報，一眼看比較多。會記住你上次選哪一種。</li>
+                    <li>篩選框（<kbd>/</kbd>）和分類膠囊可以縮小範圍；篩選框裡按 <kbd>esc</kbd> 清掉。</li>
+                    <li>卡片上的星星是加入常用、鉛筆是編輯；點卡片的說明文字，會跳到「查詢」並選好那一筆，右邊播出效果。列表模式點一列就是編輯。</li>
+                    <li><strong>列印</strong>：按「列印」，一律印成列表的排版（A4 橫式、三欄），用淺色印，深色模式也一樣。印的是目前篩選與分類的範圍，標題旁會寫範圍、筆數和日期；全部 241 筆大約 4 頁。</li>
+                </ul>
+            </section>
+
+            <section id="edit" class="doc-section">
+                <h2>新增、編輯、貼上匯入</h2>
+                <ul>
+                    <li><strong>新增</strong>：說明表右上「＋ 新增」（或 <kbd>N</kbd>）。按鍵可以直接打（⇧⌘.、command + shift + . 都可以），也可以按「錄按鍵」再按一次組合鍵；要連續按的，錄完再按「接著再按一組」。也可以改成終端機指令，指令裡寫 <code>{路徑}</code> 的地方會換成你填的路徑。</li>
+                    <li><kbd>⌘S</kbd> 或 <kbd>⌘↩</kbd> 儲存。同一個分類已經有一樣的按鍵時會先提醒，再按一次儲存才會存成另一筆。</li>
+                    <li><strong>編輯</strong>：卡片的鉛筆、列表的一列、查詢畫面預覽下面的「編輯」都可以。內建的快速鍵改了只記你改的地方，「還原內建」可以改回來（常用與狀態保留）。</li>
+                    <li><strong>刪除</strong>：自己新增的會先問你；內建的不會真的刪，只是「隱藏」，跳出的提示裡按「復原」可以拿回來。</li>
+                    <li><strong>貼上匯入</strong>：把筆記整段貼進去，會認出按鍵和指令列出來讓你確認；已經有的先不勾，沒認出來的行另外列出來。預設標成「待確認」，試過再改。</li>
+                </ul>
+            </section>
+
+            <section id="more" class="doc-section">
+                <h2>備份與其他（右上角 ⋯）</h2>
+                <ul>
+                    <li><strong>匯出備份</strong>：下載一個 JSON 檔（例如「Mac快速鍵備份-20261203.json」），裡面是你新增的、改過的內建、隱藏的、常用與狀態、指令路徑。換電腦或清瀏覽器資料前先匯出一份。</li>
+                    <li><strong>匯入備份</strong>：選一個匯出的檔案，會先告訴你裡面有幾筆，確定後<strong>整份取代</strong>目前的資料。改版前匯出的備份也能用。</li>
+                    <li><strong>還原隱藏的內建</strong>：有隱藏過內建快速鍵時才會出現，一次全部拿回來。</li>
+                    <li><strong>清除練習紀錄</strong>：每一筆的答對答錯、每關最佳成績、每天答題數全部清掉，會先問你。</li>
+                    <li>手機寬度時頁首只留 ⌘ 圖示，「⋯」還在。</li>
+                </ul>
+            </section>
+
+            <section id="keys" class="doc-section">
+                <h2>這個工具的快速鍵</h2>
+                <ul>
+                    <li>查詢：<kbd>↑</kbd> <kbd>↓</kbd> 選擇、<kbd>↩</kbd> 複製、<kbd>⌘K</kbd> 按鍵查詢、<kbd>esc</kbd> 清除、<kbd>/</kbd> 回到搜尋框、<kbd>?</kbd> 快速鍵表（不在搜尋框時）。</li>
+                    <li>鍵盤：按住修飾鍵切圖層、再按一個鍵選它。</li>
+                    <li>說明表：<kbd>V</kbd> 切換卡片／列表、<kbd>/</kbd> 篩選、<kbd>N</kbd> 新增；新增、編輯時 <kbd>⌘S</kbd> 或 <kbd>⌘↩</kbd> 儲存。</li>
+                    <li>練習：選關時 <kbd>↑</kbd> <kbd>↓</kbd> 換分類、<kbd>↩</kbd> 開始；作答中所有按鍵都當答案，<kbd>esc</kbd> 離開關卡；答完 <kbd>↩</kbd> 下一題。</li>
+                    <li>頁首的鍵盤小按鈕（有滑鼠的寬螢幕才有）也會打開快速鍵表。</li>
+                </ul>
+            </section>
+
+            <section id="data" class="doc-section">
+                <h2>資料</h2>
+                <p>快速鍵資料存在這台電腦的瀏覽器，沒有上傳到任何地方；要留一份請用「⋯ → 匯出備份」。練習的答對答錯次數、關卡成績、每天答題數也存在這台電腦；備份只包含快速鍵資料，不含練習紀錄。</p>
+            </section>
+        </main>
+    </body>
+</html>

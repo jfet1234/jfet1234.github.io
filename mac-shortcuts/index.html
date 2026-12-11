@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f7fa">
+        <title>Mac 快速鍵</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/palette-slate.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/menu.css">
+        <!-- 模擬 macOS 畫面與鍵盤 -->
+        <link rel="stylesheet" href="stage.css">
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="hub/menu.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="data.js" defer></script>
+        <script src="stage.js" defer></script>
+        <script src="demos.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Mac 快速鍵">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="bar">
+            <h1><span class="logo" aria-hidden="true">⌘</span><span class="name">Mac 快速鍵</span></h1>
+            <nav class="tabs" role="radiogroup" aria-label="畫面">
+                <button type="button" role="radio" data-view="find" aria-checked="true">查詢</button>
+                <button type="button" role="radio" data-view="board" aria-checked="false">鍵盤</button>
+                <button type="button" role="radio" data-view="practice" aria-checked="false">練習</button>
+                <button type="button" role="radio" data-view="table" aria-checked="false">說明表</button>
+            </nav>
+            <div class="bar-end">
+                <button type="button" class="ghost keys-only" id="keys-btn" aria-label="這個工具的快速鍵" title="快速鍵（?）"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/></svg></button>
+                <button type="button" class="ghost" data-theme-toggle>切換深色</button>
+                <button type="button" class="ghost more-btn" id="more-btn" aria-label="更多" aria-haspopup="menu" title="更多：備份、還原隱藏的內建、清除練習紀錄">⋯</button>
+                <input type="file" id="backup-file" accept="application/json,.json" hidden>
+            </div>
+        </header>
+
+        <!-- 查詢（指令面板） -->
+        <main class="find" id="view-find">
+            <section class="find-main">
+                <div class="search-wrap">
+                    <label class="search" id="search">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                        <input id="q" type="search" placeholder="搜尋：隱藏、command shift、⌘⇧." autocomplete="off" spellcheck="false" aria-label="搜尋快速鍵" aria-controls="results">
+                        <button type="button" class="lookup-btn" id="lookup-btn" aria-pressed="false" title="直接按組合鍵查（⌘K）"><kbd>⌘K</kbd> 按鍵查詢</button>
+                    </label>
+                    <div class="lookup" id="lookup" hidden>
+                        <span class="lookup-label">按下要查的組合鍵</span>
+                        <span class="lookup-keys" id="lookup-keys"></span>
+                        <span class="lookup-hint">⌘Q、⌘W 這類會被系統或瀏覽器先執行，不要按・<kbd>esc</kbd> 結束</span>
+                    </div>
+                    <div class="chips" id="chips" role="radiogroup" aria-label="分類"></div>
+                    <p class="hints"><kbd>↑</kbd><kbd>↓</kbd> 選擇　<kbd>↩</kbd> 複製按鍵　<kbd>⌘K</kbd> 按鍵查詢　<kbd>esc</kbd> 清除</p>
+                </div>
+                <p class="count" id="count" aria-live="polite"></p>
+                <div class="results" id="results" role="listbox" aria-label="快速鍵"></div>
+            </section>
+            <aside class="preview" id="preview" aria-label="效果預覽"></aside>
+        </main>
+
+        <!-- 鍵盤主場 -->
+        <main class="board" id="view-board" hidden>
+            <div class="board-top">
+                <div class="layers" id="layers" role="radiogroup" aria-label="修飾鍵圖層"></div>
+                <div class="chips chips-sm" id="board-chips" role="radiogroup" aria-label="分類"></div>
+            </div>
+            <section class="deck-wrap">
+                <div class="deck" id="deck" aria-label="Mac 鍵盤"></div>
+                <div class="bubble" id="bubble" hidden></div>
+            </section>
+            <p class="legend" id="legend"></p>
+            <section class="film" id="film" aria-label="效果膠捲"></section>
+        </main>
+
+        <!-- 闖關練習 -->
+        <main class="practice" id="view-practice" hidden>
+            <aside class="route-panel">
+                <h2>學習路線<small>7 個分類，每關約 10 題</small></h2>
+                <div class="route" id="route"></div>
+            </aside>
+            <section class="pr-main" id="pr-main" aria-live="polite"></section>
+            <aside class="pr-side" id="pr-side"></aside>
+        </main>
+
+        <!-- 完整說明表：卡片（小樣 A）／列表（小樣 E） -->
+        <main class="table" id="view-table" hidden>
+            <div class="table-bar">
+                <div class="seg" id="table-mode" role="radiogroup" aria-label="排列方式" title="切換卡片／列表（V）">
+                    <button type="button" role="radio" data-mode="cards" aria-checked="true">卡片</button>
+                    <button type="button" role="radio" data-mode="list" aria-checked="false">列表</button>
+                </div>
+                <label class="filter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="tq" type="search" placeholder="篩選（/）" autocomplete="off" spellcheck="false" aria-label="篩選說明表"></label>
+                <span class="table-count" id="table-count"></span>
+                <span class="spacer"></span>
+                <button type="button" class="btn" id="import-btn">貼上匯入</button>
+                <button type="button" class="btn" id="print-btn" title="列印（用列表的排版）">列印</button>
+                <button type="button" class="btn primary" id="add-btn" title="新增（N）">＋ 新增</button>
+            </div>
+            <div class="chips chips-sm" id="table-chips" role="radiogroup" aria-label="分類"></div>
+            <div id="table-body"></div>
+        </main>
+
+        <!-- 列印用：只在列印時出現，一律是速查海報（小樣 E）的排版 -->
+        <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
+
+        <dialog class="dlg dlg-form" id="edit-dialog" aria-labelledby="edit-title">
+            <form method="dialog" id="edit-form" novalidate>
+                <header class="dlg-head"><h2 id="edit-title">新增快速鍵</h2><button type="button" class="ghost x" data-close aria-label="關閉">×</button></header>
+                <div class="dlg-body form-grid">
+                    <div class="field">
+                        <span class="field-label" id="type-label">類型</span>
+                        <div class="pills" id="edit-type" role="radiogroup" aria-labelledby="type-label">
+                            <button type="button" role="radio" data-value="key" aria-checked="true">快速鍵</button>
+                            <button type="button" role="radio" data-value="cmd" aria-checked="false">終端機指令</button>
+                        </div>
+                    </div>
+                    <div class="field" data-for="key">
+                        <label class="field-label" for="edit-keys">按鍵</label>
+                        <div class="keys-row">
+                            <input id="edit-keys" type="text" autocomplete="off" spellcheck="false" placeholder="例：⇧⌘.、command + shift + .">
+                            <button type="button" class="btn" id="record-btn">⏺ 錄按鍵</button>
+                            <button type="button" class="btn" id="record-more" hidden>＋ 接著再按一組</button>
+                        </div>
+                        <div class="keys-preview" id="keys-preview" aria-live="polite"></div>
+                    </div>
+                    <div class="field" data-for="cmd" hidden>
+                        <label class="field-label" for="edit-cmd">指令</label>
+                        <input id="edit-cmd" type="text" autocomplete="off" spellcheck="false" placeholder="例：chflags hidden {路徑}">
+                        <p class="field-hint">要每次填不同路徑的地方寫 <code>{路徑}</code>，預覽裡會變成可以填的欄位。</p>
+                        <label class="field-label" for="edit-path">預設路徑</label>
+                        <input id="edit-path" type="text" autocomplete="off" spellcheck="false" placeholder="例：~/Pictures/temp">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="edit-desc">做什麼</label>
+                        <input id="edit-desc" type="text" autocomplete="off" maxlength="200" placeholder="例：切換顯示／不顯示隱藏檔案">
+                    </div>
+                    <div class="field">
+                        <span class="field-label" id="app-label">分類</span>
+                        <div class="pills" id="edit-app" role="radiogroup" aria-labelledby="app-label"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="edit-group">小分類</label>
+                        <input id="edit-group" type="text" autocomplete="off" maxlength="40" placeholder="例：檔案">
+                        <div class="chips chips-xs" id="group-chips"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="edit-note">備註</label>
+                        <textarea id="edit-note" rows="2" maxlength="500" placeholder="在哪裡用、要注意什麼"></textarea>
+                    </div>
+                    <div class="field field-row">
+                        <div>
+                            <span class="field-label" id="status-label">狀態</span>
+                            <div class="pills" id="edit-status" role="radiogroup" aria-labelledby="status-label">
+                                <button type="button" role="radio" data-value="" aria-checked="true">不標</button>
+                                <button type="button" role="radio" data-value="ok" aria-checked="false">✓ 已試過</button>
+                                <button type="button" role="radio" data-value="check" aria-checked="false">待確認</button>
+                            </div>
+                        </div>
+                        <button type="button" class="switch" id="edit-star" role="switch" aria-checked="false"><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><span>★ 常用</span></button>
+                    </div>
+                    <p class="form-error" id="edit-error" role="alert"></p>
+                </div>
+                <footer class="dlg-foot">
+                    <button type="button" class="btn danger" id="edit-delete">刪除</button>
+                    <button type="button" class="btn" id="edit-reset" hidden>還原成內建</button>
+                    <span class="spacer"></span>
+                    <button type="button" class="btn" data-close>取消</button>
+                    <button type="submit" class="btn primary" id="edit-save" title="⌘S 或 ⌘Enter">儲存 <kbd>⌘S</kbd></button>
+                </footer>
+            </form>
+        </dialog>
+
+        <dialog class="dlg dlg-wide" id="import-dialog" aria-labelledby="import-title">
+            <div class="dlg-in">
+                <header class="dlg-head"><h2 id="import-title">貼上匯入</h2><button type="button" class="ghost x" data-close aria-label="關閉">×</button></header>
+                <div class="dlg-body import-body">
+                    <div class="import-left">
+                        <label class="field-label" for="import-text">把筆記貼在這裡</label>
+                        <textarea id="import-text" spellcheck="false" placeholder="Command + o&#10;一次開啟選取的多個檔案&#10;&#10;* Control + Command + 1 → 按名稱排序&#10;&#10;隱藏檔案指令&#10;chflags hidden ~/Pictures/temp"></textarea>
+                        <p class="field-hint">按鍵的說明可以寫在同一行（→ 後面）或下一行；終端機指令的說明寫在上一行。</p>
+                        <span class="field-label" id="import-app-label">放到哪個分類</span>
+                        <div class="pills" id="import-app" role="radiogroup" aria-labelledby="import-app-label"></div>
+                        <button type="button" class="switch" id="import-check" role="switch" aria-checked="true"><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><span>先標成「待確認」，試過再改</span></button>
+                    </div>
+                    <div class="import-right">
+                        <p class="field-label" id="import-summary">預覽</p>
+                        <div class="import-preview" id="import-preview"></div>
+                    </div>
+                </div>
+                <footer class="dlg-foot"><span class="spacer"></span><button type="button" class="btn" data-close>取消</button><button type="button" class="btn primary" id="import-go" disabled>匯入</button></footer>
+            </div>
+        </dialog>
+
+        <dialog class="dlg dlg-sm" id="confirm-dialog" aria-labelledby="confirm-title">
+            <div class="dlg-in">
+                <header class="dlg-head"><h2 id="confirm-title">確認</h2></header>
+                <div class="dlg-body"><p id="confirm-text"></p></div>
+                <footer class="dlg-foot"><span class="spacer"></span><button type="button" class="btn" data-close>取消</button><button type="button" class="btn danger" id="confirm-ok">確定</button></footer>
+            </div>
+        </dialog>
+
+        <dialog class="dlg" id="keys-dialog" aria-labelledby="keys-title">
+            <div class="dlg-in">
+                <header class="dlg-head"><h2 id="keys-title">這個工具的快速鍵</h2><button type="button" class="ghost x" data-close aria-label="關閉">×</button></header>
+                <div class="dlg-body keys-cols">
+                    <section>
+                        <h3>查詢</h3>
+                        <table><tbody>
+                            <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>上一筆／下一筆</td></tr>
+                            <tr><th><kbd>↩</kbd></th><td>複製按鍵（指令就複製整行指令）</td></tr>
+                            <tr><th><kbd>⌘K</kbd></th><td>按鍵查詢：直接按組合鍵查，<kbd>esc</kbd> 結束</td></tr>
+                            <tr><th><kbd>esc</kbd></th><td>清除搜尋</td></tr>
+                            <tr><th><kbd>/</kbd></th><td>回到搜尋框</td></tr>
+                        </tbody></table>
+                    </section>
+                    <section>
+                        <h3>鍵盤</h3>
+                        <table><tbody>
+                            <tr><th>按住 <kbd>⌘</kbd><kbd>⇧</kbd>…</th><td>切到那一層，看哪些鍵有快速鍵</td></tr>
+                            <tr><th>再按一個鍵</th><td>選那個鍵，下方播出效果</td></tr>
+                            <tr><th><kbd>tab</kbd></th><td>照常移動焦點（tab 鍵用點的）</td></tr>
+                        </tbody></table>
+                        <p class="note">在鍵盤畫面，按鍵都交給鍵盤圖；換畫面點上方的分頁。</p>
+                    </section>
+                    <section>
+                        <h3>說明表</h3>
+                        <table><tbody>
+                            <tr><th><kbd>V</kbd></th><td>切換卡片／列表</td></tr>
+                            <tr><th><kbd>/</kbd></th><td>篩選</td></tr>
+                            <tr><th><kbd>N</kbd></th><td>新增</td></tr>
+                            <tr><th><kbd>⌘S</kbd>／<kbd>⌘↩</kbd></th><td>新增、編輯時儲存</td></tr>
+                        </tbody></table>
+                    </section>
+                    <section>
+                        <h3>練習</h3>
+                        <table><tbody>
+                            <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>選關時換分類</td></tr>
+                            <tr><th><kbd>↩</kbd></th><td>開始下一關／下一題</td></tr>
+                            <tr><th>直接按組合鍵</th><td>作答（作答中所有按鍵都當答案）</td></tr>
+                            <tr><th><kbd>esc</kbd></th><td>離開關卡</td></tr>
+                        </tbody></table>
+                    </section>
+                </div>
+            </div>
+        </dialog>
+
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    </body>
+</html>
