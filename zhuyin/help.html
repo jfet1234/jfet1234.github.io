@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>注音教學操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="注音教學">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟注音教學</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>注音教學操作說明</h1>
+            <p class="docs-intro">給小時候注音沒學好、現在想重新學的大人：先認符號、聽念法，再把聲母、介音、韻母和聲調拼成一個字，最後用聽力練習和測驗確認自己真的分得出來，順便學會用注音輸入法打字。</p>
+
+            <section id="order" class="doc-section">
+                <h2>建議的學習順序</h2>
+                <ol>
+                    <li><strong>課程</strong>：照順序學 10 課（ㄅㄆㄇㄈ → ㄉㄊㄋㄌ → … → 聲調與拼讀）。每課看符號、聽念法、聽例字，再考 10 題，答對 8 題過關，下一課才開放測驗（內容隨時可以先看）。</li>
+                    <li><strong>拼讀</strong>：每課的字拆成字卡，按「拼一次」會依序念出每個符號再念整個字，像小學老師教的「ㄍ、ㄨ、ㄤ，光」。「自己組」可以自由選符號，看看組出來是哪個字。</li>
+                    <li><strong>四聲</strong>：同一個音聽四種聲調，再用右邊的聽力練習確認分得出來。</li>
+                    <li><strong>易混淆</strong>：台灣常見搞混的 9 組音（ㄓㄗ、ㄔㄘ、ㄕㄙ、ㄋㄌ、ㄖㄌ、ㄈㄏ、ㄣㄥ、ㄢㄤ、ㄧㄩ），每組都有只差一個音的成對字可以對照聽，加上聽力練習。</li>
+                    <li><strong>測驗</strong>與<strong>錯題本</strong>：定期考一下，答錯的字會自動收進錯題本。</li>
+                    <li><strong>鍵盤練習</strong>：學會之後練大千式注音鍵盤。</li>
+                </ol>
+            </section>
+
+            <section id="tabs" class="doc-section">
+                <h2>各分頁</h2>
+                <ul>
+                    <li><strong>課程</strong>：左邊是課程地圖（✓ 過關、▶ 可以考、🔒 還沒解鎖），右邊是這一課的符號卡、發音說明和 12 個例字，例字裡這課的符號標成紅色。右上角的圓圈是過關的課數。</li>
+                    <li><strong>符號表</strong>：37 個符號依發音部位分組，加上 5 個聲調。點符號看怎麼發音、在大千式鍵盤的哪個鍵、三個例字，還可以錄音比對。</li>
+                    <li><strong>拼讀</strong>：上方選第幾課或「自己組」。字卡依序是聲母、介音、韻母、聲調，右邊「合起來」的大卡片照課本把注音直寫在字的右邊。下方「錄音比對」錄 3 秒，按「⇄ 示範＋我」先聽示範再聽自己。</li>
+                    <li><strong>四聲</strong>：左邊是四個聲調的高低圖（5 最高、1 最低）。中間選音節聽四聲；輕聲單獨一個字念不出來，所以用「媽媽、桌子」這類詞來聽。右邊聽一個字選第幾聲，記錄連續答對與最佳紀錄。</li>
+                    <li><strong>易混淆</strong>：選一組，看分辨訣竅、點成對的字聽差別；右邊聽一個字選是哪一邊，記錄這組的正確率。</li>
+                    <li><strong>測驗</strong>：題型有「看字選注音」「聽音選字」「看字打注音」，範圍有學過的課、常用字 300、常用字 1500 或錯題本，10 或 20 題。</li>
+                    <li><strong>鍵盤練習</strong>：「認鍵位」一次出一個符號，按對才換下一個，記錄時間與正確率；「打字」出 20 個字，鍵盤依數字順序亮出要按的鍵（一聲按空白鍵），記錄每分鐘字數。可以關掉提示或隱藏注音來加難度。</li>
+                    <li><strong>錯題本</strong>：答錯的字依錯的次數排列。在任何地方同一個字連續答對 2 次就會自動移出；也可以按 × 自己移出，或直接從這裡開始練習。</li>
+                </ul>
+            </section>
+
+            <section id="keys" class="doc-section">
+                <h2>快速鍵</h2>
+                <ul>
+                    <li>測驗中：數字鍵 <kbd>1</kbd>～<kbd>4</kbd> 選答案、<kbd>Enter</kbd> 下一題、<kbd>空白鍵</kbd> 再聽一次。</li>
+                    <li>看字打注音、鍵盤練習：直接按實體鍵盤，照大千式排列（例如「光」按 E、J、;、空白鍵）。程式看的是按鍵位置，所以注音輸入法開著或關著都可以；打錯用 <kbd>Backspace</kbd> 刪。</li>
+                    <li>易混淆：<kbd>1</kbd>／<kbd>2</kbd> 選左右、<kbd>Enter</kbd> 下一題、<kbd>空白鍵</kbd> 再聽一次。</li>
+                    <li>分頁列：用 <kbd>←</kbd>／<kbd>→</kbd> 切換分頁。</li>
+                </ul>
+            </section>
+
+            <section id="voice" class="doc-section">
+                <h2>語音與錄音</h2>
+                <ul>
+                    <li>示範音是瀏覽器內建的中文語音，不連網路服務。Mac 上建議用「美佳」（中文（台灣））；如果找不到中文語音，到系統設定的「輔助使用 → 朗讀內容 → 系統聲音」下載後重新整理。右上角「語音」可以換語音、設定一律慢速。</li>
+                    <li>單獨一個符號語音念不準，所以用代表字來念（ㄅ念「玻」、ㄓ念「知」，這也是課本裡符號的念法）。ㄝ、ㄟ、ㄥ單獨念很少見，改聽「耶、杯、英」的後半段。</li>
+                    <li>錄音比對要用 <code>http://127.0.0.1:8765</code> 開啟並允許麥克風。錄音只留在這個頁面，換字或關掉頁面就消失，不存檔、不上傳。</li>
+                </ul>
+            </section>
+
+            <section id="data" class="doc-section">
+                <h2>讀音資料與保存</h2>
+                <ul>
+                    <li>所有字的讀音來自教育部《重編國語辭典修訂本》（g0v moedict-data，CC BY-ND 3.0 TW），用程式取出，不是手打的。出題只用只有一個讀音的字；少數常用字辭典另有冷門讀音（例如「家」「車」），工具裡指定了日常讀音。</li>
+                    <li>常用字依教育部《國語辭典簡編本》的詞目統計，易混淆的成對字也是程式從辭典挑出「只差一個符號、聲調相同」的常用字。</li>
+                    <li>過關的課、最佳成績、錯題本、易混淆正確率、鍵盤練習最佳紀錄、語音設定存在這個瀏覽器（localStorage <code>zhuyin_v1</code>），不會上傳。無痕模式下不會保存，但功能照常。</li>
+                </ul>
+            </section>
+        </main>
+    </body>
+</html>

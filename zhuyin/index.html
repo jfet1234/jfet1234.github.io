@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>注音教學</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="readings.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="注音教學">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="brand">
+                <h1>注音教學</h1>
+                <p>大人重學・慢慢拼對</p>
+            </div>
+            <nav class="tabs" id="tabs" role="tablist" aria-label="功能">
+                <button type="button" role="tab" data-tab="course" aria-selected="true">課程</button>
+                <button type="button" role="tab" data-tab="chart" aria-selected="false">符號表</button>
+                <button type="button" role="tab" data-tab="spell" aria-selected="false">拼讀</button>
+                <button type="button" role="tab" data-tab="tones" aria-selected="false">四聲</button>
+                <button type="button" role="tab" data-tab="confuse" aria-selected="false">易混淆</button>
+                <button type="button" role="tab" data-tab="test" aria-selected="false">測驗</button>
+                <button type="button" role="tab" data-tab="keys" aria-selected="false">鍵盤練習</button>
+                <button type="button" role="tab" data-tab="book" aria-selected="false">錯題本<span class="tab-count" id="book-count" hidden></span></button>
+            </nav>
+            <div class="top-actions">
+                <div class="progress-ring" id="progress-ring" title="過關的課數">
+                    <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-bg" cx="20" cy="20" r="16"></circle><circle class="ring-fg" id="ring-fg" cx="20" cy="20" r="16"></circle></svg>
+                    <span><b id="ring-num">0</b>/10 課</span>
+                </div>
+                <details class="voice-menu" id="voice-menu">
+                    <summary>語音</summary>
+                    <div class="voice-pop">
+                        <label>朗讀語音<select id="voice-select"></select></label>
+                        <label class="check"><input type="checkbox" id="slow-toggle">一律慢速</label>
+                        <p class="voice-notice" id="voice-notice" hidden></p>
+                    </div>
+                </details>
+                <a class="ghost" href="help.html">說明</a>
+                <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+            </div>
+        </header>
+
+        <main class="desk">
+            <p class="voice-banner" id="voice-banner" hidden></p>
+
+            <!-- 課程 -->
+            <section class="panel panel-course" data-panel="course" hidden>
+                <aside class="paper lesson-list" id="lesson-list" aria-label="10 課"></aside>
+                <div class="course-main" id="course-main"></div>
+            </section>
+
+            <!-- 符號表 -->
+            <section class="panel panel-chart" data-panel="chart" hidden>
+                <div class="chart-board" id="chart-board"></div>
+                <aside class="paper sym-detail" id="sym-detail"></aside>
+            </section>
+
+            <!-- 拼讀 -->
+            <section class="panel panel-spell" data-panel="spell" hidden>
+                <div class="spell-head">
+                    <div>
+                        <h2 id="spell-title">把聲音排成一張字卡</h2>
+                        <p class="sub" id="spell-sub"></p>
+                    </div>
+                    <div class="seg spell-sets" id="spell-sets" role="group" aria-label="練習哪一課"></div>
+                </div>
+                <div class="spell-row" id="spell-row"></div>
+                <div class="spell-tips" id="spell-tips"></div>
+                <div class="spell-actions">
+                    <button class="pill" type="button" id="spell-prev">◀ 上一個字</button>
+                    <button class="pill pill-accent" type="button" id="spell-run">拼一次</button>
+                    <button class="pill" type="button" id="spell-play">播放</button>
+                    <button class="pill" type="button" id="spell-slow">慢速</button>
+                    <div class="rec" id="spell-rec"></div>
+                    <button class="pill" type="button" id="spell-next">下一個字 ▶</button>
+                </div>
+                <div class="spell-foot" id="spell-foot"></div>
+            </section>
+
+            <!-- 四聲 -->
+            <section class="panel panel-tones" data-panel="tones" hidden>
+                <aside class="paper tone-guide" id="tone-guide"></aside>
+                <div class="paper tone-main" id="tone-main"></div>
+                <aside class="paper tone-quiz" id="tone-quiz"></aside>
+            </section>
+
+            <!-- 易混淆 -->
+            <section class="panel panel-confuse" data-panel="confuse" hidden>
+                <aside class="paper confuse-list" id="confuse-list"></aside>
+                <div class="paper confuse-main" id="confuse-main"></div>
+                <aside class="paper confuse-quiz" id="confuse-quiz"></aside>
+            </section>
+
+            <!-- 測驗 -->
+            <section class="panel panel-test" data-panel="test" hidden>
+                <div class="test-host" id="test-host"></div>
+            </section>
+
+            <!-- 鍵盤練習 -->
+            <section class="panel panel-keys" data-panel="keys" hidden>
+                <div class="keys-top" id="keys-top"></div>
+                <div class="kb-wrap paper">
+                    <div class="kb-head"><b>大千式注音鍵盤</b><span id="kb-hint-text"></span></div>
+                    <div class="kb" id="kb"></div>
+                </div>
+            </section>
+
+            <!-- 錯題本 -->
+            <section class="panel panel-book" data-panel="book" hidden>
+                <div class="book-host" id="book-host"></div>
+            </section>
+        </main>
+        <p class="source">讀音資料：教育部《重編國語辭典修訂本》（<a href="https://github.com/g0v/moedict-data" target="_blank" rel="noopener">g0v moedict-data</a>，CC BY-ND 3.0 TW）</p>
+    </body>
+</html>
