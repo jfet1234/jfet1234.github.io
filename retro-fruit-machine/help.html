@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <title>復古水果機｜玩法說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="復古水果機">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <a class="back" href="index.html">← 回到復古水果機</a>
+            <h1>玩法說明</h1>
+            <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+        </header>
+        <main class="help">
+            <section>
+                <h2>這是虛擬遊戲</h2>
+                <p><strong>點數只供娛樂，不能兌現、不能儲值，也不會連到任何外部服務。</strong>點數用完可以按「免費補幣」補回 100 點。</p>
+            </section>
+            <section>
+                <h2>基本玩法</h2>
+                <ol>
+                    <li>按「押注」切換每轉 1／2／5 點，賠率表的數字會換成這個押注能拿的點數。</li>
+                    <li>拉下右邊的拉桿、按「開始」或空白鍵，三輪由左到右停下。</li>
+                    <li>只看紅色中線。上、下兩格也看得到，推輪時用得到。</li>
+                    <li>前兩輪是同樣的 7、BAR、西瓜或鈴鐺時，第三輪會多轉一會兒（聽牌）。</li>
+                </ol>
+            </section>
+            <section>
+                <h2>賠率（押注的倍數）</h2>
+                <ul>
+                    <li>紅 7 ×3：200 倍，BAR ×3：100 倍，西瓜 ×3：50 倍</li>
+                    <li>鈴鐺 ×3：24 倍，葡萄 ×3：16 倍，柳橙 ×3：12 倍，檸檬 ×3：10 倍</li>
+                    <li>櫻桃只看最左邊連續幾顆：3 顆 10 倍、2 顆 4 倍、1 顆退回押注</li>
+                </ul>
+            </section>
+            <section>
+                <h2>HOLD 保留</h2>
+                <p>沒中的時候，三個按鈕偶爾會亮橘燈「HOLD」。最多選兩輪保留，再按開始，保留的輪不動、只轉其他輪。保留後那一轉不會再亮 HOLD 或推輪。</p>
+                <p>小技巧：中線已有兩個一樣的圖案時，保留那兩輪；只有最左邊是櫻桃時，保留第一輪至少拿回押注。</p>
+            </section>
+            <section>
+                <h2>NUDGE 推輪</h2>
+                <p>沒中的時候，也可能亮藍燈「推 ▼」，訊息會寫可以推幾次（1～4 次）。按某輪的推輪鈕，那一輪往下移一格，<strong>上面那格會進到中線</strong>。湊出獎項就立刻結算；推輪用完或直接按開始，推輪就結束。</p>
+            </section>
+            <section>
+                <h2>比大小</h2>
+                <ol>
+                    <li>中獎後可以按「比大小」，或直接「收下」。按開始也會先收下再轉。</li>
+                    <li>畫面翻出一張牌（A 最小、K 最大），猜下一張比它大還是小。<strong>同點算輸。</strong></li>
+                    <li>按鈕上寫了中的機會和猜中能拿多少：機會越小，拿得越多。點數沒有比現在多的選項會停用，顯示「不划算」。</li>
+                    <li>猜錯獎金歸零；最多連猜 5 回，到第 5 回或獎金到 2,000 點會自動收下。</li>
+                </ol>
+            </section>
+            <section>
+                <h2>鍵盤</h2>
+                <ul>
+                    <li><kbd>空白鍵</kbd> 開始，<kbd>B</kbd> 換押注</li>
+                    <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 保留或推第 1～3 輪</li>
+                    <li><kbd>G</kbd> 比大小，<kbd>C</kbd> 收下，<kbd>←</kbd> 猜小、<kbd>→</kbd> 猜大</li>
+                </ul>
+            </section>
+            <section>
+                <h2>資料</h2>
+                <p>點數、押注、音效與戰績只存在這個瀏覽器（<code>retro_fruit_machine_v1</code>）。進行到一半的 HOLD、推輪和比大小不保存；還沒收下的獎金下次開啟時直接入帳。「重設」只清這台機器的資料。</p>
+            </section>
+        </main>
+    </body>
+</html>

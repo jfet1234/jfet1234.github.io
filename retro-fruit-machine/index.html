@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <title>復古水果機</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="復古水果機">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <svg class="sprite" aria-hidden="true">
+            <symbol id="sym-cherry" viewBox="0 0 64 64">
+                <path class="f-stem" d="M21 40C24 27 33 16 44 9M44 9c-1 12-2 22 0 33"/>
+                <path class="f-leaf" d="M44 9c6-6 14-5 17 1-6 5-12 5-17-1Z"/>
+                <circle class="f-cherry" cx="21" cy="44" r="12"/>
+                <circle class="f-cherry" cx="44" cy="46" r="12"/>
+                <circle class="f-shine" cx="16" cy="39" r="3.2"/>
+                <circle class="f-shine" cx="39" cy="41" r="3.2"/>
+            </symbol>
+            <symbol id="sym-lemon" viewBox="0 0 64 64">
+                <path class="f-lemon" d="M4 32l5-3c3-11 13-16 23-16s20 5 23 16l5 3-5 3c-3 11-13 16-23 16S12 46 9 35Z"/>
+                <path class="f-shine" d="M18 24c4-4 9-5 13-5" style="fill:none;stroke-width:3.5;stroke-linecap:round"/>
+            </symbol>
+            <symbol id="sym-orange" viewBox="0 0 64 64">
+                <circle class="f-orange" cx="32" cy="35" r="23"/>
+                <path class="f-leaf" d="M32 12c4-7 13-8 18-4-5 6-12 7-18 4Z"/>
+                <circle class="f-pore" cx="24" cy="44" r="1.5"/>
+                <circle class="f-pore" cx="40" cy="47" r="1.5"/>
+                <circle class="f-pore" cx="44" cy="34" r="1.5"/>
+                <circle class="f-pore" cx="31" cy="51" r="1.5"/>
+                <circle class="f-shine" cx="23" cy="27" r="5"/>
+            </symbol>
+            <symbol id="sym-grape" viewBox="0 0 64 64">
+                <path class="f-stem" d="M32 15c0-5 2-8 5-10"/>
+                <path class="f-leaf" d="M35 11c5-6 15-6 20 0-6 5-14 6-20 0Z"/>
+                <circle class="f-grape" cx="19" cy="23" r="8"/>
+                <circle class="f-grape" cx="32" cy="22" r="8"/>
+                <circle class="f-grape" cx="45" cy="23" r="8"/>
+                <circle class="f-grape" cx="25.5" cy="35" r="8"/>
+                <circle class="f-grape" cx="38.5" cy="35" r="8"/>
+                <circle class="f-grape" cx="32" cy="47" r="8"/>
+                <circle class="f-shine" cx="16" cy="20" r="2.2"/>
+                <circle class="f-shine" cx="29" cy="19" r="2.2"/>
+                <circle class="f-shine" cx="22.5" cy="32" r="2.2"/>
+                <circle class="f-shine" cx="29" cy="44" r="2.2"/>
+            </symbol>
+            <symbol id="sym-bell" viewBox="0 0 64 64">
+                <circle class="f-bell" cx="32" cy="9" r="4"/>
+                <path class="f-bell" d="M32 11c-12 0-16 11-16 21 0 9-4 13-9 16h50c-5-3-9-7-9-16 0-10-4-21-16-21Z"/>
+                <rect class="f-bell-rim" x="6" y="47" width="52" height="6" rx="3"/>
+                <circle class="f-bell-rim" cx="32" cy="57" r="5"/>
+                <path class="f-shine" d="M23 40c0-10 1-17 7-21" style="fill:none;stroke-width:3.5;stroke-linecap:round"/>
+            </symbol>
+            <symbol id="sym-melon" viewBox="0 0 64 64">
+                <path class="f-rind" d="M3 20a29 29 0 0 0 58 0Z"/>
+                <path class="f-pith" d="M8 20a24 24 0 0 0 48 0Z"/>
+                <path class="f-flesh" d="M11 20a21 21 0 0 0 42 0Z"/>
+                <ellipse class="f-seed" cx="22" cy="27" rx="1.6" ry="2.6"/>
+                <ellipse class="f-seed" cx="32" cy="31" rx="1.6" ry="2.6"/>
+                <ellipse class="f-seed" cx="42" cy="27" rx="1.6" ry="2.6"/>
+                <ellipse class="f-seed" cx="27" cy="36" rx="1.6" ry="2.6"/>
+                <ellipse class="f-seed" cx="37" cy="36" rx="1.6" ry="2.6"/>
+            </symbol>
+            <symbol id="sym-bar" viewBox="0 0 64 64">
+                <rect class="f-bar" x="3" y="18" width="58" height="28" rx="5"/>
+                <rect class="f-bar-line" x="6.5" y="21.5" width="51" height="21" rx="3"/>
+                <text class="f-bar-ink" x="32" y="39.5" text-anchor="middle">BAR</text>
+            </symbol>
+            <symbol id="sym-seven" viewBox="0 0 64 64">
+                <path class="f-seven" d="M13 9h40v8C43 28 37 41 35 57H21c2-15 8-28 17-37H13Z"/>
+                <path class="f-shine" d="M17 13h14" style="fill:none;stroke-width:3;stroke-linecap:round"/>
+            </symbol>
+        </svg>
+
+        <header class="topbar">
+            <h1>復古水果機</h1>
+            <a class="ghost" href="help.html" target="_blank" rel="noopener noreferrer">玩法說明</a>
+            <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+        </header>
+
+        <main class="hall">
+            <div class="rig">
+                <section id="cabinet" class="cabinet" aria-label="復古水果機">
+                    <div class="topper">
+                        <div id="bulbs" class="bulbs" aria-hidden="true"></div>
+                        <p class="sign">復古水果機</p>
+                        <p class="sign-sub">RETRO FRUIT MACHINE · 虛擬點數不能兌現</p>
+                    </div>
+
+                    <div class="glass">
+                        <ol id="paytable" class="paytable" aria-label="賠率表"></ol>
+                    </div>
+
+                    <div class="reel-bay">
+                        <span class="line-tab left" aria-hidden="true"></span>
+                        <div id="reels" class="reels" aria-label="三個轉輪"></div>
+                        <span class="line-tab right" aria-hidden="true"></span>
+
+                        <div id="gamble" class="gamble" hidden>
+                            <p id="gamble-title" class="gamble-title">比大小</p>
+                            <div class="gamble-table">
+                                <div id="gamble-prev" class="card small" aria-hidden="true"></div>
+                                <div class="card-slot">
+                                    <div id="gamble-card" class="card"></div>
+                                </div>
+                                <div class="gamble-bank"><span>獎金</span><strong id="gamble-bank">0</strong></div>
+                            </div>
+                            <div class="gamble-actions">
+                                <button id="guess-low" class="guess" type="button" data-guess="low"></button>
+                                <button id="guess-high" class="guess" type="button" data-guess="high"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="reel-buttons" class="reel-buttons">
+                        <button class="lamp" type="button" data-reel="0"><span>HOLD</span></button>
+                        <button class="lamp" type="button" data-reel="1"><span>HOLD</span></button>
+                        <button class="lamp" type="button" data-reel="2"><span>HOLD</span></button>
+                    </div>
+
+                    <p id="message" class="vfd" role="status" aria-live="polite">拉下拉桿或按空白鍵開始</p>
+
+                    <div class="meters">
+                        <div class="meter"><span>點數</span><output id="credit-meter" class="led" data-ghost="8888">100</output></div>
+                        <div class="meter"><span>押注</span><output id="bet-meter" class="led" data-ghost="8">1</output></div>
+                        <div class="meter"><span>贏得</span><output id="win-meter" class="led" data-ghost="8888">0</output></div>
+                    </div>
+
+                    <div class="deck">
+                        <button id="bet-button" class="key key-bet" type="button">押注<small>BET</small></button>
+                        <button id="gamble-button" class="key key-gamble" type="button">比大小<small>GAMBLE</small></button>
+                        <button id="collect-button" class="key key-collect" type="button">收下<small>COLLECT</small></button>
+                        <button id="start-button" class="key key-start" type="button">開始<small>START</small></button>
+                        <button id="refill-button" class="key key-refill" type="button" hidden>免費補幣<small>+100</small></button>
+                    </div>
+                </section>
+
+                <button id="lever" class="lever" type="button" aria-label="拉桿開始">
+                    <span class="lever-base" aria-hidden="true"></span>
+                    <span class="lever-rod" aria-hidden="true"></span>
+                    <span class="lever-knob" aria-hidden="true"></span>
+                </button>
+            </div>
+
+            <aside class="ledger" aria-label="戰績與設定">
+                <dl class="stats">
+                    <div><dt>轉數</dt><dd id="stat-spins">0</dd></div>
+                    <div><dt>中獎率</dt><dd id="stat-hit">—</dd></div>
+                    <div><dt>回收率</dt><dd id="stat-return">—</dd></div>
+                    <div><dt>最大獎</dt><dd id="stat-biggest">0</dd></div>
+                    <div><dt>補幣</dt><dd id="stat-refills">0</dd></div>
+                </dl>
+                <div class="ledger-actions">
+                    <label class="switch"><input id="sound-toggle" type="checkbox" checked> 音效</label>
+                    <button id="reset-button" class="ghost" type="button">重設</button>
+                </div>
+                <p class="keys"><kbd>空白鍵</kbd> 開始 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 保留／推輪 · <kbd>G</kbd> 比大小 · <kbd>C</kbd> 收下 · <kbd>←</kbd><kbd>→</kbd> 猜小／大</p>
+            </aside>
+        </main>
+    </body>
+</html>
