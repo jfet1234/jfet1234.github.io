@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>嘸蝦米教室操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="嘸蝦米">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟嘸蝦米教室</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>嘸蝦米教室操作說明</h1>
+            <p class="docs-intro">從零開始學嘸蝦米輸入法：先看懂字根放在哪個鍵、怎麼拆字，再用三種練習把手指練熟。適合用電腦的實體鍵盤練習；手機上可以點畫面上的鍵盤。</p>
+
+            <section id="order" class="doc-section">
+                <h2>建議的學習順序</h2>
+                <ol>
+                    <li><strong>教學</strong>：照順序上 9 課，每課最後有小測驗。</li>
+                    <li><strong>字根地圖</strong>：先看「字根總表」，一張圖列出 26 個鍵的全部字根；再用「逐鍵說明」看每個字根為什麼放在那裡（形、音、義）。</li>
+                    <li><strong>字根練習</strong>：看到字根就按鍵，練到不用想。可以先只練上排、中排或下排。</li>
+                    <li><strong>拆字練習</strong>：看字打碼，練拆字規則。</li>
+                    <li><strong>打字實戰</strong>：打整段短文，練速度。</li>
+                    <li>每天到<strong>進度</strong>看哪些鍵還不熟、練錯字本。</li>
+                </ol>
+            </section>
+
+            <section id="keys" class="doc-section">
+                <h2>按鍵</h2>
+                <ul>
+                    <li><strong>先切到英文輸入</strong>（ABC），或在嘸蝦米輸入法裡按 Caps Lock 進入英數模式；中文輸入法開著時，畫面上方會跳出提醒。</li>
+                    <li>打字根字母，按<strong>空白鍵</strong>送出；有候選字時，按<strong>數字鍵</strong>選第幾個（0 是第一個，跟嘸蝦米一樣），也可以直接點候選字。已經打的碼會顯示成鍵帽，畫面鍵盤上也會標出來。</li>
+                    <li><strong>Backspace</strong> 刪掉最後一碼，<strong>Esc</strong> 全部清掉。</li>
+                    <li>手機或平板：點畫面上的鍵盤，最下面一排有標點、刪除和空白鍵。</li>
+                </ul>
+            </section>
+
+            <section id="chart" class="doc-section">
+                <h2>字根總表</h2>
+                <ul>
+                    <li>打開「字根地圖」預設就是總表：照鍵盤位置排列，每個鍵列出全部字根，一眼看完。顏色代表分組：藍色是形、黃色是音、綠色是義、紫色是其他。</li>
+                    <li>最下面是補碼對照（不足三碼時看最後一筆）。勾「顯示簡速字根」會把整個常用字當字根的部分一起列出（灰色）。</li>
+                    <li>點任何一個字根或鍵，會切到「逐鍵說明」看那個鍵的詳細說明，點到的字根會標起來。</li>
+                    <li>「列印總表」只印總表，A4 橫向一頁，可以貼在螢幕旁邊。</li>
+                </ul>
+            </section>
+
+            <section id="learn" class="doc-section">
+                <h2>教學</h2>
+                <ul>
+                    <li>9 課：認識嘸蝦米、字根怎麼記（形音義）、照書寫順序拆字、補碼、截長（最多四碼）、眼順（點在上面先取、外框先取）、簡碼、同碼字與選字、標點符號。</li>
+                    <li>例字會畫出拆法：每個字根下面寫它的鍵；虛線框是補碼；變淡的是截長時跳過的字根。</li>
+                    <li>小測驗打錯會顯示正確答案，要打對一次才往下。做完整份就算完成這課（左邊打勾）。</li>
+                </ul>
+            </section>
+
+            <section id="practice" class="doc-section">
+                <h2>三種練習</h2>
+                <ul>
+                    <li><strong>字根練習</strong>：答錯時正確的鍵會亮起來，要按一次正確的鍵才換題，讓手指記住位置。常錯、還沒練過的字根出現得比較多；「常錯的」只出錯過而且還不熟的字根。「加入簡速字根」會連整個常用字當字根的部分一起練。</li>
+                    <li><strong>拆字練習</strong>：有 255 個附拆法的字，也可以練全部 549 個內建字或錯字本。「提示」分三步：先告訴你幾碼、再顯示字根、最後顯示鍵位。用完整碼打對時，會順便告訴你更短的簡碼。</li>
+                    <li><strong>打字實戰</strong>：12 篇短文，也可以貼自己的文字（沒有字碼的字會自動跳過）。打錯的字會標紅並顯示字碼，要打對才往下。打完顯示每分鐘幾個字與第一次就打對的比例。「標點也要打」打開後，，。、等標點也要用嘸蝦米的碼打；「顯示字碼」會在每個字下面標最短的碼。</li>
+                </ul>
+            </section>
+
+            <section id="lookup" class="doc-section">
+                <h2>查碼與碼表</h2>
+                <ul>
+                    <li>「查字」一次可以查好幾個字，顯示拆法與所有能直接打出這個字的碼（標「最短」的是簡碼）。「用碼查字」列出這個碼的候選字。</li>
+                    <li>工具內建 549 個常用字的字碼與 255 個字的拆法。嘸蝦米完整字碼表有版權，所以沒有放進工具。</li>
+                    <li>有自己的 <code>.cin</code> 碼表（例如 <code>liu.cin</code>）可以按「匯入 .cin 碼表」：之後查碼、拆字練習的錯字本和打字實戰的自訂文字都能用全部的字，候選字的順序照碼表。碼表存在這台電腦的瀏覽器裡（IndexedDB），不會上傳；按「移除匯入的碼表」就回到內建字碼。</li>
+                    <li>只有附拆法的 255 個字會畫出字根拆解；其他字只顯示字碼。</li>
+                </ul>
+            </section>
+
+            <section id="stats" class="doc-section">
+                <h2>進度</h2>
+                <ul>
+                    <li>上方卡片：連續練習天數、完成幾課、熟練的字根與字、最快打字速度。</li>
+                    <li>鍵盤熱度：每個鍵的字根練習正確率，顏色越深越熟（該鍵 80% 以上的字根連續答對 3 次算最深）。</li>
+                    <li>錯字本：拆字練習、教學測驗與打字實戰打錯的字，同一個字連續打對 3 次會自動移出。點字可以查拆法。</li>
+                    <li>「清除所有練習紀錄」只清這個工具的紀錄，匯入的碼表會保留。</li>
+                </ul>
+            </section>
+
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>課程進度、字根與字的熟練度、錯字本、練習天數、打字紀錄（最近 30 次）與各分頁的設定，存在這個瀏覽器的 localStorage（<code>boshiamy_trainer_v1</code>）；匯入的碼表存在 IndexedDB（<code>boshiamy_trainer</code>）。無痕模式下不會保存，但功能照常。</p>
+            </section>
+        </main>
+    </body>
+</html>

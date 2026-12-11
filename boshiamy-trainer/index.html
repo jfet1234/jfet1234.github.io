@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>嘸蝦米教室</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="data.js" defer></script>
+        <script src="codes.js" defer></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="嘸蝦米">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <h1>嘸蝦米教室</h1>
+                </div>
+                <nav class="tabs" id="tabs" role="tablist" aria-label="功能">
+                    <button type="button" role="tab" data-tab="learn" aria-selected="true">教學</button>
+                    <button type="button" role="tab" data-tab="map" aria-selected="false">字根地圖</button>
+                    <button type="button" role="tab" data-tab="roots" aria-selected="false">字根練習</button>
+                    <button type="button" role="tab" data-tab="split" aria-selected="false">拆字練習</button>
+                    <button type="button" role="tab" data-tab="type" aria-selected="false">打字實戰</button>
+                    <button type="button" role="tab" data-tab="lookup" aria-selected="false">查碼</button>
+                    <button type="button" role="tab" data-tab="stats" aria-selected="false">進度</button>
+                </nav>
+                <div class="topbar-actions">
+                    <a class="ghost" href="help.html">說明</a>
+                    <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="shell">
+            <p class="notice" id="ime-notice" hidden>偵測到中文輸入法：請先切到英文（ABC），或按 Caps Lock 讓嘸蝦米進入英數模式，按鍵才會送到練習裡。</p>
+
+            <!-- ========== 教學 ========== -->
+            <main class="panel" data-panel="learn" role="tabpanel">
+                <div class="learn-layout">
+                    <aside class="card lesson-nav">
+                        <p class="eyebrow">課程 <span id="lesson-progress"></span></p>
+                        <ol id="lesson-list" class="lesson-list"></ol>
+                    </aside>
+                    <section class="card lesson">
+                        <p class="eyebrow" id="lesson-number"></p>
+                        <h2 id="lesson-title"></h2>
+                        <div id="lesson-body" class="lesson-body"></div>
+                        <div id="lesson-examples" class="examples"></div>
+                        <p id="lesson-tip" class="tip" hidden></p>
+                    </section>
+                    <section class="card quiz-card">
+                        <div class="quiz" id="lesson-quiz">
+                            <div class="row between">
+                                <h3>小測驗</h3>
+                                <span class="muted" id="lesson-quiz-count"></span>
+                            </div>
+                            <div class="drill" id="lesson-drill"></div>
+                            <div class="row between">
+                                <span class="badge ok" id="lesson-done" hidden>這課完成了</span>
+                                <span></span>
+                                <div class="row">
+                                    <button type="button" class="ghost" id="lesson-restart">重做測驗</button>
+                                    <button type="button" class="primary amber" id="lesson-next">下一課 →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <!-- ========== 字根地圖 ========== -->
+            <main class="panel" data-panel="map" role="tabpanel" hidden>
+                <div class="row between map-top">
+                    <div class="seg" id="map-view" role="radiogroup" aria-label="檢視方式">
+                        <button type="button" role="radio" data-value="chart" aria-checked="true">字根總表</button>
+                        <button type="button" role="radio" data-value="keys" aria-checked="false">逐鍵說明</button>
+                    </div>
+                    <div class="row">
+                        <label class="switch">
+                            <input type="checkbox" id="map-quick">
+                            <span>顯示簡速字根</span>
+                        </label>
+                        <button type="button" class="ghost" id="map-print">列印總表</button>
+                    </div>
+                </div>
+                <section class="root-chart" id="map-chart">
+                    <div class="chart-head">
+                        <div>
+                            <h2>字根地圖 <span class="h-sub">字根總表</span></h2>
+                            <p class="muted small">點任何一個字根或鍵，看詳細說明。</p>
+                        </div>
+                        <div class="legend" id="chart-legend"></div>
+                    </div>
+                    <div class="chart-grid" id="chart-grid"></div>
+                </section>
+                <div class="keys-layout" id="map-keys" hidden>
+                    <div class="keys-left">
+                        <div class="row between map-top" id="map-tools" hidden>
+                            <label class="search">
+                                <span>找字根</span>
+                                <input type="search" id="map-search" placeholder="輸入字根，例如 木、扌" autocomplete="off">
+                            </label>
+                        </div>
+                        <p class="muted small" id="map-result" aria-live="polite"></p>
+                        <div class="keyboard map-keyboard" id="map-keyboard"></div>
+                    </div>
+                    <section class="card key-detail" id="map-detail"></section>
+                </div>
+            </main>
+
+            <!-- ========== 字根練習 ========== -->
+            <main class="panel" data-panel="roots" role="tabpanel" hidden>
+                <div class="row between options">
+                    <div class="seg" id="roots-range" role="radiogroup" aria-label="練習範圍">
+                        <button type="button" role="radio" data-value="all" aria-checked="true">全部</button>
+                        <button type="button" role="radio" data-value="0" aria-checked="false">上排</button>
+                        <button type="button" role="radio" data-value="1" aria-checked="false">中排</button>
+                        <button type="button" role="radio" data-value="2" aria-checked="false">下排</button>
+                        <button type="button" role="radio" data-value="weak" aria-checked="false">常錯的</button>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="roots-quick">
+                        <span>加入簡速字根</span>
+                    </label>
+                </div>
+                <section class="card practice">
+                    <div class="scoreline">
+                        <span class="stat-item"><span class="stat-label">連續答對</span><span class="stat-value"><strong id="roots-streak">0</strong></span></span>
+                        <span class="stat-item"><span class="stat-label">正確率</span><span class="stat-value"><strong id="roots-acc">—</strong></span></span>
+                        <span class="stat-item"><span class="stat-label">平均</span><span class="stat-value"><strong id="roots-time">—</strong></span></span>
+                    </div>
+                    <p class="prompt-label">這個字根在哪個鍵？</p>
+                    <div class="big-glyph" id="roots-glyph"></div>
+                    <p class="muted center" id="roots-sub"></p>
+                    <p class="feedback center" id="roots-feedback" aria-live="polite"></p>
+                </section>
+                <div class="keyboard" id="roots-keyboard"></div>
+            </main>
+
+            <!-- ========== 拆字練習 ========== -->
+            <main class="panel split-layout" data-panel="split" role="tabpanel" hidden>
+                <div class="row between options">
+                    <div class="seg" id="split-mode" role="radiogroup" aria-label="題目">
+                        <button type="button" role="radio" data-value="decomp" aria-checked="true">有拆法的字</button>
+                        <button type="button" role="radio" data-value="all" aria-checked="false">全部內建字</button>
+                        <button type="button" role="radio" data-value="mistakes" aria-checked="false">錯字本</button>
+                    </div>
+                    <span class="muted small" id="split-pool"></span>
+                </div>
+                <section class="card practice">
+                    <div class="scoreline">
+                        <span class="stat-item"><span class="stat-label">連續答對</span><span class="stat-value"><strong id="split-streak">0</strong></span></span>
+                        <span class="stat-item"><span class="stat-label">正確率</span><span class="stat-value"><strong id="split-acc">—</strong></span></span>
+                    </div>
+                    <p class="prompt-label">拆字根，打出這個字的碼，按空白鍵送出</p>
+                    <div class="big-glyph han" id="split-glyph"></div>
+                    <div class="compose" id="split-compose" aria-live="polite"></div>
+                    <p class="feedback center" id="split-feedback" aria-live="polite"></p>
+                    <div class="row center">
+                        <button type="button" class="ghost" id="split-hint">提示</button>
+                        <button type="button" class="ghost" id="split-skip">看答案</button>
+                        <button type="button" class="primary" id="split-next" hidden>下一題 →</button>
+                    </div>
+                </section>
+                <aside class="card answer-aside">
+                    <h3>拆法</h3>
+                    <div id="split-explain" class="explain"></div>
+                    <p class="muted small explain-empty">答錯、按「提示」或「看答案」時，拆法會顯示在這裡。</p>
+                </aside>
+                <div class="keyboard" id="split-keyboard"></div>
+            </main>
+
+            <!-- ========== 打字實戰 ========== -->
+            <main class="panel" data-panel="type" role="tabpanel" hidden>
+                <div class="row between options">
+                    <label class="field">
+                        <span>文章</span>
+                        <select id="type-text"></select>
+                    </label>
+                    <div class="row">
+                        <button type="button" class="ghost" id="type-restart">重新開始</button>
+                        <label class="switch">
+                            <input type="checkbox" id="type-punct">
+                            <span>標點也要打</span>
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="type-hint">
+                            <span>顯示字碼</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="custom-text" id="type-custom" hidden>
+                    <textarea id="type-custom-input" rows="3" placeholder="貼上要練的文字。沒有字碼的字會自動跳過（匯入碼表後就能練全部的字）。"></textarea>
+                    <button type="button" class="primary" id="type-custom-use">用這段文字練習</button>
+                </div>
+                <section class="card practice">
+                    <div class="scoreline big">
+                        <span class="stat-item"><span class="stat-label">時間</span><span class="stat-value"><strong id="type-time">0:00</strong></span></span>
+                        <span class="stat-item"><span class="stat-label">速度</span><span class="stat-value"><strong id="type-speed">—</strong><small>字／分</small></span></span>
+                        <span class="stat-item"><span class="stat-label">正確率</span><span class="stat-value"><strong id="type-acc">—</strong></span></span>
+                        <span class="stat-item"><span class="stat-label">進度</span><span class="stat-value"><strong id="type-progress">0／0</strong></span></span>
+                    </div>
+                    <div class="passage" id="type-passage"></div>
+                    <div class="compose inline" id="type-compose" aria-live="polite"></div>
+                    <p class="feedback center" id="type-feedback" aria-live="polite"></p>
+                    <div class="result" id="type-result" hidden></div>
+                </section>
+                <div class="keyboard" id="type-keyboard"></div>
+            </main>
+
+            <!-- ========== 查碼 ========== -->
+            <main class="panel lookup-layout" data-panel="lookup" role="tabpanel" hidden>
+                <section class="card lookup-main">
+                    <label class="search wide">
+                        <span>查字</span>
+                        <input type="text" id="lookup-input" placeholder="輸入要查的字，可以一次查好幾個" autocomplete="off">
+                    </label>
+                    <div id="lookup-result" class="lookup-result"></div>
+                </section>
+                <div class="lookup-side">
+                    <section class="card">
+                        <label class="search">
+                            <span>用碼查字</span>
+                            <input type="text" id="lookup-code" placeholder="例如 MBD" autocomplete="off" maxlength="5">
+                        </label>
+                        <p id="lookup-code-result" class="code-result"></p>
+                    </section>
+                    <section class="card table-card">
+                        <h2>碼表</h2>
+                        <p id="table-status"></p>
+                        <p class="muted small">內建 549 個常用字的字碼。要練或查全部的字，可以匯入自己的嘸蝦米 .cin 碼表（例如 liu.cin）。碼表只存在這台電腦的瀏覽器裡，不會上傳。</p>
+                        <div class="row">
+                            <label class="primary file-button">
+                                匯入 .cin 碼表
+                                <input type="file" id="table-file" accept=".cin,.txt,text/plain">
+                            </label>
+                            <button type="button" class="ghost" id="table-remove" hidden>移除匯入的碼表</button>
+                        </div>
+                        <p class="feedback" id="table-feedback" aria-live="polite"></p>
+                    </section>
+                </div>
+            </main>
+
+            <!-- ========== 進度 ========== -->
+            <main class="panel" data-panel="stats" role="tabpanel" hidden>
+                <div class="stat-cards" id="stat-cards"></div>
+                <div class="stats-layout">
+                    <div class="stats-left">
+                        <section class="card">
+                            <h2>每個鍵的熟練度</h2>
+                            <p class="muted small">顏色越深代表字根練習越熟；沒練過的是空白。</p>
+                            <div class="keyboard heat" id="stats-keyboard"></div>
+                        </section>
+                        <section class="card history-card">
+                            <div class="row between">
+                                <h2>打字紀錄</h2>
+                                <button type="button" class="ghost danger" id="reset-progress">清除所有練習紀錄</button>
+                            </div>
+                            <div id="typing-history"></div>
+                        </section>
+                    </div>
+                    <section class="card mistakes-card">
+                        <div class="row between">
+                            <h2>錯字本</h2>
+                            <div class="row">
+                                <button type="button" class="ghost" id="mistakes-practice">練錯字本</button>
+                                <button type="button" class="ghost" id="mistakes-clear">清空</button>
+                            </div>
+                        </div>
+                        <p class="muted small">拆字練習和打字實戰打錯的字會記在這裡，連續打對 3 次就會自動移出。</p>
+                        <div id="mistakes-list" class="mistakes"></div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

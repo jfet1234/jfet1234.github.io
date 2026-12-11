@@ -1,0 +1,64 @@
+/*
+ * 工具中心共用「浮動捲軸」（搭配 assets/scrollbar.js；規範見 docs/dev/DESIGN.md「捲軸」，決定見 D-116）。
+ *
+ * 有滑鼠的電腦：載入這兩個檔案的頁面（整頁與自動找到的捲動區塊）藏起瀏覽器原本的捲軸、不佔寬度，
+ * 改由 scrollbar.js 畫一條細的圓角捲軸浮在內容上面，滑鼠移到區塊上（整頁是靠近右邊）或正在捲動時才出現。
+ * 觸控裝置不動，用系統本來就會淡出的捲軸。
+ *
+ * 顏色跟著工具：--hub-scroll-thumb（平常）、--hub-scroll-thumb-hover（滑到捲軸上、拖曳中），theme.css 有淺色深色各一份，
+ * 工具可以在自己的範圍覆寫（例：深色舞台）。捲軸掛在 body 或所在的 <dialog> 上，變數要設在 body 以上才吃得到。
+ */
+/* 工具自己寫過的捲軸樣式（scrollbar-width: thin、::-webkit-scrollbar）也要蓋掉，不然會出現兩條 */
+@media (hover: hover) and (pointer: fine) {
+    /* 整頁直接由 CSS 藏起來（不等程式，載入時不會閃一下）；<html data-hub-scroll="off"> 的頁面不換 */
+    html:not([data-hub-scroll="off"]),
+    [data-hub-scroll]:not([data-hub-scroll="off"]) {
+        scrollbar-width: none !important;
+    }
+
+    html:not([data-hub-scroll="off"])::-webkit-scrollbar,
+    [data-hub-scroll]:not([data-hub-scroll="off"])::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+}
+
+.hub-scroll-thumb {
+    position: fixed;
+    z-index: 2147483000;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--hub-scroll-thumb, rgba(34, 54, 46, 0.34));
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-100%);
+    transition: opacity 0.2s ease, width 0.12s ease, background-color 0.12s ease;
+    touch-action: none;
+}
+
+.hub-scroll-thumb.is-on {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.hub-scroll-thumb:hover,
+.hub-scroll-thumb.is-drag {
+    width: 10px;
+    background: var(--hub-scroll-thumb-hover, rgba(34, 54, 46, 0.56));
+}
+
+html.hub-scroll-dragging,
+html.hub-scroll-dragging * {
+    cursor: default !important;
+    user-select: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hub-scroll-thumb {
+        transition: none;
+    }
+}
