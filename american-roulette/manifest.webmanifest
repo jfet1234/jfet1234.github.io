@@ -1,0 +1,35 @@
+{
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "name": "美式輪盤",
+  "short_name": "美式輪盤",
+  "description": "3D 美式輪盤（0、00 共 38 格）：在下注桌放籌碼，單號、兩號、四號、打、紅黑單雙都能下，轉動後輪盤放大看球落格，自動結算。虛擬籌碼只供娛樂。",
+  "background_color": "#0b3a24",
+  "theme_color": "#0b3a24",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

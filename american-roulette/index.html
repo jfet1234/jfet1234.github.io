@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#0b3a24">
+        <title>美式輪盤</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="styles.css">
+        <script src="rules.js"></script>
+        <script src="app.js" type="module"></script>
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="美式輪盤">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <div id="app" class="app" data-phase="betting">
+            <header class="topbar">
+                <h1 class="title">美式輪盤</h1>
+                <div class="stat">
+                    <span>餘額</span>
+                    <strong id="balance">1,000</strong>
+                </div>
+                <div class="stat">
+                    <span>本把總注</span>
+                    <strong id="total">0</strong>
+                </div>
+                <div class="recent">
+                    <span>最近開獎</span>
+                    <ol id="recent" aria-label="最近開獎，左邊最新"></ol>
+                </div>
+                <div class="top-actions">
+                    <button id="sound" class="ghost" type="button" aria-pressed="true">音效：開</button>
+                    <a class="ghost" href="help.html">規則說明</a>
+                </div>
+            </header>
+
+            <main id="main" class="main">
+                <section id="wheel-panel" class="wheel-panel" aria-label="輪盤">
+                    <div id="wheel-fallback" class="wheel-fallback" hidden></div>
+                    <p id="status" class="wheel-status" aria-live="polite">請下注</p>
+                </section>
+
+                <section class="board">
+                    <div class="felt">
+                        <div id="layout" class="layout" aria-label="下注桌"></div>
+                    </div>
+                    <div class="cards">
+                        <section class="card slip-card">
+                            <h2>本把下注 <small id="slip-count"></small></h2>
+                            <ul id="slip" class="slip"></ul>
+                            <p id="slip-empty" class="muted">點下注桌的格子放籌碼；格線與交角可以下兩號、四號。右鍵（手機長按）拿回該注。</p>
+                        </section>
+                        <section class="card stats-card">
+                            <h2>統計 <small id="stats-sample"></small></h2>
+                            <div class="hotcold">
+                                <div><span class="tag hot">熱號</span><ol id="hot" class="balls"></ol></div>
+                                <div><span class="tag cold">冷號</span><ol id="cold" class="balls"></ol></div>
+                            </div>
+                            <div id="color-bar" class="color-bar" aria-label="紅黑綠比例"></div>
+                            <dl class="numbers">
+                                <div><dt>總局數</dt><dd id="spins">0</dd></div>
+                                <div><dt>單把最大贏</dt><dd id="best">—</dd></div>
+                                <div><dt>累計輸贏</dt><dd id="net">0</dd></div>
+                            </dl>
+                        </section>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="dock">
+                <div id="chips" class="chips" role="radiogroup" aria-label="籌碼面額"></div>
+                <div class="actions">
+                    <button type="button" data-act="undo">撤銷</button>
+                    <button type="button" data-act="clear">清除</button>
+                    <button type="button" data-act="repeat">重複上一把</button>
+                    <button type="button" data-act="double">加倍</button>
+                </div>
+                <button id="spin" class="spin" type="button">轉動</button>
+            </footer>
+        </div>
+
+        <div id="backdrop" class="backdrop"></div>
+        <canvas id="wheel-canvas" class="wheel-canvas" aria-hidden="true"></canvas>
+        <div id="reveal" class="reveal" hidden>
+            <div class="reveal-side reveal-result">
+                <span class="reveal-label">開獎</span>
+                <div id="reveal-ball" class="reveal-ball"></div>
+                <strong id="reveal-color" class="reveal-color"></strong>
+            </div>
+            <div class="reveal-side reveal-money">
+                <span class="reveal-label">本把</span>
+                <strong id="reveal-net" class="reveal-net"></strong>
+                <ul id="reveal-lines" class="reveal-lines"></ul>
+                <button id="reveal-skip" class="ghost" type="button">繼續</button>
+            </div>
+        </div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </body>
+</html>

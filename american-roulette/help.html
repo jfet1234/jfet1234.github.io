@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>美式輪盤規則說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="美式輪盤">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>美式輪盤規則說明</h1>
+            <p class="docs-intro">美式輪盤有 38 格：0、00 和 1～36。籌碼都是虛擬點數，只供娛樂，不能兌換。</p>
+
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li>在下方選籌碼面額（1、5、25、100、500），再點下注桌放籌碼。點同一個地方會一直加上去。</li>
+                    <li>點號碼格是單號；點兩格之間的格線是兩號；點四格的交角是四號；點號碼區靠「打」那一側的邊是三號，邊上兩行的交角是六號；0 那一行和 1 交界的下角是五號（0、00、1、2、3）；0 和 00 之間的線是 0–00 兩號。滑鼠移過去時，會標出這一注涵蓋的號碼。</li>
+                    <li>右鍵（手機長按）可以拿回某一注；「撤銷」退回上一步，「清除」全部拿回，「重複上一把」照上一把再下一次，「加倍」把每一注變兩倍。</li>
+                    <li>按「轉動」（或空白鍵）。輪盤會放大到整個畫面，球在外圈轉幾圈後掉進號碼格，左右兩邊顯示開出的號碼與這一把的輸贏。點「繼續」、點畫面或按空白鍵可以提早回到下注桌。</li>
+                    <li>回到下注桌後，中獎的注會亮起並標出贏多少，餘額跳到新數字，約 2 秒後清掉籌碼、開始下一把。</li>
+                </ol>
+            </section>
+
+            <section id="odds" class="doc-section">
+                <h2>下注與賠率</h2>
+                <table>
+                    <thead>
+                        <tr><th>下注</th><th>號碼數</th><th>賠率</th><th>例子</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>單號</td><td>1</td><td>35 賠 1</td><td>17</td></tr>
+                        <tr><td>兩號</td><td>2</td><td>17 賠 1</td><td>17–18、17–20、0–00</td></tr>
+                        <tr><td>三號</td><td>3</td><td>11 賠 1</td><td>16、17、18</td></tr>
+                        <tr><td>四號</td><td>4</td><td>8 賠 1</td><td>17、18、20、21</td></tr>
+                        <tr><td>五號</td><td>5</td><td>6 賠 1</td><td>0、00、1、2、3</td></tr>
+                        <tr><td>六號</td><td>6</td><td>5 賠 1</td><td>13～18</td></tr>
+                        <tr><td>打、直行（2 賠 1）</td><td>12</td><td>2 賠 1</td><td>第二打 13–24</td></tr>
+                        <tr><td>紅／黑、單／雙、小（1–18）／大（19–36）</td><td>18</td><td>1 賠 1</td><td>紅</td></tr>
+                    </tbody>
+                </table>
+                <ul>
+                    <li>中獎時拿回本金，再加上「金額 × 賠率」的彩金。例：單號 17 下 10，開 17 拿回 360（本金 10＋彩金 350）。</li>
+                    <li>開出 0 或 00 時，外圍注（打、直行、紅黑、單雙、大小）全輸。</li>
+                    <li>莊家優勢：一般注都是 2/38 ≈ 5.26%，五號注是 3/38 ≈ 7.89%，是最不划算的注。</li>
+                    <li>紅色號碼：1、3、5、7、9、12、14、16、18、19、21、23、25、27、30、32、34、36；0 與 00 是綠色，其他是黑色。</li>
+                    <li>沒有做 0–1、00–3 這類跨 0 的兩號與三號；跨 0 只有 0–00 兩號和五號。</li>
+                </ul>
+            </section>
+
+            <section id="limits" class="doc-section">
+                <h2>籌碼與上限</h2>
+                <ul>
+                    <li>一開始有 1,000。內圍（單號到六號）每一注最多 100，外圍每一注最多 500；超過時只會補到上限。</li>
+                    <li>餘額用完、桌上也沒有注時，「轉動」會變成「重新領 1,000」。</li>
+                    <li>餘額、桌上還沒轉的注、上一把、最近 200 把的開獎紀錄和統計，存在這台裝置的瀏覽器裡（localStorage <code>american_roulette_v1</code>），換瀏覽器或清除網站資料就會重來。</li>
+                </ul>
+            </section>
+
+            <section id="fair" class="doc-section">
+                <h2>開獎怎麼決定</h2>
+                <ul>
+                    <li>按下「轉動」的那一刻，用瀏覽器的加密亂數從 38 格裡平均抽一格（拒絕取樣，沒有取餘數的偏差），結果與餘額馬上存好；中途重新整理也不會掉錢。</li>
+                    <li>3D 動畫只負責把球「演」到那一格：轉盤和球的轉速都是公式算的，球最後一定停在抽到的格子，不會和結果對不上。</li>
+                    <li>統計的熱號、冷號只是最近 100 把的次數，不會影響下一把；每一把都是獨立的 1/38。</li>
+                    <li>系統設定「減少動態效果」時，轉動縮短到約 2.4 秒、放大不播過場；瀏覽器不支援 WebGL 時，改用號碼顯示結果。</li>
+                </ul>
+            </section>
+        </main>
+    </body>
+</html>
