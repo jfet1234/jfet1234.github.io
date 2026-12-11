@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>骰子遊戲規則說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="骰子遊戲">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始玩</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>骰子遊戲規則說明</h1>
+            <p class="docs-intro">8 種骰子遊戲放在同一張夜市牌桌上。籌碼和骰寶的餘額都是虛擬點數，只供娛樂，不能兌換。</p>
+
+            <section id="three-d" class="doc-section">
+                <h2>3D 骰子</h2>
+                <p>規則、遊戲和平面版（舊版）完全一樣，只有骰子換成 3D：骰子從牌桌下方丟出去，會翻滾、彈跳、互相碰撞，碰到桌面有聲音，停下來後也是 3D。</p>
+                <ul>
+                    <li>點數照舊由加密亂數先決定，3D 動畫只負責「滾到那個點數」，不影響結果。</li>
+                    <li>只有 6 面骰用 3D；自由擲骰選 d4、d8 等其他面數時，用原本的動畫。</li>
+                    <li>系統設定「減少動態效果」時不播 3D 滾動（停著的骰子仍是 3D）；瀏覽器不支援 WebGL 時改用平面骰子圖。</li>
+                    <li>2026-11-16 起 3D 版是主版。第一次開時會把平面版的玩家、籌碼、設定、骰寶餘額複製過來一次，之後兩邊分開存、互不影響。</li>
+                </ul>
+            </section>
+
+            <section id="flow" class="doc-section">
+                <h2>怎麼玩</h2>
+                <ol>
+                    <li>左邊選遊戲。手機版按左上角 ☰ 打開選單。</li>
+                    <li>按右邊（手機在下面）的大按鈕擲骰，或按鍵盤空白鍵。在設定裡開「搖手機擲骰」，可以搖手機代替按鈕（iPhone 第一次會問要不要允許動作感測）。</li>
+                    <li>預設有 3 位玩家：「我」和兩位電腦。到「設定」可以改名字、加人（最多 6 位）、把玩家改成本機或電腦，以及調整電腦的難度。本機玩家輪流用同一台裝置。</li>
+                    <li>骰子點數用瀏覽器的加密亂數決定，擲骰動畫只是過場。</li>
+                </ol>
+            </section>
+
+            <section id="free" class="doc-section">
+                <h2>自由擲骰</h2>
+                <p>選 1～10 顆骰子，面數可以選 d4、d6、d8、d10、d12、d20，擲完顯示總和，右邊保留最近幾次的紀錄。適合拿來玩桌遊或做決定。</p>
+            </section>
+
+            <section id="highlow" class="doc-section">
+                <h2>比大小</h2>
+                <ul>
+                    <li>每局每人放一次底注（預設 100，可在設定改），籌碼不夠就押全部，籌碼用完的人不能上桌。</li>
+                    <li>所有人同時擲骰（每人 1～3 顆，預設 2 顆），點數和最大的人拿走整個底池。</li>
+                    <li>最大的不只一位時，只有那幾位加賽，直到分出勝負。</li>
+                </ul>
+            </section>
+
+            <section id="eighteen" class="doc-section">
+                <h2>十八仔（喜八辣）</h2>
+                <ul>
+                    <li>每人輪流擲 4 顆骰子。出現一對時，用<strong>另外兩顆的點數和</strong>算分。</li>
+                    <li>最大是 12 點，叫「十八」；最小是 3 點（1＋2），叫「逼機」。</li>
+                    <li>四顆一樣叫「一色」，比十八還大；兩個人都是一色時比點數。</li>
+                    <li>兩對（例如 5・5・6・6）：預設取大的那對算點，所以是 12 點「十八」。設定裡可以改成「重擲」。</li>
+                    <li>三顆一樣、或四顆都不一樣：無點，要重擲。設定裡可以把「三顆一樣」改成當一對，剩下兩顆算點。</li>
+                    <li>每人最多擲 3 次，3 次都沒點就算無點。大家擲完後點數最大的人拿走底池；同點平分；全部都無點時這局不算。</li>
+                </ul>
+                <p>各地玩法不太一樣，這裡用的是最常見的算法，有不同的玩法可以在設定裡切換。</p>
+            </section>
+
+            <section id="sicbo" class="doc-section">
+                <h2>骰寶（押大小）</h2>
+                <p>你一個人對莊家，用自己的虛擬餘額（一開始 10,000，用完可以補滿）。選籌碼面額後點押注盤下注，每點一次加一個籌碼，按「確認下注」開盅。</p>
+                <table>
+                    <thead><tr><th>押注</th><th>贏的條件</th><th>賠率</th></tr></thead>
+                    <tbody>
+                        <tr><td>大／小</td><td>總和 11～17／4～10</td><td>1 賠 1</td></tr>
+                        <tr><td>單／雙</td><td>總和是單數／雙數</td><td>1 賠 1</td></tr>
+                        <tr><td>總點數 4、17</td><td rowspan="6">三顆加起來剛好是這個數</td><td>1 賠 60</td></tr>
+                        <tr><td>總點數 5、16</td><td>1 賠 30</td></tr>
+                        <tr><td>總點數 6、15</td><td>1 賠 18</td></tr>
+                        <tr><td>總點數 7、14</td><td>1 賠 12</td></tr>
+                        <tr><td>總點數 8、13</td><td>1 賠 8</td></tr>
+                        <tr><td>總點數 9～12</td><td>1 賠 6</td></tr>
+                        <tr><td>圍 1～圍 6</td><td>三顆都是那個點數</td><td>1 賠 150</td></tr>
+                        <tr><td>全圍</td><td>三顆一樣（任何點數）</td><td>1 賠 24</td></tr>
+                    </tbody>
+                </table>
+                <p>開出圍骰（三顆一樣）時，押大、小、單、雙全部算輸。贏的注會連本金一起退回。右邊會列出最近 20 期的大小走勢。</p>
+            </section>
+
+            <section id="liar" class="doc-section">
+                <h2>吹牛骰（大話骰）</h2>
+                <ul>
+                    <li>第一位本機玩家對所有電腦玩家（設定裡至少要有一位電腦）。每人 5 顆骰子蓋在骰盅裡，只看得到自己的。</li>
+                    <li>輪流喊「全桌有幾個幾點」，例如「四個 5」。每一口都要比上一口大：數量比較多，或數量一樣但點數比較大。開局最少要喊「人數」那麼多個。</li>
+                    <li>不相信上一口就按「開！」，所有骰盅打開來數。真的有那麼多，開的人輸；不夠，喊的人輸。輸的人少一顆骰子，下一輪由他先喊。</li>
+                    <li>1 當萬用（預設開）：1 可以算成任何點數，這時只能喊 2～6。設定裡可以關掉。</li>
+                    <li>骰子輸光就出局，最後還有骰子的人贏；你出局時這場就結束。</li>
+                </ul>
+            </section>
+
+            <section id="scholar" class="doc-section">
+                <h2>博狀元（中秋博餅）</h2>
+                <p>大家輪流擲 6 顆骰子，主要看紅色的 4 點有幾顆。獎項共 63 個，發完就結束。</p>
+                <table>
+                    <thead><tr><th>獎項</th><th>擲出</th><th>數量</th></tr></thead>
+                    <tbody>
+                        <tr><td>一秀</td><td>1 顆 4</td><td>32</td></tr>
+                        <tr><td>二舉</td><td>2 顆 4</td><td>16</td></tr>
+                        <tr><td>四進</td><td>4 顆一樣（不是 4）；同時有 2 顆 4 再拿二舉、有 1 顆 4 再拿一秀</td><td>8</td></tr>
+                        <tr><td>三紅</td><td>3 顆 4</td><td>4</td></tr>
+                        <tr><td>對堂</td><td>1、2、3、4、5、6 各一顆</td><td>2</td></tr>
+                        <tr><td>狀元</td><td>4 顆 4 以上，或 5、6 顆一樣</td><td>1</td></tr>
+                    </tbody>
+                </table>
+                <p>狀元只有一個，後來的人擲出更大的狀元可以搶走。由大到小：狀元插金花（4 顆 4＋2 顆 1）、六杯紅（6 顆 4）、遍地錦（6 顆 1）、六杯黑（6 顆一樣）、五紅（5 顆 4）、五子登科（5 顆一樣）、四紅（4 顆 4）；同一種比剩下骰子的點數和。某個獎項發完後，再擲到也拿不到。</p>
+            </section>
+
+            <section id="yacht" class="doc-section">
+                <h2>快艇骰子（Yahtzee）</h2>
+                <ul>
+                    <li>共 13 輪。每回合最多擲 3 次 5 顆骰子；擲過以後，點骰子可以保留（有綠圈），再擲時保留的不動。</li>
+                    <li>每回合結束一定要在計分表選一格記分，選了就不能改；沒符合條件的格子記 0 分。</li>
+                    <li>上半部（1～6 點）：那個點數的骰子加起來。上半部合計滿 63 分再加 35 分。</li>
+                    <li>下半部：三條、四條記 5 顆總和；葫蘆（3＋2）25 分；小順（4 顆連號）30 分；大順（5 顆連號）40 分；快艇（5 顆一樣）50 分；機會記 5 顆總和。</li>
+                    <li>13 格都填完，總分最高的人贏。</li>
+                </ul>
+            </section>
+
+            <section id="pig" class="doc-section">
+                <h2>豬骰（Pig）</h2>
+                <ul>
+                    <li>每回合可以一直擲 1 顆骰子，點數累加成本回合分數。</li>
+                    <li>擲到 1：本回合的分數全部歸零，換下一位。</li>
+                    <li>按「停手入帳」把本回合分數加進總分。先到目標分（預設 100，可在設定改）的人贏。</li>
+                </ul>
+            </section>
+
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>玩家、籌碼、設定、自由擲骰的選擇、骰寶餘額與最近 20 期走勢，都存在這個瀏覽器（localStorage <code>dice_games_3d_v1</code>，和平面版分開），不會上傳。進行到一半的牌局只放在記憶體：切換到別的遊戲再回來會接著玩，重新整理就重來；改了玩家或規則，進行中的牌局也會重新開始。系統設定「減少動態效果」時，擲骰動畫會直接跳到結果。</p>
+            </section>
+        </main>
+    </body>
+</html>

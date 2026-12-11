@@ -1,0 +1,35 @@
+{
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "name": "骰子遊戲",
+  "short_name": "骰子遊戲",
+  "description": "夜市牌桌上的 8 種骰子遊戲：自由擲骰、比大小、十八仔、骰寶、吹牛骰、博狀元、快艇骰子、豬骰。3D 骰子會翻滾、彈跳、碰撞再停下，可加電腦對手，籌碼只供娛樂。",
+  "background_color": "#170f0b",
+  "theme_color": "#170f0b",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
