@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>Git 指令教室操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Git 教室">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開始上課</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>Git 指令教室操作說明</h1>
+            <p class="docs-intro">在網頁裡的模擬終端機輸入 Git 指令，右邊的圖解會即時顯示檔案在哪一區、提交歷史長怎樣。全部是模擬的，不會動到你電腦上真的檔案或儲存庫。</p>
+            <section id="flow" class="doc-section">
+                <h2>怎麼用</h2>
+                <ol>
+                    <li>上方選一課（建議從第 1 課開始）。</li>
+                    <li>照左邊步驟的說明，在終端機輸入指令後按 Enter。不想打字可以點步驟裡的指令，或按 Tab 自動填入。</li>
+                    <li>看右邊的圖解：剛剛用到的箭頭會亮起來，有變化的區塊會閃一下；終端機下方的「剛剛發生了什麼」用白話解釋。</li>
+                    <li>打錯指令也會照樣執行（就像真的 Git），課程會停在原步驟並提示正確指令；畫面亂掉就按「重來這一課」。</li>
+                </ol>
+            </section>
+            <section id="zones" class="doc-section">
+                <h2>四個區域</h2>
+                <ul>
+                    <li><strong>工作目錄</strong>：你在編輯器裡看到、正在改的檔案。標籤：未追蹤（新檔案，Git 還沒管）、已修改、已刪除、衝突。</li>
+                    <li><strong>暫存區</strong>：下一次提交要放進去的內容。<code>git add</code> 把檔案從工作目錄複製過來。</li>
+                    <li><strong>本機儲存庫</strong>：<code>.git</code> 資料夾裡的提交歷史。<code>git commit</code> 把暫存區拍成快照存進來。</li>
+                    <li><strong>遠端儲存庫</strong>：GitHub 之類的伺服器（origin）。<code>git push</code> 上傳、<code>git fetch</code>／<code>git pull</code> 下載。</li>
+                </ul>
+                <p>檔案旁邊的 v1、v2…是內容版本：同一個檔案在不同區域的版本不同，就代表那兩區還不一致。</p>
+            </section>
+            <section id="graph" class="doc-section">
+                <h2>提交圖</h2>
+                <p>每個點是一個提交，由左到右是建立順序，每條橫線是一個分支。點上方的標籤是指向它的分支：實心「HEAD → main」是你現在的位置，虛線「origin/main」是上次和遠端同步時遠端的位置。空心的點是同事的提交，較大的點是合併提交。滑鼠移到點上可以看完整說明。</p>
+            </section>
+            <section id="lessons" class="doc-section">
+                <h2>六堂課</h2>
+                <ol>
+                    <li><strong>第一次提交</strong>：git init、status、add、commit、log。</li>
+                    <li><strong>修改與還原</strong>：git diff、diff --staged、restore、restore --staged。</li>
+                    <li><strong>分支與合併</strong>：git branch、switch、merge（快轉）、branch -d。</li>
+                    <li><strong>解決衝突</strong>：commit -am、合併衝突、手動修好再 add、commit。</li>
+                    <li><strong>推送與同步</strong>：remote add、push -u、同事先推時被拒、pull 後再推。</li>
+                    <li><strong>加入現有專案</strong>：clone、switch -c、推送分支、fetch、pull。</li>
+                </ol>
+                <p>「自由練習」沒有指定步驟，可以任意組合。下方「指令速查表」整理了常用指令與每天的工作流程。</p>
+            </section>
+            <section id="commands" class="doc-section">
+                <h2>模擬用的指令（不是 Git）</h2>
+                <ul>
+                    <li><code>touch 檔名</code>：新增檔案；<code>edit 檔名</code>：模擬在編輯器修改並存檔（也用來解決衝突）；<code>rm 檔名</code>：刪除檔案。</li>
+                    <li><code>cat 檔名</code>：看內容；<code>ls</code>：列出檔案；<code>clear</code>：清空終端機；<code>help</code>：列出全部指令。</li>
+                    <li><code>teammate</code>：模擬同事推送一個提交到遠端的 main（要先 push 過）。</li>
+                    <li>終端機裡按 ↑ ↓ 可以叫出前面打過的指令。</li>
+                </ul>
+            </section>
+            <section id="limits" class="doc-section">
+                <h2>和真的 Git 不一樣的地方</h2>
+                <ul>
+                    <li>檔案內容只用版本號表示；<code>git commit</code> 一定要加 <code>-m</code>（合併時例外），真的 Git 會開編輯器。</li>
+                    <li>遠端只有一個且固定叫 origin；沒有 stash、rebase、reset、tag。</li>
+                    <li>還有衝突標記的檔案不能 <code>git add</code>（真的 Git 會收下，但那通常是錯的）。</li>
+                    <li>輸出訊息參考真的 Git，但經過簡化。</li>
+                </ul>
+            </section>
+            <section id="storage" class="doc-section">
+                <h2>保存</h2>
+                <p>目前的課程、你打過的指令與完成的課程存在這個瀏覽器（localStorage <code>git_lab_v1</code>），重新整理後會重播指令接續進度，不會上傳。</p>
+            </section>
+        </main>
+    </body>
+</html>

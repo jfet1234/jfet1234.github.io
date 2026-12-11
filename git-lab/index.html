@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>Git 指令教室</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Git 教室">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <h1>Git 指令教室</h1>
+            <a class="ghost" href="help.html">說明</a>
+            <button class="ghost" type="button" data-theme-toggle>切換深色</button>
+        </header>
+
+        <main class="layout">
+            <nav class="lessons" aria-label="課程">
+                <div id="lesson-tabs" class="lesson-tabs" role="tablist"></div>
+            </nav>
+
+            <section id="step-card" class="panel step-card" aria-labelledby="step-title">
+                <div class="step-head">
+                    <p id="step-count" class="step-count"></p>
+                    <button id="reset-button" class="link-button" type="button">重來這一課</button>
+                </div>
+                <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+                <h2 id="step-title" class="step-title"></h2>
+                <p id="step-say" class="step-say"></p>
+                <div id="step-action" class="step-action">
+                    <span class="muted small">在終端機輸入：</span>
+                    <button id="step-cmd" class="cmd-chip" type="button" title="點一下貼到終端機"></button>
+                </div>
+                <div id="lesson-done" class="lesson-done" hidden>
+                    <p class="done-title">這一課完成了！</p>
+                    <p id="done-learned" class="small"></p>
+                    <button id="next-lesson" class="primary" type="button">下一課</button>
+                </div>
+                <div id="free-chips" class="free-chips" hidden></div>
+            </section>
+
+            <section class="visual" aria-label="圖解">
+                <div id="zones" class="zones">
+                    <article class="zone" data-zone="work">
+                        <h3>工作目錄 <small>你看到、在改的檔案</small></h3>
+                        <ul class="file-list" data-list="work"></ul>
+                        <p class="zone-note" data-note="work"></p>
+                    </article>
+                    <div class="link" data-link="1">
+                        <span class="arrow fwd" data-flow="add">git add</span>
+                        <span class="arrow rev" data-flow="unstage">restore<br>--staged</span>
+                    </div>
+                    <article class="zone" data-zone="stage">
+                        <h3>暫存區 <small>下一次提交的內容</small></h3>
+                        <ul class="file-list" data-list="stage"></ul>
+                        <p class="zone-note" data-note="stage"></p>
+                    </article>
+                    <div class="link" data-link="2">
+                        <span class="arrow fwd" data-flow="commit">git commit</span>
+                    </div>
+                    <article class="zone" data-zone="local">
+                        <h3>本機儲存庫 <small>.git 裡的提交歷史</small></h3>
+                        <div class="zone-head" data-head="local"></div>
+                        <ul class="file-list" data-list="local"></ul>
+                        <p class="zone-note" data-note="local"></p>
+                    </article>
+                    <div class="link" data-link="3">
+                        <span class="arrow fwd" data-flow="push">git push</span>
+                        <span class="arrow rev" data-flow="fetch">git fetch</span>
+                    </div>
+                    <article class="zone zone-remote" data-zone="remote">
+                        <h3>遠端儲存庫 <small>GitHub 上的 origin</small></h3>
+                        <div class="zone-head" data-head="remote"></div>
+                        <ul class="file-list" data-list="remote"></ul>
+                        <p class="zone-note" data-note="remote"></p>
+                    </article>
+                    <div class="band band-back" data-flow="back">
+                        <span>← git switch／merge／restore：用儲存庫的內容更新工作目錄</span>
+                    </div>
+                    <div class="band band-pull" data-flow="pull">
+                        <span>← git pull（＝ fetch ＋ merge）、git clone：遠端一路到工作目錄</span>
+                    </div>
+                </div>
+
+                <section class="panel graph-panel" aria-labelledby="graph-title">
+                    <div class="graph-head">
+                        <h2 id="graph-title">提交圖</h2>
+                        <p class="legend small">
+                            <span class="tag tag-head">HEAD → 分支</span>
+                            <span class="tag">分支</span>
+                            <span class="tag tag-remote">origin/…</span>
+                        </p>
+                    </div>
+                    <div id="graph" class="graph" tabindex="0" aria-label="提交圖，可左右捲動"></div>
+                </section>
+            </section>
+
+            <section class="panel terminal-panel" aria-label="終端機">
+                <div id="terminal" class="terminal" role="log" aria-live="polite"></div>
+                <form id="command-form" class="command-row" autocomplete="off">
+                    <label id="prompt" class="prompt" for="command-input"></label>
+                    <input id="command-input" class="command-input" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="go" placeholder="輸入指令，打 help 看全部">
+                    <button class="run-button" type="submit">執行</button>
+                </form>
+                <div class="explain" aria-live="polite">
+                    <p class="explain-label">剛剛發生了什麼</p>
+                    <p id="explain"></p>
+                </div>
+                <p class="keys small muted"><kbd>↑</kbd><kbd>↓</kbd> 叫出前面打過的指令　<kbd>Tab</kbd> 填入這一步的指令</p>
+            </section>
+
+            <details class="panel cheat" id="cheat">
+                <summary>指令速查表</summary>
+                <div class="cheat-grid">
+                    <section>
+                        <h3>開始</h3>
+                        <dl>
+                            <dt>git init</dt><dd>把目前資料夾變成儲存庫</dd>
+                            <dt>git clone 網址</dt><dd>下載整個遠端專案（含歷史）</dd>
+                            <dt>git status</dt><dd>看現況，不確定就打它</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>記錄變更</h3>
+                        <dl>
+                            <dt>git add 檔名／.</dt><dd>工作目錄 → 暫存區</dd>
+                            <dt>git commit -m "說明"</dt><dd>暫存區 → 儲存庫，產生一個提交</dd>
+                            <dt>git commit -am "說明"</dt><dd>已追蹤檔案自動 add 再提交</dd>
+                            <dt>git log --oneline</dt><dd>看提交歷史</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>比較與反悔</h3>
+                        <dl>
+                            <dt>git diff</dt><dd>工作目錄 vs 暫存區（還沒 add 的）</dd>
+                            <dt>git diff --staged</dt><dd>暫存區 vs 最新提交（將要提交的）</dd>
+                            <dt>git restore 檔名</dt><dd>丟掉工作目錄的修改</dd>
+                            <dt>git restore --staged 檔名</dt><dd>取消 add，修改還在</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>分支</h3>
+                        <dl>
+                            <dt>git branch</dt><dd>列出分支；加名稱是建立</dd>
+                            <dt>git switch 分支</dt><dd>切換（舊寫法 git checkout）</dd>
+                            <dt>git switch -c 分支</dt><dd>建立並切換</dd>
+                            <dt>git merge 分支</dt><dd>把那個分支合併進目前分支</dd>
+                            <dt>git branch -d 分支</dt><dd>刪除已合併的分支</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>遠端</h3>
+                        <dl>
+                            <dt>git remote add origin 網址</dt><dd>設定遠端</dd>
+                            <dt>git push -u origin 分支</dt><dd>第一次推送並記住對應</dd>
+                            <dt>git push</dt><dd>本機提交 → 遠端</dd>
+                            <dt>git fetch</dt><dd>下載遠端新提交，不合併</dd>
+                            <dt>git pull</dt><dd>fetch ＋ merge</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>每天的流程</h3>
+                        <ol class="daily">
+                            <li><code>git pull</code> 先同步</li>
+                            <li><code>git switch -c 新分支</code></li>
+                            <li>改檔案 → <code>git add</code> → <code>git commit</code></li>
+                            <li><code>git push -u origin 新分支</code></li>
+                            <li>到 GitHub 開 Pull Request</li>
+                        </ol>
+                    </section>
+                </div>
+            </details>
+        </main>
+    </body>
+</html>
