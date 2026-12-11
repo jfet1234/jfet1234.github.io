@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>路線 3D 地圖操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/palette-slate.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="路線 3D 地圖">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟路線 3D 地圖</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>路線 3D 地圖操作說明</h1>
+            <p class="docs-intro">在真的地圖上預習整條路線：地圖可以拖、轉、縮放，有 3D 建物；每個要注意的路口，高架和匝道畫成立體，一台車從路口前開過去，開完自動飛到下一個路口，像一路看下去的影片。開車時照樣用 Google 地圖導航。</p>
+
+            <section class="doc-section">
+                <h2>三步驟</h2>
+                <ol>
+                    <li><strong>輸入起點、終點</strong>：打地名、地址或貼座標，從下拉清單挑一個。找不到完整名稱時會去掉「服務中心」「大樓」這類字再找，清單上面會寫明是相近的地點；Google 地圖找得到、這裡找不到的，把電腦版 Google 地圖的網址貼進來（手機分享的短網址讀不到）。常用地點、常用路線點一下就帶進來。也可以在地圖上按右鍵（手機長按）選「設為終點」「設為起點」「加經過點」。</li>
+                    <li><strong>選路線</strong>：最多三條（A／B／C）。選中的那條完整列出，其他的縮成「其他路線」小按鈕，點一下就換；在地圖上點灰色那條也可以換。</li>
+                    <li><strong>改起點、終點</strong>：規劃好之後起終點收成一行，按「修改」展開，改完自動收起；不改了按 <kbd>Esc</kbd> 或「收起」。</li>
+                    <li><strong>看</strong>：規劃好會自動飛到第一個要注意的路口開始開。「連續播」開著時，開完一個路口就飛到下一個；也可以點清單或地圖上的路口編號跳過去。</li>
+                </ol>
+            </section>
+
+            <section class="doc-section">
+                <h2>畫面上的東西</h2>
+                <ul>
+                    <li><strong>立體的高架、匝道</strong>：只畫在路口附近（約 160 公尺內）。離地的路有護欄和橋墩，從平面分出去的匝道按坡度爬上去。平面道路就是地圖本身。</li>
+                    <li><strong>藍色箭頭地毯</strong>：要走的路線，路口前會移到要轉的那一側車道。路線鑽到高架底下、或被建物擋住的那段，會淡淡地透出來。</li>
+                    <li><strong>從高架底下穿過</strong>：跟車時鏡頭會先降到橋面底下、從車後低低地看過去，像真的開車從橋下經過；穿過去再升回來。</li>
+                    <li><strong>半透明的高架</strong>：擋在你和車子（或前面一段路線）中間、或蓋在路線正上方的高架，會自動變成半透明；過了就恢復。</li>
+                    <li><strong>橘色的車</strong>：你。跟車視角從車後上方看。</li>
+                    <li><strong>「走這條」「不要走」</strong>：路口的每個方向，名牌靠太近會自動錯開；地圖拉遠時收起來。</li>
+                    <li><strong>門架招牌</strong>：路口前的綠色（快速道路）或藍色（一般道路）招牌，寫方向、出口編號。內容是路線資料裡的方向，不一定和現場招牌一字不差。</li>
+                    <li><strong>地圖上的圓形編號</strong>：清單裡的路口，橘紅色是難、黃褐色是要注意；外圈桃紅色是你標了「我常轉錯」的路口。</li>
+                </ul>
+            </section>
+
+            <section class="doc-section">
+                <h2>存起來、帶著走</h2>
+                <ul>
+                    <li><strong>常用地點</strong>：起點、終點選好後按「＋ 存成常用地點」（路線規劃好、起終點收成一行時，先按「修改」）；點 ★ 地點可以設為起點或終點、移除。搜尋時也會先列出常用地點。</li>
+                    <li><strong>常用路線</strong>：規劃好按「儲存路線」（或 <kbd>⌘S</kbd>），左邊多一張「常用路線」，點一下就重新規劃；起終點一樣的會更新同一條。「⋯」可以改名、刪除。</li>
+                    <li><strong>路口筆記</strong>：路口說明框裡按「寫筆記」（或 <kbd>N</kbd>），寫下要注意什麼，勾「我常在這裡轉錯」。同一個路口、同方向進來，換別條路線也會出現；勾了常轉錯的不管清單篩選都會列出來，並標紅。</li>
+                    <li><strong>Google 導航 ↗</strong>：用 Google 地圖導航同一個起終點，有經過點會一起帶過去（最多 3 個），讓 Google 走同一條。</li>
+                    <li><strong>傳到手機</strong>：跳出 QR code，用手機相機掃描就在手機打開同一條路線，這條路線上的筆記也會帶過去。手機版放在 GitHub Pages（<code>jfet1234.github.io/route-map-3d/</code>），還沒放上去要先到「APP部署管理」按「放到 GitHub Pages」。電腦和手機的常用地點、路線、筆記各存各的，不會同步。</li>
+                </ul>
+            </section>
+
+            <section class="doc-section">
+                <h2>操作</h2>
+                <ul>
+                    <li><kbd>空白鍵</kbd> 播放／暫停，<kbd>R</kbd> 這個路口從頭開，拉進度條可以停在任一點。</li>
+                    <li><kbd>←</kbd> <kbd>→</kbd> 上一個／下一個路口，<kbd>A</kbd> 開關「連續播」。</li>
+                    <li><kbd>V</kbd> 切換「跟車」和「自由」。在跟車時碰一下地圖（拖、轉、滾輪）就會切成自由，可以自己繞著路口看；按「跟車」回來。</li>
+                    <li><kbd>G</kbd> 換成空照圖（國土測繪中心），平面道路的線收起來，看真的地面；高架和匝道仍然是立體的。</li>
+                    <li><kbd>I</kbd> 或播放列的「沉浸」：沉浸模式，地圖全螢幕、夜間藍調、發光路線、白色車，路口附近的平面道路也立體畫出（路緣、車道線、斑馬線）；說明框變成綠色導航卡（寫要轉進去的路、有資料時畫車道箭頭），車子下面有路名，左下是「假設現在從這裡出發」的抵達時間、剩下時間與距離。設定會記住；再按一次回來。這時左欄收起，路口用播放列的 ‹ › 或 <kbd>←</kbd> <kbd>→</kbd> 換。</li>
+                    <li>沉浸模式有兩種外觀，播放列「車道／藍調」或 <kbd>L</kbd> 切換：「車道」是灰色柏油路、綠色的一條車道寬路線、白色皮卡、匝道分岔處的斜紋槽化線，路線服務有車道資料時路口前的路面會漆上車道箭頭（沒有資料就不畫），鏡頭比較近；「藍調」是夜間藍調、發光路線。「車道」的畫面像導航 App：上方深藍長條寫還有多遠、怎麼走、轉進哪條路；左邊圓圈是預習播放的模擬車速（不是真的車速）；底部白色長條是現在的路名；右側圓形按鈕是寫筆記、全程、跟車（藍色表示正在跟車）。手機上不顯示抵達時間。</li>
+                    <li>「車道」外觀還有：圓圈右下的紅圈是這段路的速限（OpenStreetMap 有標速限的路段才有，沒標的不猜；知道速限時預習的車速不會超過）；路邊有測速照相的地方畫一支桿子、上面黃色名牌寫速限，前面 800 公尺內有照相時左邊會提醒「還有幾公尺」，150 公尺內變黃。照相點用內政部警政署公開的固定式測速照相資料（打包在工具裡，不是即時的；沒有移動式照相）。天空有星星（拉高視角才看得到）、河岸和湖邊有一圈發光的線。</li>
+                    <li><kbd>O</kbd>「全程」：拉遠看整條路線。</li>
+                    <li><kbd>,</kbd> <kbd>.</kbd> 暫停，往回／往前開一秒的距離，一格一格看怎麼切車道；<kbd>[</kbd> <kbd>]</kbd> 放慢／加快。</li>
+                    <li><kbd>Home</kbd> <kbd>End</kbd> 第一個／最後一個路口，<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 換成路線 A／B／C，<kbd>F</kbd> 清單在「難＋要注意」和「全部」之間切換。</li>
+                    <li><kbd>/</kbd> 或 <kbd>E</kbd> 改起點、終點（游標在終點欄），<kbd>S</kbd> 街景，<kbd>M</kbd> Google 導航，<kbd>P</kbd> 傳到手機，寫筆記時 <kbd>⌘S</kbd> 或 <kbd>⌘Enter</kbd> 儲存。</li>
+                    <li>按 <kbd>?</kbd> 或左上的鍵盤圖示看全部快速鍵。正在打字時不會觸發，注音輸入法開著也能按；Windows 的 <kbd>⌘</kbd> 用 <kbd>Ctrl</kbd>。</li>
+                    <li>速度：慢、正常（市區約時速 36 公里、快速道路約 80 公里，路口附近放慢）、快。</li>
+                    <li>「街景 ↗」在 Google 地圖打開這個路口前方的街景（電腦版）。</li>
+                    <li>手機：地圖在上面，用兩指轉、縮放；速度、空照、全程只在電腦版顯示。</li>
+                </ul>
+            </section>
+
+            <section class="doc-section">
+                <h2>資料從哪裡來、哪裡可能不準</h2>
+                <ul>
+                    <li>地圖、建物、道路：OpenFreeMap（開放街圖資料），要連網。立體道路直接從地圖的向量圖塊算出來，地圖出得來就畫得出來，不用另外向 Overpass 伺服器抓。</li>
+                    <li>OpenFreeMap 連不上時，底圖改用國土測繪中心電子地圖（沒有 3D 建物）。</li>
+                    <li>車道數：圖塊裡沒有幾線道，照道路等級估（例如國道當 3 線）；車子切到哪一線是推算的。</li>
+                    <li>高架高度：標成橋的路一層約 6.5 公尺，實際高度、坡度會不一樣。</li>
+                    <li>路名：從圖塊的路名層配上，偶爾配不到會只寫「走這條」。</li>
+                    <li>速限（車道外觀）：路線送到 Valhalla 問每段路在開放街圖標的速限，沒標的路段不顯示。</li>
+                    <li>測速照相（車道外觀）：內政部警政署「測速執法設置點」（政府資料開放平臺，政府資料開放授權條款第 1 版），2026-12-11 抓的 1,908 支固定式照相；拍攝方向寫地名的（例如「往大溪方向」）兩個方向都會提醒。</li>
+                    <li>開放街圖是志工畫的，新開的路、改過的匝道可能還沒更新。</li>
+                </ul>
+            </section>
+
+            <section class="doc-section">
+                <h2>以前的「路口預習」資料</h2>
+                <p>「路口預習」和「路口 3D 預習」已經併進這裡（2026-12-09）。第一次打開時，會把路口預習存在這台電腦瀏覽器裡的常用地點、常用路線、路口筆記帶進來；原本的資料留著不刪。</p>
+            </section>
+        </main>
+    </body>
+</html>

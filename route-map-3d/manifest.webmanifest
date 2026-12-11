@@ -1,0 +1,35 @@
+{
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "name": "路線 3D 地圖",
+  "short_name": "路線 3D 地圖",
+  "description": "出發前在 3D 地圖上一路看過容易轉錯的路口：高架、匝道立體畫出來。",
+  "background_color": "#f5f7fa",
+  "theme_color": "#087f5b",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

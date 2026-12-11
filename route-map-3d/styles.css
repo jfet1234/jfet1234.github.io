@@ -1,0 +1,2269 @@
+/*
+ * 路線 3D 地圖：中性藍灰配色（palette-slate）＋立體部分 --hub-r3-*、地圖路線與筆記 --hub-rp-*（theme.css；這兩組名字沿用已移除的路口預習／路口 3D 預習）。
+ * 電腦（980px 以上）：左欄起終點、路線、路口清單；右邊整塊立體畫面，上面疊說明、下面疊播放列。
+ * 手機：立體畫面固定在上半部，下面捲動清單與起終點。
+ */
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+}
+
+body {
+    background: var(--hub-bg);
+    color: var(--hub-text);
+    font-family: var(--hub-font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+:focus-visible {
+    outline: 2px solid var(--hub-focus);
+    outline-offset: 2px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ---------- 版面 ---------- */
+
+.app {
+    display: flex;
+    flex-direction: column;
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+}
+
+.card {
+    background: var(--hub-surface);
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-lg);
+    box-shadow: var(--hub-shadow);
+    padding: 14px;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.stage {
+    position: relative;
+    overflow: hidden;
+    background: var(--hub-surface-sunken);
+}
+
+.map {
+    position: absolute;
+    inset: 0;
+    -webkit-touch-callout: none;
+}
+
+/* 右鍵、長按叫出選單時標出點的位置（也是選單的錨點）。 */
+.pick-dot {
+    position: absolute;
+    z-index: 4;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 3px solid var(--hub-surface);
+    border-radius: 50%;
+    background: var(--hub-rp-dest);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+}
+
+.pick-dot[hidden] {
+    display: none;
+}
+
+@media (min-width: 980px) {
+    html,
+    body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .app {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        grid-template-columns: 380px 1fr;
+    }
+
+    .side {
+        min-height: 0;
+        overflow-y: auto;
+        border-right: 1px solid var(--hub-line);
+    }
+
+    .list-card {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 220px;
+    }
+
+    .list-card .card-list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 979.98px) {
+    .stage {
+        order: -1;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        height: 62vh;
+        height: 62svh;
+    }
+}
+
+/* ---------- 沉浸模式：左欄收起，地圖全螢幕 ---------- */
+
+body.is-immersive .side {
+    display: none;
+}
+
+@media (min-width: 980px) {
+    body.is-immersive .app {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 979.98px) {
+    body.is-immersive .stage {
+        height: 100vh;
+        height: 100svh;
+    }
+}
+
+/* ---------- 沉浸模式：導航版面（第三步） ---------- */
+
+/* 路口說明框改成綠色導航卡；在卡片範圍內把共用變數換成卡片的顏色。 */
+body.is-immersive .hud {
+    --hub-surface: var(--hub-r3i-card);
+    --hub-surface-soft: var(--hub-r3i-card-deep);
+    --hub-text: var(--hub-r3i-card-text);
+    --hub-muted: var(--hub-r3i-card-soft);
+    --hub-line-strong: var(--hub-r3i-card-soft);
+    --hub-accent: var(--hub-r3i-card-text);
+    border-color: transparent;
+    color: var(--hub-text);
+}
+
+body.is-immersive .hud-arrow {
+    background: none;
+}
+
+body.is-immersive .hud-svg {
+    width: 44px;
+    height: 44px;
+    stroke-width: 2.6;
+}
+
+body.is-immersive .hud[data-near="true"] .hud-dist {
+    color: var(--hub-r3i-near);
+}
+
+body.is-immersive .hud-title {
+    font-size: 26px;
+}
+
+.hud-road,
+.hud-lanes {
+    display: none;
+}
+
+body.is-immersive .hud-road:not([hidden]) {
+    display: block;
+    margin: 2px 0 0;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+body.is-immersive .hud-lanes:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 10px -14px 0;
+    padding: 8px 14px 2px;
+    border-top: 1px solid var(--hub-r3i-card-deep);
+}
+
+.lane {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    opacity: 0.4;
+}
+
+.lane.is-on {
+    opacity: 1;
+}
+
+.lane-svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: var(--hub-r3i-card-text);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* 沉浸模式外觀切換（車道導航／藍調）：只在沉浸模式出現。 */
+.seg.imm-seg {
+    display: none;
+}
+
+body.is-immersive .seg.imm-seg {
+    display: inline-flex;
+}
+
+/* 播放列與抵達時間列：深色面板。 */
+body.is-immersive .controls,
+.eta {
+    --hub-surface: var(--hub-r3i-panel);
+    --hub-surface-soft: var(--hub-r3i-panel-soft);
+    --hub-surface-sunken: var(--hub-r3i-panel-sunken);
+    --hub-line: var(--hub-r3i-panel-line);
+    --hub-line-strong: var(--hub-r3i-panel-line);
+    --hub-text: var(--hub-r3i-panel-text);
+    --hub-muted: var(--hub-r3i-panel-muted);
+    --hub-accent-soft: var(--hub-r3i-panel-soft);
+    color: var(--hub-text);
+}
+
+.eta {
+    display: none;
+}
+
+body.is-immersive .eta:not([hidden]) {
+    position: absolute;
+    left: 14px;
+    bottom: calc(var(--bar-h, 90px) + 10px);
+    z-index: 3;
+    display: flex;
+    gap: 4px;
+    padding: 8px 6px;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-lg);
+    background: var(--hub-surface);
+    box-shadow: var(--hub-shadow);
+}
+
+.eta-cell {
+    display: grid;
+    justify-items: center;
+    min-width: 72px;
+    padding: 0 8px;
+}
+
+.eta-cell b {
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+}
+
+.eta-cell span {
+    color: var(--hub-muted);
+    font-size: 12px;
+}
+
+.eta-left {
+    color: var(--hub-r3i-near);
+}
+
+/* 車子下面的路名小牌（位置每一格由 app.js 跟著車子）。 */
+.road-chip {
+    display: none;
+}
+
+body.is-immersive .road-chip:not([hidden]) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: block;
+    max-width: 220px;
+    overflow: hidden;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--hub-r3i-chip);
+    color: var(--hub-r3i-chip-text);
+    box-shadow: var(--hub-shadow);
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* ---------- 沉浸模式「車道導航」外觀的導航版面（D-151 補充，第二步） ---------- */
+
+/* 上方深藍長條：轉彎箭頭、大字距離、動作與要轉進去的路；有車道資料時右邊一排車道箭頭。 */
+body.is-immersive[data-look="lane"] .hud {
+    --hub-surface: var(--hub-r3l-banner);
+    --hub-surface-soft: var(--hub-r3l-banner-deep);
+    --hub-text: var(--hub-r3l-banner-text);
+    --hub-muted: var(--hub-r3l-banner-soft);
+    --hub-line-strong: var(--hub-r3l-banner-soft);
+    --hub-accent: var(--hub-r3l-banner-text);
+    top: 0;
+    left: 0;
+    right: 0;
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 24px;
+    align-items: center;
+    padding: 14px 28px 16px 22px;
+    border: 0;
+    border-radius: 0 0 22px 22px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+body.is-immersive[data-look="lane"] .hud > * {
+    grid-column: 1 / -1;
+}
+
+body.is-immersive[data-look="lane"] .hud-row {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 16px;
+}
+
+body.is-immersive[data-look="lane"] .hud-lanes:not([hidden]) {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+body.is-immersive[data-look="lane"] .hud-arrow {
+    width: 64px;
+    height: 64px;
+}
+
+body.is-immersive[data-look="lane"] .hud-svg {
+    width: 58px;
+    height: 58px;
+    stroke-width: 2.8;
+}
+
+body.is-immersive[data-look="lane"] .hud-text {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: center;
+}
+
+body.is-immersive[data-look="lane"] .hud-dist {
+    grid-row: 1 / span 2;
+    color: var(--hub-text);
+    font-size: 18px;
+    white-space: nowrap;
+}
+
+body.is-immersive[data-look="lane"] .hud[data-near="true"] .hud-dist {
+    color: var(--hub-r3l-near);
+}
+
+.hud-num {
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.hud-unit {
+    margin-left: 4px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+body.is-immersive[data-look="lane"] .hud-title {
+    grid-column: 2;
+    overflow: hidden;
+    font-size: 26px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.is-immersive[data-look="lane"] .hud-road:not([hidden]) {
+    grid-column: 2;
+    margin: 0;
+    overflow: hidden;
+    color: var(--hub-muted);
+    font-size: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.is-immersive[data-look="lane"] .hud-level,
+body.is-immersive[data-look="lane"] .hud-lane {
+    margin-top: 6px;
+    color: var(--hub-muted);
+}
+
+body.is-immersive[data-look="lane"] .hud-then,
+body.is-immersive[data-look="lane"] .hud-note {
+    justify-self: start;
+    margin-top: 6px;
+}
+
+/* 星空：地圖的天空設成透明（app.js），露出這裡的底色與星星；地面不透明，星星只出現在地平線以上。 */
+body.is-immersive[data-look="lane"] .map {
+    background-color: var(--hub-r3l-sky);
+    background-image:
+        radial-gradient(1.4px 1.4px at 23px 41px, var(--hub-r3l-star), transparent),
+        radial-gradient(1px 1px at 131px 17px, var(--hub-r3l-star), transparent),
+        radial-gradient(1.2px 1.2px at 77px 88px, var(--hub-r3l-star), transparent),
+        radial-gradient(1px 1px at 189px 63px, var(--hub-r3l-star), transparent),
+        radial-gradient(1.8px 1.8px at 52px 149px, var(--hub-r3l-star), transparent),
+        radial-gradient(1px 1px at 241px 122px, var(--hub-r3l-star), transparent),
+        radial-gradient(1.3px 1.3px at 301px 31px, var(--hub-r3l-star), transparent),
+        radial-gradient(2px 2px at 163px 191px, var(--hub-r3l-star), transparent),
+        linear-gradient(180deg, var(--hub-r3l-sky), var(--hub-r3l-horizon));
+    background-size: 173px 97px, 211px 113px, 157px 131px, 263px 149px, 331px 167px, 293px 181px, 389px 211px, 431px 239px, 100% 100%;
+}
+
+/* 寫筆記改用右側的圓形按鈕。 */
+body.is-immersive[data-look="lane"] .hud-note-btn,
+body.is-immersive[data-look="lane"] .maplibregl-ctrl-top-right {
+    display: none;
+}
+
+/* 左邊的模擬車速（白色圓形）。 */
+.speedo {
+    display: none;
+}
+
+body.is-immersive[data-look="lane"] .speedo:not([hidden]) {
+    position: absolute;
+    left: 18px;
+    top: 34%;
+    z-index: 3;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: 104px;
+    height: 104px;
+    border: 6px solid var(--hub-r3l-ring);
+    border-radius: 50%;
+    background: var(--hub-r3l-paper);
+    color: var(--hub-r3l-paper-text);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+}
+
+.speedo b {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.speedo span {
+    color: var(--hub-r3l-paper-soft);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* 速限牌（白底紅圈，接在車速右下）與測速照相提醒（車速下面）。速限、照相點資料來源見 README。 */
+.limit-sign,
+.cam-alert {
+    display: none;
+}
+
+body.is-immersive[data-look="lane"] .speedo.is-over b {
+    color: var(--hub-r3l-limit);
+}
+
+body.is-immersive[data-look="lane"] .limit-sign:not([hidden]) {
+    position: absolute;
+    left: 98px;
+    top: calc(34% + 64px);
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 6px solid var(--hub-r3l-limit);
+    border-radius: 50%;
+    background: var(--hub-r3l-paper);
+    color: var(--hub-r3l-paper-text);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+}
+
+.limit-sign b {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+body.is-immersive[data-look="lane"] .cam-alert:not([hidden]) {
+    position: absolute;
+    left: 18px;
+    top: calc(34% + 128px);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px 8px 12px;
+    border-radius: 14px;
+    background: var(--hub-r3l-paper);
+    color: var(--hub-r3l-paper-text);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+}
+
+body.is-immersive[data-look="lane"] .cam-alert.is-near {
+    background: var(--hub-r3l-cam);
+    color: var(--hub-r3l-cam-text);
+}
+
+.cam-svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.cam-text {
+    display: grid;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.cam-text b {
+    font-size: 17px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.cam-limit {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 4px solid var(--hub-r3l-limit);
+    border-radius: 50%;
+    background: var(--hub-r3l-paper);
+    color: var(--hub-r3l-paper-text);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* 底部白色長條：目前的路名。 */
+.road-pill {
+    display: none;
+}
+
+body.is-immersive[data-look="lane"] .road-pill:not([hidden]) {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--bar-h, 90px) + 12px);
+    z-index: 3;
+    display: block;
+    max-width: min(440px, calc(100% - 160px));
+    overflow: hidden;
+    padding: 9px 40px;
+    border-radius: 999px;
+    background: var(--hub-r3l-paper);
+    color: var(--hub-r3l-pill-text);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* 右側圓形按鈕：寫筆記、全程、跟車（跟車中是藍色）。 */
+.nav-fabs {
+    display: none;
+}
+
+body.is-immersive[data-look="lane"] .nav-fabs:not([hidden]) {
+    position: absolute;
+    right: 18px;
+    bottom: calc(var(--bar-h, 90px) + 24px);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.fab {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--hub-r3l-paper);
+    color: var(--hub-r3l-paper-text);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+}
+
+.fab svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.fab-locate[aria-pressed="true"] {
+    background: var(--hub-r3l-locate);
+    color: var(--hub-r3l-locate-text);
+}
+
+@media (max-width: 979.98px) {
+    body.is-immersive .hud-title {
+        font-size: 22px;
+    }
+
+    body.is-immersive .eta:not([hidden]) {
+        left: 8px;
+        padding: 6px 4px;
+    }
+
+    .eta-cell {
+        min-width: 58px;
+    }
+
+    .eta-cell b {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 979.98px) {
+    body.is-immersive[data-look="lane"] .hud {
+        padding: 10px 14px 12px;
+        border-radius: 0 0 18px 18px;
+    }
+
+    body.is-immersive[data-look="lane"] .hud-arrow {
+        width: 46px;
+        height: 46px;
+    }
+
+    body.is-immersive[data-look="lane"] .hud-svg {
+        width: 42px;
+        height: 42px;
+    }
+
+    body.is-immersive[data-look="lane"] .hud-text {
+        column-gap: 14px;
+    }
+
+    .hud-num {
+        font-size: 32px;
+    }
+
+    .hud-unit {
+        font-size: 16px;
+    }
+
+    body.is-immersive[data-look="lane"] .hud-title {
+        font-size: 20px;
+    }
+
+    body.is-immersive[data-look="lane"] .hud-road:not([hidden]) {
+        font-size: 15px;
+    }
+
+    body.is-immersive[data-look="lane"] .speedo:not([hidden]) {
+        left: 10px;
+        width: 72px;
+        height: 72px;
+        border-width: 4px;
+    }
+
+    .speedo b {
+        font-size: 26px;
+    }
+
+    .speedo span {
+        font-size: 10px;
+    }
+
+    body.is-immersive[data-look="lane"] .limit-sign:not([hidden]) {
+        left: 64px;
+        top: calc(34% + 42px);
+        width: 38px;
+        height: 38px;
+        border-width: 4px;
+    }
+
+    .limit-sign b {
+        font-size: 14px;
+    }
+
+    body.is-immersive[data-look="lane"] .cam-alert:not([hidden]) {
+        left: 10px;
+        top: calc(34% + 90px);
+        gap: 6px;
+        padding: 6px 8px;
+    }
+
+    .cam-svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .cam-text b {
+        font-size: 14px;
+    }
+
+    .cam-limit {
+        width: 32px;
+        height: 32px;
+        border-width: 3px;
+        font-size: 11px;
+        letter-spacing: -0.04em;
+    }
+
+    body.is-immersive[data-look="lane"] .road-pill:not([hidden]) {
+        max-width: calc(100% - 120px);
+        padding: 7px 22px;
+        font-size: 16px;
+    }
+
+    /* 手機寬度：底下放不下抵達時間列（會擋住車子），車道導航外觀先不顯示；進度條和外觀切換排同一排，播放列少一排。 */
+    body.is-immersive[data-look="lane"] .eta:not([hidden]) {
+        display: none;
+    }
+
+    body.is-immersive .scrub {
+        flex: 1 1 110px;
+    }
+
+    body.is-immersive[data-look="lane"] .nav-fabs:not([hidden]) {
+        right: 10px;
+        bottom: calc(var(--bar-h, 90px) + 62px);
+        gap: 10px;
+    }
+
+    .fab {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* ---------- 頁首 ---------- */
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+}
+
+.logo {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 6px;
+    border-radius: 10px;
+    background: linear-gradient(150deg, var(--hub-app-route-map-3d-from), var(--hub-app-route-map-3d-to));
+    fill: none;
+    stroke: var(--hub-app-route-map-3d-glyph);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.title {
+    flex: 1;
+    min-width: 0;
+}
+
+.title h1 {
+    margin: 0;
+    font-family: var(--hub-font-serif);
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.icon-btn {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--hub-line-strong);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface);
+    color: var(--hub-text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.icon-btn:hover {
+    background: var(--hub-surface-soft);
+}
+
+.icon-btn svg,
+.field-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- 起終點 ---------- */
+
+.trip {
+    position: relative;
+    display: grid;
+    grid-template-columns: 14px 1fr 34px;
+    gap: 8px;
+    align-items: center;
+}
+
+.trip-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: stretch;
+    padding: 15px 0;
+}
+
+.trip-rail .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2.5px solid var(--hub-rp-origin);
+    background: var(--hub-surface);
+}
+
+.trip-rail .dot-d {
+    border-color: var(--hub-rp-dest);
+    background: var(--hub-rp-dest);
+    border-radius: 2px;
+}
+
+.trip-rail .rail {
+    flex: 1;
+    width: 0;
+    margin: 3px 0;
+    border-left: 2px dotted var(--hub-line-strong);
+}
+
+/* 規劃好路線後收成一行（點了展開）。 */
+.card.is-compact {
+    padding: 8px 10px;
+}
+
+.card.is-compact .trip,
+.card.is-compact .places {
+    display: none;
+}
+
+.trip-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 34px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--hub-radius-md);
+    background: none;
+    color: var(--hub-text);
+    font-size: 14px;
+    text-align: left;
+}
+
+.trip-summary[hidden] {
+    display: none;
+}
+
+.trip-summary:hover {
+    background: var(--hub-surface-soft);
+}
+
+.trip-summary .dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2.5px solid var(--hub-rp-origin);
+}
+
+.ts-names {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ts-arrow {
+    margin: 0 6px;
+    color: var(--hub-rp-dest);
+}
+
+.ts-via:empty {
+    display: none;
+}
+
+.ts-via,
+.ts-edit {
+    flex: none;
+    color: var(--hub-muted);
+    font-size: 12px;
+}
+
+.ts-edit {
+    padding: 2px 8px;
+    border: 1px solid var(--hub-line-strong);
+    border-radius: 999px;
+}
+
+.trip-done {
+    display: block;
+    margin: 8px 0 0 auto;
+    padding: 2px 10px;
+    border: 1px solid var(--hub-line-strong);
+    border-radius: 999px;
+    background: var(--hub-surface);
+    color: var(--hub-muted);
+    font-size: 12px;
+}
+
+.trip-done[hidden] {
+    display: none;
+}
+
+.trip-done:hover {
+    background: var(--hub-surface-soft);
+}
+
+.trip-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.field {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.field input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface-sunken);
+}
+
+.field input::placeholder {
+    color: var(--hub-placeholder);
+}
+
+.field input:focus {
+    outline: none;
+    border-color: var(--hub-accent);
+    background: var(--hub-surface);
+}
+
+.field[data-field="origin"] input {
+    padding-right: 40px;
+}
+
+.field-btn {
+    position: absolute;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--hub-radius-sm);
+    background: transparent;
+    color: var(--hub-muted);
+}
+
+.field-btn:hover {
+    color: var(--hub-accent);
+    background: var(--hub-accent-soft);
+}
+
+.via-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.via-list:empty {
+    display: none;
+}
+
+.via {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 2px 4px 2px 8px;
+    border: 1px dashed var(--hub-line-strong);
+    border-radius: var(--hub-radius-md);
+    font-size: 13px;
+}
+
+.via-dot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--hub-rp-via);
+    color: var(--hub-rp-pin-text);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.via-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.via-x {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: var(--hub-radius-sm);
+    background: transparent;
+    color: var(--hub-muted);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.via-x:hover {
+    background: var(--hub-surface-soft);
+    color: var(--hub-text);
+}
+
+.suggest {
+    position: absolute;
+    z-index: 20;
+    left: 22px;
+    right: 42px;
+    display: flex;
+    flex-direction: column;
+    padding: 4px;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface);
+    box-shadow: 0 10px 30px var(--hub-backdrop);
+}
+
+.suggest-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--hub-radius-sm);
+    background: transparent;
+    text-align: left;
+}
+
+.suggest-item:hover,
+.suggest-item.is-active {
+    background: var(--hub-surface-soft);
+}
+
+.s-name {
+    font-weight: 600;
+}
+
+.s-sub {
+    color: var(--hub-muted);
+    font-size: 12px;
+}
+
+.suggest-note {
+    margin: 0;
+    padding: 8px 10px 6px;
+    border-bottom: 1px solid var(--hub-line);
+    color: var(--hub-muted);
+    font-size: 12px;
+}
+
+.suggest-msg {
+    margin: 0;
+    padding: 10px;
+    color: var(--hub-muted);
+    font-size: 13px;
+}
+
+.places {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.chip {
+    max-width: 100%;
+    overflow: hidden;
+    padding: 4px 10px;
+    border: 1px solid var(--hub-line-strong);
+    border-radius: 999px;
+    background: var(--hub-surface);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chip:hover {
+    background: var(--hub-surface-soft);
+}
+
+.chip-add {
+    border-style: dashed;
+    color: var(--hub-muted);
+}
+
+.hint {
+    margin: 8px 0 0;
+    color: var(--hub-muted);
+    font-size: 13px;
+}
+
+.hint:empty {
+    display: none;
+}
+
+.hint[data-tone="warn"] {
+    padding: 6px 10px;
+    border: 1px solid var(--hub-warn-line);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-warn-bg);
+    color: var(--hub-warn-text);
+}
+
+body.is-loading #trip-hint::before,
+body.is-loading-area #stage-msg::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border: 2px solid var(--hub-accent);
+    border-right-color: transparent;
+    border-radius: 50%;
+    vertical-align: -1px;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- 按鈕 ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--hub-line-strong);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface);
+    color: var(--hub-text);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    background: var(--hub-surface-soft);
+}
+
+.btn-primary {
+    border-color: var(--hub-accent);
+    background: var(--hub-accent);
+    color: var(--hub-on-accent);
+}
+
+.btn-primary:hover {
+    background: var(--hub-accent);
+    filter: brightness(1.08);
+}
+
+.btn-ghost {
+    border-color: transparent;
+    background: transparent;
+}
+
+.btn-small {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.btn kbd {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    font-family: var(--hub-font-sans);
+    font-size: 11px;
+}
+
+.danger-text {
+    color: var(--hub-danger-text);
+}
+
+.route-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.route-actions .btn {
+    flex: 1 1 auto;
+    padding: 0 10px;
+}
+
+/* ---------- 常用路線 ---------- */
+
+.saved-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 138px;
+    margin: 6px 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.saved-list .empty {
+    color: var(--hub-muted);
+    font-size: 13px;
+}
+
+.saved {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.saved-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: var(--hub-radius-md);
+    background: transparent;
+    text-align: left;
+}
+
+.saved-main:hover {
+    background: var(--hub-surface-soft);
+}
+
+.saved-name {
+    font-weight: 600;
+}
+
+.saved-sub {
+    overflow: hidden;
+    color: var(--hub-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.saved-more {
+    border-color: transparent;
+    background: transparent;
+}
+
+.rename {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+}
+
+.rename input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--hub-accent);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface);
+}
+
+.seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface-sunken);
+    border: 1px solid var(--hub-line);
+}
+
+.seg button {
+    flex: 1;
+    min-height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--hub-muted);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.seg button[aria-checked="true"] {
+    background: var(--hub-surface);
+    color: var(--hub-text);
+    box-shadow: 0 0 0 1px var(--hub-line-strong);
+}
+
+/* ---------- 路線選擇 ---------- */
+
+.route-options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.route-opt {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    grid-template-areas: "letter main count" "letter roads roads";
+    gap: 2px 10px;
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface);
+    text-align: left;
+}
+
+.route-opt:hover {
+    background: var(--hub-surface-soft);
+}
+
+.route-opt[aria-checked="true"] {
+    border-color: var(--hub-accent);
+    background: var(--hub-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--hub-accent);
+}
+
+.ro-letter {
+    grid-area: letter;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--hub-line-strong);
+    font-weight: 700;
+}
+
+.route-opt[aria-checked="true"] .ro-letter {
+    border-color: var(--hub-accent);
+    background: var(--hub-accent);
+    color: var(--hub-on-accent);
+}
+
+.ro-main {
+    grid-area: main;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.ro-time {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ro-dist {
+    color: var(--hub-muted);
+    font-size: 13px;
+}
+
+.route-others {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.ro-others-label {
+    color: var(--hub-muted);
+    font-size: 12px;
+}
+
+.route-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px 3px 3px;
+    border: 1px solid var(--hub-line);
+    border-radius: 999px;
+    background: var(--hub-surface);
+}
+
+.route-mini:hover {
+    background: var(--hub-surface-soft);
+}
+
+.route-mini .ro-letter {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+}
+
+.rm-time {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ro-roads {
+    grid-area: roads;
+    overflow: hidden;
+    color: var(--hub-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ro-count {
+    grid-area: count;
+    display: flex;
+    gap: 4px;
+}
+
+.lv {
+    padding: 0 6px;
+    border-radius: var(--hub-radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.lv-hard {
+    background: var(--hub-rp-hard-soft);
+    color: var(--hub-rp-hard-text);
+}
+
+.lv-mid {
+    background: var(--hub-rp-mid-soft);
+    color: var(--hub-rp-mid-text);
+}
+
+/* ---------- 路口清單 ---------- */
+
+.list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card-list .empty {
+    padding: 12px;
+    border: 1px dashed var(--hub-line-strong);
+    border-radius: var(--hub-radius-md);
+    color: var(--hub-muted);
+    font-size: 13px;
+}
+
+.jc {
+    display: grid;
+    grid-template-columns: 26px 30px 1fr;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface);
+    text-align: left;
+}
+
+.jc:hover {
+    background: var(--hub-surface-soft);
+}
+
+.jc.is-on {
+    border-color: var(--hub-accent);
+    background: var(--hub-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--hub-accent);
+}
+
+.jc-no {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--hub-surface-sunken);
+    color: var(--hub-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.jc[data-level="hard"] .jc-no {
+    background: var(--hub-rp-hard);
+    color: var(--hub-rp-pin-text);
+}
+
+.jc[data-level="mid"] .jc-no {
+    background: var(--hub-rp-mid);
+    color: var(--hub-rp-pin-text);
+}
+
+.jc-arrow {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: var(--hub-text);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.jc-arrow .ghost,
+.hud-svg .ghost {
+    opacity: 0.35;
+}
+
+.jc-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.jc-approach {
+    overflow: hidden;
+    color: var(--hub-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.jc-title {
+    font-weight: 700;
+}
+
+/* ---------- 立體畫面上的東西 ---------- */
+
+/* 讀取中、出錯、一開始的說明：浮在地圖中間上方，不擋整張地圖。 */
+.stage-status {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: min(360px, calc(100% - 32px));
+    padding: 14px 18px;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-lg);
+    background: var(--hub-surface);
+    box-shadow: var(--hub-shadow);
+    color: var(--hub-text);
+    text-align: center;
+}
+
+body.is-loading-area .stage-status {
+    top: auto;
+    bottom: 120px;
+    transform: translateX(-50%);
+    width: auto;
+    padding: 8px 14px;
+}
+
+.stage-status p {
+    margin: 0;
+}
+
+/* 分岔路名牌：地圖上的標記（位置由 MapLibre 管）；拉遠時收起。 */
+.stage.is-far .tag3d {
+    visibility: hidden;
+}
+
+.tag3d {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px var(--hub-backdrop);
+    pointer-events: none;
+}
+
+.tag3d::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    margin-left: -6px;
+    border: 6px solid transparent;
+    border-bottom: 0;
+    border-top-color: inherit;
+}
+
+.tag3d-go {
+    background: var(--hub-r3-go);
+    border-color: var(--hub-r3-go);
+    color: var(--hub-r3-go-text);
+}
+
+.tag3d-no {
+    background: var(--hub-r3-no);
+    border-color: var(--hub-r3-no);
+    color: var(--hub-r3-no-text);
+}
+
+/* 測速照相名牌（車道導航外觀）：相機圖示＋速限。 */
+.tag3d-cam {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--hub-r3l-cam);
+    border-color: var(--hub-r3l-cam);
+    color: var(--hub-r3l-cam-text);
+    font-size: 13px;
+}
+
+.tag3d-cam::after {
+    border-top-color: var(--hub-r3l-cam);
+}
+
+.cam-ico {
+    width: 16px;
+    height: 12px;
+    border-radius: 3px;
+    background: radial-gradient(circle at 45% 50%, var(--hub-r3l-cam) 0 2.5px, currentColor 3px);
+}
+
+.tag3d-go::after {
+    border-top-color: var(--hub-r3-go);
+}
+
+.tag3d-no::after {
+    border-top-color: var(--hub-r3-no);
+}
+
+.hud {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    max-width: min(440px, calc(100% - 28px));
+    padding: 12px 14px;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-lg);
+    background: var(--hub-surface);
+    box-shadow: var(--hub-shadow);
+}
+
+.hud-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hud-arrow {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: var(--hub-r3-go);
+}
+
+.hud-svg {
+    width: 38px;
+    height: 38px;
+    fill: none;
+    stroke: var(--hub-r3-go-text);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hud-text {
+    min-width: 0;
+}
+
+.hud-dist {
+    margin: 0;
+    color: var(--hub-muted);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.hud[data-near="true"] .hud-dist {
+    color: var(--hub-rp-hard-text);
+}
+
+.hud-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.25;
+}
+
+.hud-level,
+.hud-lane,
+.hud-then {
+    margin: 8px 0 0;
+    font-size: 14px;
+}
+
+.hud-level {
+    font-weight: 700;
+    color: var(--hub-accent);
+}
+
+.hud-then {
+    padding: 4px 8px;
+    border-radius: var(--hub-radius-sm);
+    background: var(--hub-rp-mid-soft);
+    color: var(--hub-rp-mid-text);
+}
+
+.controls {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-lg);
+    background: var(--hub-surface);
+    box-shadow: var(--hub-shadow);
+}
+
+.ctl {
+    display: inline-grid;
+    place-items: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 8px;
+    border: 1px solid var(--hub-line-strong);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface);
+    color: var(--hub-text);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ctl:hover:not(:disabled) {
+    background: var(--hub-surface-soft);
+}
+
+.ctl svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ctl-main {
+    border-color: var(--hub-accent);
+    background: var(--hub-accent);
+    color: var(--hub-on-accent);
+}
+
+.ctl-main:hover:not(:disabled) {
+    background: var(--hub-accent);
+    filter: brightness(1.08);
+}
+
+.ctl-main svg {
+    fill: currentColor;
+}
+
+.scrub {
+    flex: 1 1 120px;
+    min-width: 100px;
+    accent-color: var(--hub-accent);
+}
+
+/* 手機：畫面小，說明縮短、播放列只留主要按鈕。 */
+@media (max-width: 979.98px) {
+    .hud {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        max-width: none;
+        padding: 8px 10px;
+    }
+
+    .hud-arrow {
+        width: 42px;
+        height: 42px;
+    }
+
+    .hud-svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .hud-title {
+        font-size: 18px;
+    }
+
+    .hud-dist {
+        font-size: 13px;
+    }
+
+    .hud-level,
+    .hud-lane,
+    .hud-then {
+        margin-top: 4px;
+        font-size: 13px;
+    }
+
+    .hud-lane,
+    .hud-then {
+        display: none;
+    }
+
+    .controls {
+        left: 8px;
+        right: 8px;
+        bottom: 22px;
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .ctl {
+        min-width: 34px;
+        height: 34px;
+    }
+
+    /* 進度條和「沉浸」放第二行。 */
+    .scrub {
+        order: 10;
+        flex: 1 1 calc(100% - 72px);
+    }
+
+    #look-btn,
+    #imm-seg {
+        order: 11;
+    }
+
+    #speed-seg,
+    #ground-seg,
+    #overview-btn,
+    #street-btn {
+        display: none;
+    }
+
+    /* 手機用兩指轉、縮放；右上的按鈕會被路口說明蓋住，收起來。 */
+    .maplibregl-ctrl-top-right {
+        display: none;
+    }
+
+    .seg button {
+        padding: 0 8px;
+    }
+
+}
+
+/* ---------- 地圖上的路口編號、起終點 ---------- */
+
+.jpin {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border: 2px solid var(--hub-rp-halo);
+    border-radius: 999px;
+    background: var(--hub-rp-alt);
+    color: var(--hub-rp-pin-text);
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 1px 4px var(--hub-backdrop);
+    cursor: pointer;
+}
+
+.jpin[data-level="hard"] {
+    background: var(--hub-rp-hard);
+}
+
+.jpin[data-level="mid"] {
+    background: var(--hub-rp-mid);
+}
+
+.jpin.is-on {
+    z-index: 2;
+    transform-origin: center;
+    outline: 3px solid var(--hub-r3-route);
+    outline-offset: 1px;
+}
+
+.pin {
+    width: 16px;
+    height: 16px;
+    border: 3px solid var(--hub-rp-halo);
+    border-radius: 999px;
+    box-shadow: 0 1px 4px var(--hub-backdrop);
+}
+
+.pin-o {
+    background: var(--hub-r3-route);
+}
+
+.pin-d {
+    background: var(--hub-r3-no);
+}
+
+.ctl-toggle[aria-pressed="true"] {
+    border-color: var(--hub-accent);
+    background: var(--hub-accent-soft);
+    color: var(--hub-text);
+}
+
+.maplibregl-ctrl-attrib {
+    font-size: 11px;
+}
+
+.toast {
+    position: fixed;
+    z-index: 50;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    padding: 10px 16px;
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-text);
+    color: var(--hub-bg);
+    font-weight: 600;
+    box-shadow: var(--hub-shadow);
+}
+
+/* ---------- 路口筆記（從路口預習搬來） ---------- */
+
+.jc[data-star] {
+    border-left: 3px solid var(--hub-rp-star);
+}
+
+.jc-note {
+    color: var(--hub-rp-star-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.jpin[data-star] {
+    border-color: var(--hub-rp-star);
+    box-shadow: 0 0 0 2px var(--hub-rp-halo), 0 1px 4px var(--hub-backdrop);
+}
+
+.hud-note {
+    margin: 8px 0 0;
+    padding: 4px 8px;
+    border-radius: var(--hub-radius-sm);
+    background: var(--hub-rp-star-soft);
+    color: var(--hub-rp-star-text);
+    font-size: 14px;
+}
+
+.hud-note-btn {
+    margin-top: 8px;
+    padding: 2px 8px;
+    border: 1px solid var(--hub-line-strong);
+    border-radius: 999px;
+    background: var(--hub-surface);
+    color: var(--hub-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.hud-note-btn:hover {
+    background: var(--hub-surface-soft);
+    color: var(--hub-text);
+}
+
+/* ---------- 對話框：筆記、傳到手機 ---------- */
+
+.dialog {
+    width: min(440px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-lg);
+    background: var(--hub-surface);
+    color: var(--hub-text);
+}
+
+.dialog::backdrop {
+    background: var(--hub-backdrop);
+}
+
+.dialog-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+}
+
+.dialog-inner h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.dialog-inner .hint {
+    margin: 0;
+}
+
+.dialog-inner textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface-sunken);
+    color: var(--hub-text);
+    font: inherit;
+    resize: vertical;
+}
+
+.dialog-inner textarea:focus {
+    outline: none;
+    border-color: var(--hub-accent);
+}
+
+.check {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 14px;
+}
+
+.check input {
+    margin-top: 4px;
+    accent-color: var(--hub-rp-star);
+}
+
+.dialog-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.dialog-actions .spacer {
+    flex: 1;
+}
+
+/* ---------- 快速鍵一覽（入口只在寬螢幕＋有滑鼠顯示） ---------- */
+
+.keys-only {
+    display: none !important;
+}
+
+@media (min-width: 980px) and (hover: hover) {
+    .icon-btn.keys-only {
+        display: inline-grid !important;
+    }
+}
+
+.dialog-keys {
+    width: min(720px, calc(100vw - 32px));
+}
+
+.dialog-inner kbd {
+    display: inline-block;
+    min-width: 1.7em;
+    padding: 1px 6px;
+    border: 1px solid var(--hub-line-strong);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: var(--hub-surface-sunken);
+    color: var(--hub-text);
+    font: 600 12px/1.5 var(--hub-font-sans);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.dialog-inner .btn kbd {
+    min-width: 0;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    color: inherit;
+    font-size: 11px;
+}
+
+.keys-grid {
+    display: grid;
+    gap: 4px 28px;
+}
+
+.keys-grid h3 {
+    margin: 8px 0 6px;
+    font-size: 15px;
+}
+
+.keys-grid dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 7px 12px;
+    align-items: baseline;
+    margin: 0;
+}
+
+.keys-grid dt {
+    white-space: nowrap;
+}
+
+.keys-grid dd {
+    margin: 0;
+    color: var(--hub-muted);
+    font-size: 14px;
+}
+
+@media (min-width: 720px) {
+    .keys-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.phone-qr {
+    display: grid;
+    place-items: center;
+}
+
+.phone-qr svg {
+    width: 220px;
+    height: 220px;
+    padding: 6px;
+    border-radius: 8px;
+    background: var(--hub-rp-paper);
+}
+
+.copy-row {
+    display: flex;
+    gap: 6px;
+}
+
+.copy-row input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--hub-line);
+    border-radius: var(--hub-radius-md);
+    background: var(--hub-surface-sunken);
+    font-size: 12px;
+}
+
+@media (max-width: 979.98px) {
+    .hud-note {
+        margin-top: 4px;
+        font-size: 13px;
+    }
+
+    .hud-note-btn {
+        margin-top: 4px;
+    }
+}
