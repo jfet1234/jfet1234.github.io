@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>圍棋入門教學操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="圍棋入門">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header"><div class="header-inner"><div><button class="theme-toggle" type="button" data-theme-toggle>切換深色</button><a class="button button-outline" href="index.html">開啟圍棋入門教學</a></div></div></header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p><h1>圍棋入門教學操作說明</h1>
+            <p class="docs-intro">這是一套給第一次下圍棋的人用的短課程。每課先用 3～5 步小棋盤示範一件事，再做兩題由易到難的練習；答對會自動進下一題，全部答對才算完成。</p>
+            <section class="doc-section"><h2>建議順序</h2><ol><li>從第 1 課開始，先認識交叉點與黑先白後。</li><li>第 2～6 課是規則核心：氣、提子、叫吃、禁著點、打劫。</li><li>第 7～9 課認識活棋、數地與開局的簡單習慣。</li><li>第 10 課先做救叫吃與提子的實戰題，再執黑棋和小電腦下第一盤。</li></ol><p>左邊的課程清單（手機在上方的下拉選單）可直接跳到任一課，完成的課會蓋上朱紅勾。棋盤右邊用分頁切換「看示範」與「動手練習」：示範有「上一步／下一步」，最後一步會帶你進練習；練習可隨時按「重新練習」從第一題再做。</p><p>棋盤上的記號：<strong>綠點</strong>是氣，<strong>紅圈</strong>是這一步要注意的位置，<strong>淡色圓點</strong>是剛被提走的棋子原本的位置，點錯的地方會打一個紅叉。</p></section>
+            <section class="doc-section"><h2>最少要記住的規則</h2><ul><li><strong>交叉點</strong>：棋子下在線與線的交會處，不是格子中央。</li><li><strong>氣</strong>：棋子上下左右的空交叉點。斜角不算相連，也不算氣。</li><li><strong>提子</strong>：一塊棋的氣全被堵住，就從棋盤上拿走。</li><li><strong>禁著點</strong>：下完自己的棋沒有氣、又沒提到對方棋，不能下。</li><li><strong>打劫</strong>：剛提一子後，對方不能立刻提回同一處，要先在別處下一手。第 6 課會讓你真的試到被規則擋下。</li><li><strong>兩隻眼</strong>：一隻眼可被對方填進來提子；同一塊棋若有兩隻分開的真眼，對方填任一眼都是禁著點，通常就是活棋。</li></ul></section>
+            <section class="doc-section"><h2>畢業對局與計分</h2><p>第 10 課多一個「畢業對局」分頁。你是黑棋，黑先下；每次你合法落子後，小電腦才下白棋，它剛下的那顆棋中央有一個小紅點。小電腦只是教學對手：它懂合法落子，會優先吃棋或救急，平常往第三、四線下、不填自己的眼，並不代表正式棋力；沒有好位置時它會停一手。</p><p>按「數子」或雙方都停一手後，工具會以簡化數子法計分：盤上每顆棋子加上完全被自己包住的空交叉點。結算時盤上會用淡色塊標出雙方圍到的地，並蓋上「畢業」章。正式對局通常還有貼目、死子確認與不同規則細節，本工具先不處理這些進階項目。</p></section>
+            <section class="doc-section"><h2>保存</h2><p>已完成課程與上次所在課程存於這個瀏覽器的 localStorage（鍵名 `go_tutorial_progress_v1`）。不會上傳資料；無痕模式或瀏覽器禁止儲存時，課程仍可以使用，只是不會記住進度。</p></section>
+        </main>
+    </body>
+</html>

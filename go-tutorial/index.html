@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>圍棋入門教學</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="lessons.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="圍棋入門">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="brand">
+                <h1>圍棋入門教學</h1>
+                <p>從第一手開始，讀懂棋盤上的呼吸</p>
+            </div>
+            <nav class="top-actions" aria-label="工具選項">
+                <a href="help.html">說明</a>
+                <button class="theme-switch" type="button" data-theme-toggle>
+                    <span class="sr-only" data-theme-label>切換深色</span>
+                    <i aria-hidden="true"></i>
+                </button>
+            </nav>
+        </header>
+
+        <div class="layout">
+            <aside class="course" aria-label="課程">
+                <div class="course-head">
+                    <p>課程進度 <b id="progress-count">0 / 10</b></p>
+                    <span id="seal" class="seal" hidden>已完成<span><b id="seal-count">0</b> 課</span></span>
+                </div>
+                <ol id="lesson-list" class="lesson-list"></ol>
+            </aside>
+
+            <div class="mobile-progress">
+                <div class="mobile-progress-row">
+                    <span id="mobile-lesson" class="eyebrow">第 1 課／10</span>
+                    <select id="lesson-select" aria-label="選擇課程"></select>
+                </div>
+                <div class="progress-track"><i id="progress-bar"></i></div>
+            </div>
+
+            <main class="stage">
+                <header class="lesson-head">
+                    <p id="lesson-number" class="eyebrow">第 1 課</p>
+                    <h2 id="lesson-title"></h2>
+                    <p id="lesson-copy" class="lesson-copy"></p>
+                </header>
+
+                <div class="lesson-body">
+                    <div id="board" class="board"></div>
+
+                    <section class="panel">
+                        <div class="tabs" role="tablist" aria-label="學習方式">
+                            <button type="button" role="tab" data-mode="demo">看示範</button>
+                            <button type="button" role="tab" data-mode="practice">動手練習</button>
+                            <button type="button" role="tab" data-mode="game" hidden>畢業對局</button>
+                        </div>
+
+                        <div id="demo-panel" class="mode" role="tabpanel">
+                            <p id="demo-step" class="eyebrow"></p>
+                            <p id="demo-copy" class="say"></p>
+                            <p id="demo-note" class="note"></p>
+                            <div class="actions">
+                                <button id="demo-prev" class="button secondary" type="button">← 上一步</button>
+                                <button id="demo-next" class="button" type="button">下一步 →</button>
+                            </div>
+                        </div>
+
+                        <div id="practice-panel" class="mode" role="tabpanel" hidden>
+                            <p id="practice-step" class="eyebrow"></p>
+                            <p id="practice-copy" class="say"></p>
+                            <p id="feedback" class="feedback" aria-live="polite"></p>
+                            <div class="actions">
+                                <button id="redo" class="button secondary" type="button">↻ 重新練習</button>
+                                <button id="practice-next" class="button" type="button" hidden>下一課 →</button>
+                            </div>
+                        </div>
+
+                        <div id="game-panel" class="mode" role="tabpanel" hidden>
+                            <p id="game-phase" class="eyebrow">對局進行中</p>
+                            <p id="game-status" class="say" aria-live="polite"></p>
+                            <dl class="stats">
+                                <div>
+                                    <dt>手數</dt>
+                                    <dd id="game-moves"></dd>
+                                </div>
+                                <div>
+                                    <dt>提子數</dt>
+                                    <dd id="game-captures"></dd>
+                                </div>
+                            </dl>
+                            <p id="game-result" class="feedback good" hidden></p>
+                            <div class="actions">
+                                <button id="game-pass" class="button secondary" type="button">停一手</button>
+                                <button id="game-score" class="button" type="button">數子</button>
+                                <button id="game-reset" class="button secondary" type="button">重新開始</button>
+                            </div>
+                            <p id="game-note" class="note">你執黑棋先下。小電腦會優先吃子、救自己被叫吃的棋；雙方都停一手，或按「數子」就結算。</p>
+                            <span id="grad-seal" class="seal seal-large" hidden>畢業</span>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <footer class="lesson-nav">
+            <button id="lesson-prev" class="text-button" type="button"></button>
+            <button id="lesson-next" class="text-button" type="button"></button>
+        </footer>
+    </body>
+</html>
