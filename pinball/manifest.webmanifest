@@ -1,0 +1,35 @@
+{
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "name": "美式彈珠台",
+  "short_name": "彈珠台",
+  "description": "離線美式彈珠台小遊戲：擋板、發射器、彈跳柱、落靶、坡道、多球與搖檯 TILT，可切換霓虹、太空、深海、叢林四種主題，最高分存在本機。",
+  "background_color": "#07051a",
+  "theme_color": "#07051a",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

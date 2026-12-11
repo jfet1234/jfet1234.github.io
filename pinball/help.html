@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>美式彈珠台操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="彈珠台">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <a class="brand" href="index.html">← 回美式彈珠台</a>
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">操作說明</p>
+            <h1>美式彈珠台</h1>
+            <p class="docs-intro">離線的彈珠台小遊戲。每局 3 顆球，用左右擋板把球打回檯面，打中各種機關得分。不需要連網，分數只存在這個瀏覽器。</p>
+
+            <section id="controls" class="doc-section">
+                <h2>操作方式</h2>
+                <table>
+                    <thead><tr><th>動作</th><th>鍵盤</th><th>手機／平板</th></tr></thead>
+                    <tbody>
+                        <tr><td>左擋板</td><td>← 或 Z</td><td>點住螢幕左半邊</td></tr>
+                        <tr><td>右擋板</td><td>→ 或 /</td><td>點住螢幕右半邊</td></tr>
+                        <tr><td>發射</td><td>按住空白鍵（或 ↓、Enter）蓄力，放開發射</td><td>按住「按住發射」再放開</td></tr>
+                        <tr><td>搖檯</td><td>Shift</td><td>兩指同時點，或按「搖檯」</td></tr>
+                        <tr><td>暫停</td><td>P 或 Esc</td><td>右上角「暫停」</td></tr>
+                    </tbody>
+                </table>
+                <p>擋板按住會一直舉著，可以把球停在擋板上（托球），瞄準好再放開重打。切到別的分頁時遊戲會自動暫停。</p>
+            </section>
+
+            <section id="themes" class="doc-section">
+                <h2>遊戲主題</h2>
+                <p>開始畫面或右上角的「主題」選單可以隨時切換，遊戲進行中也能換，不影響分數。選擇會記住。</p>
+                <ul>
+                    <li><strong>霓虹機台</strong>：八〇年代街機風，粉紅與青色霓虹、合成器音色。</li>
+                    <li><strong>星際太空</strong>：星空與行星，坡道叫 WARP、洞叫 BLACK HOLE。</li>
+                    <li><strong>深海探險</strong>：海底光線與會往上飄的泡泡，洞叫 TREASURE。</li>
+                    <li><strong>叢林遺跡</strong>：藤蔓與神殿，多球模式叫 STAMPEDE。</li>
+                </ul>
+                <p>四個主題的檯面配置與規則完全相同，只有外觀、機關名稱與音色不同。</p>
+            </section>
+
+            <section id="scoring" class="doc-section">
+                <h2>機關與分數</h2>
+                <table>
+                    <thead><tr><th>機關</th><th>說明</th><th>分數</th></tr></thead>
+                    <tbody>
+                        <tr><td>彈跳柱（3 個）</td><td>碰到會把球強力彈開</td><td>100</td></tr>
+                        <tr><td>三角彈弓</td><td>擋板上方的兩個斜邊，會踢球</td><td>50</td></tr>
+                        <tr><td>上方通道（3 條）</td><td>球滾過就點亮；三條全亮，加分倍率 +1</td><td>300（已亮 100）／全亮 2,000</td></tr>
+                        <tr><td>落靶（3 片）</td><td>打到會倒下；全倒，加分倍率 +1，靶子重新立起</td><td>200／全倒 1,000</td></tr>
+                        <tr><td>坡道</td><td>左邊的高架坡道，用力打上去會繞一圈送回左擋板；5 秒內連續打上，分數一次比一次多</td><td>500 × 連續次數</td></tr>
+                        <tr><td>迴圈</td><td>從右側往上打，球繞過頂部從左邊下來</td><td>750</td></tr>
+                        <tr><td>旋轉洞</td><td>右側的洞，會吸住球 1 秒再吐出，並累積 1 次鎖球</td><td>1,000</td></tr>
+                        <tr><td>技巧球</td><td>剛發射時閃爍的那條通道；控制力道讓球直接掉進去</td><td>5,000</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="rules" class="doc-section">
+                <h2>規則</h2>
+                <ul>
+                    <li><strong>加分倍率</strong>：×1～×5。每顆球結束時，結算「本球累積的加分 × 倍率」。倍率每顆球重新從 ×1 開始；已經 ×5 時再升級改為直接加 5,000 分。</li>
+                    <li><strong>球保護</strong>：每顆球第一次發射後 10 秒內掉球，會重新給球（底部「SHOOT AGAIN」燈閃爍時有效）。</li>
+                    <li><strong>多球</strong>：旋轉洞累積 3 次鎖球，會自動再發射 2 顆球，3 顆球同時在檯面上，所有分數 ×2。多球期間打上坡道得大獎 5,000 分（再 ×2）。開始後 8 秒內掉的球會自動補回。剩一顆球時多球結束。</li>
+                    <li><strong>加球</strong>：分數達 50,000、150,000、300,000 時各送 1 顆球，在這顆球結束後使用。</li>
+                    <li><strong>搖檯與 TILT</strong>：搖檯可以讓球偏一點，救快掉的球。短時間內連續搖太多次（約第 4 次）會 TILT：擋板與機關全部失效，這顆球不再得分、也沒有結算加分。搖檯計量會慢慢恢復，隔幾秒搖一次就不會 TILT；搖到第 2、3 次時顯示板會出現 DANGER 警告。</li>
+                    <li>球卡住超過 3 秒不動（不包括托在擋板上），會自動把球推出來。</li>
+                </ul>
+            </section>
+
+            <section id="data" class="doc-section">
+                <h2>資料保存</h2>
+                <p>主題、音效開關與前 5 名最高分存在這個瀏覽器的 <code>pinball_arcade_v1</code>，不會上傳，也不影響其他工具。清除瀏覽器網站資料就會一起清掉。</p>
+            </section>
+        </main>
+    </body>
+</html>

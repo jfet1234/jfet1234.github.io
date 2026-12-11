@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#07051a">
+        <title>美式彈珠台</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="hub/theme.js"></script>
+        <script src="core.js" defer></script>
+        <script src="themes.js" defer></script>
+        <script src="app.js" defer></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="彈珠台">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <main class="page-shell">
+            <header class="topbar">
+                <div class="title-block">
+                    <p class="eyebrow">AMERICAN PINBALL · LOCAL ONLY</p>
+                    <h1>美式彈珠台</h1>
+                </div>
+                <div class="top-actions">
+                    <label class="theme-picker">
+                        <span>主題</span>
+                        <select id="theme-select" aria-label="遊戲主題"></select>
+                    </label>
+                    <button id="pause-button" class="chip-button" type="button">⏸ 暫停</button>
+                    <button id="sound-button" class="chip-button" type="button" aria-pressed="true">🔊 音效</button>
+                    <a class="chip-button" href="help.html" target="_blank" rel="noopener">說明 ↗</a>
+                </div>
+            </header>
+
+            <div class="game-layout">
+                <section class="cabinet" aria-label="彈珠台機台">
+                    <canvas id="dmd" class="dmd" aria-hidden="true"></canvas>
+                    <div id="table-wrap" class="table-wrap">
+                        <canvas id="table" class="table-canvas" aria-label="彈珠台檯面：左右半邊控制擋板"></canvas>
+
+                        <div id="start-overlay" class="overlay">
+                            <div class="overlay-card">
+                                <p class="eyebrow">選擇主題</p>
+                                <div id="theme-cards" class="theme-cards"></div>
+                                <button id="start-button" class="primary-button" type="button">開始遊戲</button>
+                                <p class="overlay-hint">鍵盤：← → 擋板、空白鍵按住再放開發射。手機：點左右半邊、按住「發射」。</p>
+                            </div>
+                        </div>
+
+                        <div id="pause-overlay" class="overlay" hidden>
+                            <div class="overlay-card compact">
+                                <h2>已暫停</h2>
+                                <button id="resume-button" class="primary-button" type="button">繼續（P）</button>
+                                <button id="restart-button" class="ghost-button" type="button">重新開始</button>
+                            </div>
+                        </div>
+
+                        <div id="over-overlay" class="overlay" hidden>
+                            <div class="overlay-card compact">
+                                <p class="eyebrow">GAME OVER</p>
+                                <strong id="final-score" class="final-score">0</strong>
+                                <p id="final-note" class="final-note"></p>
+                                <button id="again-button" class="primary-button" type="button">再玩一次</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="touch-controls">
+                        <button id="nudge-button" class="touch-button" type="button">搖檯</button>
+                        <button id="launch-button" class="touch-button launch" type="button">按住發射</button>
+                    </div>
+                </section>
+
+                <aside class="side-panel">
+                    <section class="panel">
+                        <h2>本局</h2>
+                        <dl class="stats">
+                            <div class="stat-wide"><dt>分數</dt><dd id="stat-score">0</dd></div>
+                            <div><dt>球</dt><dd id="stat-ball">—</dd></div>
+                            <div><dt>加分倍率</dt><dd id="stat-multiplier">×1</dd></div>
+                            <div><dt>鎖球</dt><dd id="stat-locks">0 / 3</dd></div>
+                            <div><dt>最高分</dt><dd id="stat-high">0</dd></div>
+                            <div class="stat-wide"><dt>狀態</dt><dd id="stat-mode">等待開始</dd></div>
+                        </dl>
+                    </section>
+
+                    <section class="panel">
+                        <h2>操作</h2>
+                        <table class="keys">
+                            <tbody>
+                                <tr><th>左擋板</th><td><kbd>←</kbd> 或 <kbd>Z</kbd></td><td>點左半邊</td></tr>
+                                <tr><th>右擋板</th><td><kbd>→</kbd> 或 <kbd>/</kbd></td><td>點右半邊</td></tr>
+                                <tr><th>發射</th><td>按住 <kbd>空白鍵</kbd> 再放開</td><td>按住「發射」</td></tr>
+                                <tr><th>搖檯</th><td><kbd>Shift</kbd></td><td>兩指點或「搖檯」</td></tr>
+                                <tr><th>暫停</th><td><kbd>P</kbd> 或 <kbd>Esc</kbd></td><td>暫停鈕</td></tr>
+                            </tbody>
+                        </table>
+                    </section>
+
+                    <section class="panel">
+                        <h2>怎麼拿高分</h2>
+                        <ul class="tips">
+                            <li>上方通道 <b id="lane-names">J A M</b> 全亮、三片落靶（<span data-word="drops">TARGETS</span>）全倒，都會提高加分倍率。按擋板可以左右輪換通道燈。</li>
+                            <li>連續打上 <span data-word="ramp">RAMP</span> 坡道，分數一次比一次多。</li>
+                            <li>球進 <span data-word="saucer">VORTEX</span> 洞 3 次啟動多球，所有分數 ×2，多球時打坡道得大獎。</li>
+                            <li>剛發射時閃爍的通道是技巧球：控制力道讓球掉進去，加 5,000 分。</li>
+                        </ul>
+                    </section>
+
+                    <section class="panel">
+                        <h2>排行榜</h2>
+                        <ol id="high-scores" class="high-scores"></ol>
+                    </section>
+                </aside>
+            </div>
+        </main>
+    </body>
+</html>
