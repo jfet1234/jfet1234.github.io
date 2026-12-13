@@ -1,4 +1,4 @@
-const CACHE = "stopwatch-c3e8b8a49d";
+const CACHE = "stopwatch-71c9c569b6";
 const FILES = ["./", "app.js", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css"];
 
 self.addEventListener("install", (event) => {
