@@ -1,4 +1,4 @@
-const CACHE = "song-stage-91688a792f";
+const CACHE = "song-stage-f897f12be0";
 const FILES = ["./", "app.js", "assets/stage.jpg", "assets/turntable.jpg", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "shared/song-quiz/bank.js", "shared/song-quiz/core.js", "styles.css"];
 
 self.addEventListener("install", (event) => {
