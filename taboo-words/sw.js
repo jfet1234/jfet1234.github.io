@@ -1,4 +1,4 @@
-const CACHE = "taboo-words-920c0baf16";
+const CACHE = "taboo-words-f6342cff75";
 const FILES = ["./", "app.js", "assets/neon-stage.jpg", "assets/warm-stage.jpg", "bank.js", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css"];
 
 self.addEventListener("install", (event) => {
