@@ -1,4 +1,4 @@
-const CACHE = "reflex-king-b0abc43908";
+const CACHE = "reflex-king-6906e522c2";
 const FILES = ["./", "app.js", "assets/panel.jpg", "assets/stage.jpg", "bank.js", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css"];
 
 self.addEventListener("install", (event) => {
