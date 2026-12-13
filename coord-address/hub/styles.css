@@ -559,18 +559,11 @@ h2 {
 }
 
 /* coord-address：座標十字＋定位點 */
-[data-kind="route-preview"] .tool-icon {
-    --app-bg: linear-gradient(150deg, var(--hub-app-route-preview-from), var(--hub-app-route-preview-to));
-    --app-glyph: var(--hub-app-route-preview-glyph);
-    --app-shade: var(--hub-app-route-preview-to);
-    --app-a: var(--hub-app-route-preview-a);
-}
-
-[data-kind="route-preview-3d"] .tool-icon {
-    --app-bg: linear-gradient(150deg, var(--hub-app-route-preview-3d-from), var(--hub-app-route-preview-3d-to));
-    --app-glyph: var(--hub-app-route-preview-3d-glyph);
-    --app-shade: var(--hub-app-route-preview-3d-to);
-    --app-a: var(--hub-app-route-preview-3d-a);
+[data-kind="route-map-3d"] .tool-icon {
+    --app-bg: linear-gradient(150deg, var(--hub-app-route-map-3d-from), var(--hub-app-route-map-3d-to));
+    --app-glyph: var(--hub-app-route-map-3d-glyph);
+    --app-shade: var(--hub-app-route-map-3d-to);
+    --app-a: var(--hub-app-route-map-3d-a);
 }
 
 [data-kind="gps-report"] .tool-icon {

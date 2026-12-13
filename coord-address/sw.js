@@ -1,4 +1,4 @@
-const CACHE = "coord-address-ef3d6d2f41";
+const CACHE = "coord-address-7a3335e5dc";
 const FILES = ["./", "app.js", "core.js", "help.html", "hub/datefield.css", "hub/datefield.js", "hub/menu.css", "hub/menu.js", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css", "vendor/maplibre-gl/maplibre-gl.css", "vendor/maplibre-gl/maplibre-gl.js"];
 
 self.addEventListener("install", (event) => {
