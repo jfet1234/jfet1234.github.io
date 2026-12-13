@@ -1,4 +1,4 @@
-const CACHE = "slide-puzzle-f181533f33";
+const CACHE = "slide-puzzle-b4dd234165";
 const FILES = ["./", "app.js", "assets/maple.jpg", "assets/photo-lighthouse.jpg", "assets/photo-nightmarket.jpg", "assets/photo-tea.jpg", "assets/walnut.jpg", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css"];
 
 self.addEventListener("install", (event) => {
