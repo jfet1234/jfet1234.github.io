@@ -1,4 +1,4 @@
-const CACHE = "number-bomb-32cf4288da";
+const CACHE = "number-bomb-9797f75679";
 const FILES = ["./", "app.js", "assets/bomb.png", "assets/explosion.png", "assets/stage.jpg", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css"];
 
 self.addEventListener("install", (event) => {
