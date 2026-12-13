@@ -559,6 +559,13 @@ h2 {
 }
 
 /* coord-address：座標十字＋定位點 */
+[data-kind="route-map-3d"] .tool-icon {
+    --app-bg: linear-gradient(150deg, var(--hub-app-route-map-3d-from), var(--hub-app-route-map-3d-to));
+    --app-glyph: var(--hub-app-route-map-3d-glyph);
+    --app-shade: var(--hub-app-route-map-3d-to);
+    --app-a: var(--hub-app-route-map-3d-a);
+}
+
 [data-kind="gps-report"] .tool-icon {
     --app-bg: linear-gradient(150deg, var(--hub-app-gps-report-from), var(--hub-app-gps-report-to));
     --app-glyph: var(--hub-app-gps-report-glyph);
@@ -931,6 +938,15 @@ h2 {
     --app-shade: var(--hub-app-netlify-deploy-to);
     --app-a: var(--hub-app-netlify-deploy-a);
     --app-b: var(--hub-app-netlify-deploy-b);
+}
+
+/* git-history：版本紀錄，靛紫到深夜藍漸層＋白色提交時間軸、琥珀色訊息線、薄荷色最新一筆 */
+[data-kind="git-history"] .tool-icon {
+    --app-bg: linear-gradient(150deg, var(--hub-app-git-history-from), var(--hub-app-git-history-to));
+    --app-glyph: var(--hub-app-git-history-glyph);
+    --app-shade: var(--hub-app-git-history-to);
+    --app-a: var(--hub-app-git-history-a);
+    --app-b: var(--hub-app-git-history-b);
 }
 
 /* ticket：影劇筆記，酒紅到深咖啡的漸層＋米黃電影票（虛線撕線、酒紅星星） */

@@ -94,6 +94,23 @@
     --hub-netlify-changed: #d77a26; --hub-netlify-changed-text: #9c4f0c; --hub-netlify-fresh: #5f9e1f; --hub-netlify-fresh-text: #3f6e0c;
     --hub-netlify-pending: #d49a22; --hub-netlify-pending-text: #7f5a00; --hub-netlify-none: #9aa9ad;
     --hub-netlify-info-text: #2763a8; --hub-netlify-warn-text: #7f5a00; --hub-netlify-danger-text: #b0352a;
+    /* 版本紀錄（tools/git-history）：差異的新增／刪除行、誰做的（Claude、Codex、自動）三種點，用途見工具 README 的「專用顏色」 */
+    --hub-gh-add-bg: #e4f4e6; --hub-gh-add-text: #1f6a30; --hub-gh-add-mark: #3f9d55;
+    --hub-gh-del-bg: #fbe8e6; --hub-gh-del-text: #a3302a; --hub-gh-del-mark: #d6675c;
+    --hub-gh-claude: #c8643b; --hub-gh-codex: #3a6fd4; --hub-gh-auto: #9a8420;
+    /* 版本紀錄六種介面（tools/git-history，D-148）：日報、月曆牆固定淺色紙張，差異工作台、決定星圖固定深色，淺色深色共用一組，用途見工具 README 的「專用顏色」 */
+    --hub-ghv-paper-sheet: #f1e8d5; --hub-ghv-paper-box: #f8f2e6; --hub-ghv-paper-ink: #1d1a16; --hub-ghv-paper-muted: #5a5246; --hub-ghv-paper-rule: #2b2722; --hub-ghv-paper-soft-rule: #b3a78f;
+    --hub-ghv-paper-red: #a2261b; --hub-ghv-paper-on-red: #fff8ee; --hub-ghv-paper-bar: #d6cab3; --hub-ghv-paper-hunk: #e3dccb; --hub-ghv-paper-hunk-text: #34507c;
+    --hub-ghv-paper-add-bg: #d5e6cc; --hub-ghv-paper-add-text: #24521f; --hub-ghv-paper-del-bg: #f0d3cb; --hub-ghv-paper-del-text: #84261b;
+    --hub-ghv-ink-claude: #b0502a; --hub-ghv-ink-codex: #2f5fb8; --hub-ghv-ink-auto: #776613;
+    --hub-ghv-diary-bg: #f5e8cf; --hub-ghv-diary-panel: #fcf5e7; --hub-ghv-diary-ink: #2b2118; --hub-ghv-diary-muted: #67553f; --hub-ghv-diary-line: #d8c29e; --hub-ghv-diary-off: #a3917a;
+    --hub-ghv-diary-lv1: #f1dfc2; --hub-ghv-diary-lv2: #e9c99d; --hub-ghv-diary-lv3: #e0b07d; --hub-ghv-diary-lv4: #d6995f; --hub-ghv-diary-accent: #9a4520; --hub-ghv-diary-on-accent: #fff8ee; --hub-ghv-diary-sel: #f2d29c;
+    --hub-ghv-dark-bg: #0f1727; --hub-ghv-dark-panel: #141f35; --hub-ghv-dark-panel-2: #1a2742; --hub-ghv-dark-line: #2a3957; --hub-ghv-dark-ink: #e6ebf5; --hub-ghv-dark-muted: #9eabc2;
+    --hub-ghv-dark-accent: #f0a35b; --hub-ghv-dark-on-accent: #1d1206; --hub-ghv-dark-film: #9c5630; --hub-ghv-dark-hunk: #1c2b4a; --hub-ghv-dark-hunk-text: #a3c0f5;
+    --hub-ghv-dark-add-bg: #133a31; --hub-ghv-dark-add-text: #a6ecc6; --hub-ghv-dark-del-bg: #43202c; --hub-ghv-dark-del-text: #ffb4ab;
+    --hub-ghv-dark-claude: #f0915f; --hub-ghv-dark-codex: #7ea8f6; --hub-ghv-dark-auto: #dcc35a;
+    --hub-ghv-star-bg: #0a1122; --hub-ghv-star-glow: #172d55; --hub-ghv-star-node: #22325a; --hub-ghv-star-node-line: #6077b5; --hub-ghv-star-tool: #143b3b; --hub-ghv-star-tool-line: #44b5a7;
+    --hub-ghv-star-edge: #50638d; --hub-ghv-star-hot: #f2a65a; --hub-ghv-star-hot-soft: #f2a65a59; --hub-ghv-star-on-hot: #241505; --hub-ghv-star-label: #c9d3e6;
     /* 國道里程定位的四種介面（tools/freeway-km）：A 沉浸地圖的深色玻璃（照片底圖，淺色深色共用一組）與 D 路線圖，用途見工具 README 的「專用顏色」 */
     --hub-fwv-glass: #0b1d24e6; --hub-fwv-glass-solid: #0b1d24; --hub-fwv-glass-line: #5bf2b74d; --hub-fwv-glass-text: #eef8f6; --hub-fwv-glass-muted: #a9c2bf;
     --hub-fwv-glow: #54f5b3; --hub-fwv-glow-soft: #54f5b359; --hub-fwv-on-glow: #04261b; --hub-fwv-road-dim: #a9bfc7;
@@ -103,6 +120,21 @@
     --hub-fwv-line-chip-bg: #f3d78f; --hub-fwv-line-chip-text: #3d2c00;
     --hub-fwv-con-bg: #071016; --hub-fwv-con-panel: #0d1b24; --hub-fwv-con-panel-2: #0a171e; --hub-fwv-con-line: #243844; --hub-fwv-con-muted: #93a9b3; --hub-fwv-con-accent: #5ce3bd; --hub-fwv-con-near: #133039;
     --hub-fwv-con-work: #ffc657; --hub-fwv-con-accident: #ff6b6f; --hub-fwv-con-jam: #ff9d50; --hub-fwv-con-other: #9fb7c0;
+    /* 通勤時間分析的錶盤、日報、手帳、對決（tools/commute-log，D-144）：風格固定，淺色深色共用一組，用途見工具 README 的「專用顏色」 */
+    --hub-clv-dial-bg: #07131e; --hub-clv-dial-face: #0c1c2a; --hub-clv-dial-panel: #0e2131; --hub-clv-dial-line: #314654; --hub-clv-dial-ink: #f1e7cf; --hub-clv-dial-muted: #aab3ba;
+    --hub-clv-dial-gold: #d8b675; --hub-clv-dial-gold-deep: #8a7146; --hub-clv-dial-on-gold: #13202a; --hub-clv-dial-heat: #4a9aa0; --hub-clv-dial-dry: #7c8a93;
+    --hub-clv-dial-home-1: #e8ac5f; --hub-clv-dial-home-2: #67c5c8; --hub-clv-dial-home-3: #c4a8f2;
+    --hub-clv-paper-desk: #cdc2aa; --hub-clv-paper-sheet: #f3ead6; --hub-clv-paper-pop: #fffaf0; --hub-clv-paper-ink: #1d1a16; --hub-clv-paper-muted: #574f44; --hub-clv-paper-rule: #2b2722;
+    --hub-clv-paper-red: #a2261b; --hub-clv-paper-gray: #8a847a; --hub-clv-paper-band: #a2261b1f; --hub-clv-paper-on-red: #fff8ee;
+    --hub-clv-paper-home-1: #a2261b; --hub-clv-paper-home-2: #1d1a16; --hub-clv-paper-home-3: #6b5a3a;
+    --hub-clv-diary-desk: #5e4029; --hub-clv-diary-page: #fbf4e2; --hub-clv-diary-ink: #1f3047; --hub-clv-diary-muted: #535e70; --hub-clv-diary-line: #d6c9ac; --hub-clv-diary-off: #e3dbc9;
+    --hub-clv-diary-red: #b0402f; --hub-clv-diary-tape: #dcc681; --hub-clv-diary-sticky: #fbe58a; --hub-clv-diary-tab: #efe3c6; --hub-clv-diary-on-desk: #fff6e6; --hub-clv-diary-on-red: #fffaf0;
+    --hub-clv-diary-home-1: #b0402f; --hub-clv-diary-home-2: #1f4e79; --hub-clv-diary-home-3: #3d7a4f;
+    --hub-clv-duel-left: #e4f5f1; --hub-clv-duel-right: #fdf0ec; --hub-clv-duel-panel: #ffffff; --hub-clv-duel-ink: #15191d; --hub-clv-duel-muted: #4a535e; --hub-clv-duel-line: #15191d;
+    --hub-clv-duel-soft-line: #c9ced3; --hub-clv-duel-yellow: #ffe550; --hub-clv-duel-dark: #171b20; --hub-clv-duel-on-dark: #ffffff;
+    --hub-clv-duel-home-1: #00776d; --hub-clv-duel-home-1-bar: #00a89b; --hub-clv-duel-home-1-soft: #a9e2db;
+    --hub-clv-duel-home-2: #c03f2c; --hub-clv-duel-home-2-bar: #f16b5a; --hub-clv-duel-home-2-soft: #f7cbc3;
+    --hub-clv-duel-home-3: #554cb3; --hub-clv-duel-home-3-bar: #7d74d6; --hub-clv-duel-home-3-soft: #d4d0f4;
 
     /* 陰影與遮罩 */
     --hub-shadow: 0 7px 20px rgba(38, 59, 51, 0.05);
@@ -888,7 +920,7 @@
     --hub-dance-seg-3: #cbbdf7;
     --hub-dance-seg-4: #9edfd5;
     --hub-dance-seg-ink: #17332d;
-    /* A7 建案地圖（tools/a7-map）：土地使用分區、開發狀態、資料可信度、地圖標籤 */
+    /* 建案地圖（tools/station-map，前身是 A7 建案地圖）：土地使用分區、開發狀態、資料可信度、地圖標籤 */
     --hub-a7-commercial: #e8a0b0;
     --hub-a7-residential: #b7bcbf;
     --hub-a7-park: #9fcf8a;
@@ -917,6 +949,35 @@
     --hub-a7-price-3: #dd6c3e;
     --hub-a7-price-4: #c1413a;
     --hub-a7-price-5: #86203a;
+    /* 建案地圖 3D 介面的地圖配色：地圖底色固定，淺色深色共用一組（用途見 tools/station-map/README.md「專用顏色」）。 */
+    --hub-smv-night-ground: #0b141b;
+    --hub-smv-night-land: #101b23;
+    --hub-smv-night-park: #0f2220;
+    --hub-smv-night-water: #0a2940;
+    --hub-smv-night-road: #37404b;
+    --hub-smv-night-glow: #ffb34d;
+    --hub-smv-night-building: #293742;
+    --hub-smv-night-label: #8fa7b5;
+    --hub-smv-night-halo: #0b151d;
+    --hub-smv-columns-ground: #17162a;
+    --hub-smv-columns-land: #1d1b32;
+    --hub-smv-columns-park: #1c2430;
+    --hub-smv-columns-water: #25233a;
+    --hub-smv-columns-road: #555263;
+    --hub-smv-columns-building: #3c3a54;
+    --hub-smv-columns-label: #b3afc2;
+    --hub-smv-columns-halo: #211f31;
+    --hub-smv-console-ground: #344452;
+    --hub-smv-console-land: #3a4b59;
+    --hub-smv-console-park: #3c5552;
+    --hub-smv-console-water: #526d83;
+    --hub-smv-console-road: #73808b;
+    --hub-smv-console-building: #5d778b;
+    --hub-smv-console-label: #e3eaef;
+    --hub-smv-console-halo: #2b3e4f;
+    --hub-smv-photo-label: #f2f5f7;
+    --hub-smv-photo-halo: #1b2328;
+    --hub-smv-select: #ffd769;
     /* 國道里程定位 */
     --hub-fw-n1: #d6336c;
     --hub-fw-n3: #1c7ed6;
@@ -932,6 +993,49 @@
     --hub-ca-halo: #ffffff;
     --hub-ca-junction: #1c7ed6;
     --hub-ca-junction-text: #1864ab;
+    --hub-rp-route: #2f6fde; --hub-rp-alt: #94a5ba; --hub-rp-focus: #f08c00; --hub-rp-halo: #ffffff; --hub-rp-pin-text: #ffffff;
+    --hub-rp-hard: #c2410c; --hub-rp-hard-soft: #fdebdf; --hub-rp-hard-text: #9a3412;
+    --hub-rp-mid: #a16207; --hub-rp-mid-soft: #fbf1d6; --hub-rp-mid-text: #774805;
+    --hub-rp-star: #c2255c; --hub-rp-star-soft: #fbe4ee; --hub-rp-star-text: #a61e4d;
+    --hub-rp-sign: #0f6b3e; --hub-rp-sign-text: #ffffff; --hub-rp-paper: #ffffff;
+    --hub-rp-origin: #237a35; --hub-rp-dest: #c92a2a; --hub-rp-via: #5f3dc4;
+    /* 路線 3D 地圖的立體部分（--hub-r3-*，名字沿用已移除的路口 3D 預習）：固定白天配色（深色模式也一樣） */
+    --hub-r3-sky: #cfe2f3; --hub-r3-ground: #d9dfcf; --hub-r3-building: #ece8e1;
+    --hub-r3-asphalt: #6b7079; --hub-r3-asphalt-fast: #585d66; --hub-r3-concrete: #d2d5d9; --hub-r3-pillar: #b8bcc2;
+    --hub-r3-paint: #fbfbf7; --hub-r3-paint-yellow: #f0b92e;
+    --hub-r3-route: #1c6dff; --hub-r3-route-paint: #ffffff; --hub-r3-car: #e8590c; --hub-r3-glass: #2b3440;
+    --hub-r3-sign-fast: #0f6b3e; --hub-r3-sign-city: #1d4f9c; --hub-r3-sign-text: #ffffff;
+    --hub-r3-go: #1c6dff; --hub-r3-go-text: #ffffff; --hub-r3-no: #c92a2a; --hub-r3-no-text: #ffffff;
+    /* 路線 3D 地圖「沉浸模式」（--hub-r3i-*）：夜間藍調，深淺主題共用 */
+    --hub-r3i-sky: #18213f; --hub-r3i-horizon: #3b4b7d; --hub-r3i-ground: #29335a; --hub-r3i-landuse: #2e3961;
+    --hub-r3i-park: #2a4752; --hub-r3i-water: #1b3a68; --hub-r3i-rail: #46507a; --hub-r3i-boundary: #5a6590;
+    --hub-r3i-road: #6b79a6; --hub-r3i-road-major: #7c8bbb; --hub-r3i-road-casing: #1f2744;
+    --hub-r3i-building: #6d77ad; --hub-r3i-building-flat: #46517f; --hub-r3i-light: #d4dcff;
+    --hub-r3i-label: #e6ebf8; --hub-r3i-label-soft: #b4bfe3; --hub-r3i-label-halo: #1d2645;
+    --hub-r3i-route: #2ec5f2; --hub-r3i-route-core: #d2f5ff;
+    --hub-r3i-concrete: #a3add6; --hub-r3i-pillar: #7781ad; --hub-r3i-deck: #5d6a99; --hub-r3i-paint: #e6ebf8;
+    --hub-r3i-car: #f3f5f8; --hub-r3i-glass: #1d2531; --hub-r3i-tail: #e03131;
+    --hub-r3i-asphalt: #5b6894; --hub-r3i-curb: #8390bd; --hub-r3i-zebra: #dfe5f6;
+    --hub-r3i-card: #0e5b53; --hub-r3i-card-deep: #0a4841; --hub-r3i-card-text: #ffffff; --hub-r3i-card-soft: #c3e3dd; --hub-r3i-near: #ffd59e;
+    --hub-r3i-panel: #161d36; --hub-r3i-panel-soft: #222b4b; --hub-r3i-panel-sunken: #0f1529; --hub-r3i-panel-line: #34406a;
+    --hub-r3i-panel-text: #e6ebf8; --hub-r3i-panel-muted: #a9b4d8; --hub-r3i-chip: #1c6fc4; --hub-r3i-chip-text: #ffffff;
+    --hub-r3i-hemi-sky: #c3cdf5; --hub-r3i-hemi-ground: #3d4875;
+    /* 路線 3D 地圖沉浸模式的「車道導航」外觀（--hub-r3l-*）：深灰底、灰色柏油、綠色車道帶，深淺主題共用 */
+    --hub-r3l-sky: #161b24; --hub-r3l-horizon: #343c4c; --hub-r3l-ground: #222731; --hub-r3l-landuse: #272d38;
+    --hub-r3l-park: #233236; --hub-r3l-water: #1b3048; --hub-r3l-rail: #3d4452; --hub-r3l-boundary: #4c5464;
+    --hub-r3l-road: #454c59; --hub-r3l-road-major: #515866; --hub-r3l-road-casing: #1b1f27;
+    --hub-r3l-building: #3a4150; --hub-r3l-building-flat: #2f3542; --hub-r3l-light: #e6e9f0;
+    --hub-r3l-label: #dde2ea; --hub-r3l-label-soft: #a3abb9; --hub-r3l-label-halo: #1b1f27;
+    --hub-r3l-route: #2fcf8a; --hub-r3l-route-edge: #c4f7de;
+    --hub-r3l-asphalt: #5a606c; --hub-r3l-deck: #5e6471; --hub-r3l-concrete: #b9bec7; --hub-r3l-pillar: #757c88;
+    --hub-r3l-paint: #f4f5f7; --hub-r3l-yellow: #e9b736; --hub-r3l-curb: #8d939e; --hub-r3l-zebra: #e9ecf1;
+    --hub-r3l-car: #f4f5f7; --hub-r3l-car-trim: #2a2f38; --hub-r3l-glass: #1a2029; --hub-r3l-tail: #e03131; --hub-r3l-head: #fff4d6;
+    --hub-r3l-hemi-sky: #e3e7ef; --hub-r3l-hemi-ground: #4a505c;
+    --hub-r3l-banner: #1d3a70; --hub-r3l-banner-deep: #142b55; --hub-r3l-banner-text: #ffffff; --hub-r3l-banner-soft: #bccbe9; --hub-r3l-near: #ffd36b;
+    --hub-r3l-paper: #ffffff; --hub-r3l-paper-text: #1b2230; --hub-r3l-paper-soft: #5d6677; --hub-r3l-ring: #d3d8e1;
+    --hub-r3l-pill-text: #12865a; --hub-r3l-locate: #2563eb; --hub-r3l-locate-text: #ffffff;
+    --hub-r3l-limit: #d9272e; --hub-r3l-cam: #ffc53d; --hub-r3l-cam-text: #1b2230;
+    --hub-r3l-star: #e8eeff; --hub-r3l-water-glow: #5cc8ff;
     /* App 圖示（首頁圖示格與卡片）：亮色品牌漸層，深淺主題共用 */
     --hub-app-highlight: rgba(255, 255, 255, 0.35);
     --hub-app-candles-from: #2b3a57; --hub-app-candles-to: #0d1424; --hub-app-candles-glyph: #ffffff; --hub-app-candles-a: #ff5a5f; --hub-app-candles-b: #2bd67b;
@@ -967,6 +1071,7 @@
     --hub-app-ktv-neon-from: #ff2bd6; --hub-app-ktv-neon-to: #1a0b2e; --hub-app-ktv-neon-glyph: #ffffff; --hub-app-ktv-neon-a: #22e5ff;
     --hub-app-map-pin-from: #ff8fab; --hub-app-map-pin-to: #c2255c; --hub-app-map-pin-glyph: #ffffff;
     --hub-app-highway-from: #37b24d; --hub-app-highway-to: #1b5e2b; --hub-app-highway-glyph: #ffffff;
+    --hub-app-route-map-3d-from: #38d9a9; --hub-app-route-map-3d-to: #087f5b; --hub-app-route-map-3d-glyph: #ffffff; --hub-app-route-map-3d-a: #ffd43b;
     --hub-app-gps-report-from: #4dabf7; --hub-app-gps-report-to: #1864ab; --hub-app-gps-report-glyph: #ffffff; --hub-app-gps-report-pin: #ff6b6b;
     --hub-app-commute-from: #3bc9db; --hub-app-commute-to: #0b7285; --hub-app-commute-glyph: #ffffff; --hub-app-commute-clock: #ffd43b;
     --hub-app-dance-from: #ff8787; --hub-app-dance-to: #7048e8; --hub-app-dance-glyph: #ffffff; --hub-app-dance-a: #ffd43b;
@@ -1025,6 +1130,7 @@
     --hub-app-lag-check-from: #4a5d7e; --hub-app-lag-check-to: #141c2e; --hub-app-lag-check-glyph: #f4f8ff; --hub-app-lag-check-a: #ff6b5e; --hub-app-lag-check-b: #ffc24a;
     --hub-app-prompt-command-from: #2c6fd8; --hub-app-prompt-command-to: #0b1630; --hub-app-prompt-command-glyph: #eef6ff; --hub-app-prompt-command-a: #1f6fd6; --hub-app-prompt-command-b: #ffb84d;
     --hub-app-netlify-deploy-from: #2bb3a8; --hub-app-netlify-deploy-to: #0e3b4a; --hub-app-netlify-deploy-glyph: #f2fbfa; --hub-app-netlify-deploy-a: #0e3b4a; --hub-app-netlify-deploy-b: #ffc145;
+    --hub-app-git-history-from: #6a5ad8; --hub-app-git-history-to: #1e1748; --hub-app-git-history-glyph: #f5f3ff; --hub-app-git-history-a: #ffb547; --hub-app-git-history-b: #8fe8c8;
     /* 車位互助（tools/parking-share）：3D 地圖鋪滿畫面＋浮動資訊卡。淺色是米白底白卡片（照使用者給的物流中控台參考圖），深色是深夜藍；cyan 我的車位與主按鈕、amber 借停中、violet 已答應借出、green 這筆需求的車位／湊齊、coral 還缺車位／我可以提供；3d-* 是 three.js 場景用的顏色 */
     --hub-park-bg: #e9e7e1; --hub-park-bg-2: #f5f4f0; --hub-park-glow: rgba(255, 255, 255, 0.75); --hub-park-veil: rgba(30, 40, 50, 0.32); --hub-park-shadow: rgba(40, 52, 64, 0.14);
     --hub-park-panel: rgba(255, 255, 255, 0.9); --hub-park-panel-solid: #ffffff; --hub-park-panel-2: #f1f3f5; --hub-park-line: #e1e5e9; --hub-park-line-strong: #c8d0d8;
@@ -2033,6 +2139,9 @@
         --hub-netlify-changed: #f09a4a; --hub-netlify-changed-text: #f4ab62; --hub-netlify-fresh: #a6dd5a; --hub-netlify-fresh-text: #b4e46e;
         --hub-netlify-pending: #e8b35b; --hub-netlify-pending-text: #efc272; --hub-netlify-none: #5c6e74;
         --hub-netlify-info-text: #86bff5; --hub-netlify-warn-text: #f0c466; --hub-netlify-danger-text: #ff8f84;
+        --hub-gh-add-bg: #17301f; --hub-gh-add-text: #93e0a6; --hub-gh-add-mark: #4fb46a;
+        --hub-gh-del-bg: #3a1c1b; --hub-gh-del-text: #ffa49b; --hub-gh-del-mark: #d9655a;
+        --hub-gh-claude: #f0915f; --hub-gh-codex: #7ea8f6; --hub-gh-auto: #dcc35a;
         /* 國道里程定位 D 路線圖的深色（A 的玻璃色兩個主題共用，定義在淺色那份） */
         --hub-fwv-line-page: #0f1714; --hub-fwv-line-grid: #1b2622; --hub-fwv-line-track: #3fcf8e; --hub-fwv-line-track-soft: #1c3a2d;
         --hub-fwv-line-station: #0f1714; --hub-fwv-line-warn-bg: #3a2f12; --hub-fwv-line-warn: #f0c24a; --hub-fwv-line-danger-bg: #3d1c1d; --hub-fwv-line-danger: #ff8080;
@@ -2377,6 +2486,12 @@
     --hub-ca-halo: #0e1613;
     --hub-ca-junction: #74c0fc;
     --hub-ca-junction-text: #a5d8ff;
+    --hub-rp-route: #6ea8ff; --hub-rp-alt: #5d6e84; --hub-rp-focus: #ffa94d; --hub-rp-halo: #0f1722; --hub-rp-pin-text: #10161f;
+    --hub-rp-hard: #ff8a4c; --hub-rp-hard-soft: #3a2216; --hub-rp-hard-text: #ffb38a;
+    --hub-rp-mid: #e0b54a; --hub-rp-mid-soft: #352b12; --hub-rp-mid-text: #f0cf7a;
+    --hub-rp-star: #f783ac; --hub-rp-star-soft: #3a1a28; --hub-rp-star-text: #faa2c1;
+    --hub-rp-sign: #146c43; --hub-rp-sign-text: #ffffff; --hub-rp-paper: #ffffff;
+    --hub-rp-origin: #51cf66; --hub-rp-dest: #ff6b6b; --hub-rp-via: #9775fa;
     --hub-charades-ticket: #2a2418;
     --hub-charades-ticket-line: #5b4b2b;
     --hub-charades-urgent: #f3b653;
@@ -3275,6 +3390,9 @@
     --hub-netlify-changed: #f09a4a; --hub-netlify-changed-text: #f4ab62; --hub-netlify-fresh: #a6dd5a; --hub-netlify-fresh-text: #b4e46e;
     --hub-netlify-pending: #e8b35b; --hub-netlify-pending-text: #efc272; --hub-netlify-none: #5c6e74;
     --hub-netlify-info-text: #86bff5; --hub-netlify-warn-text: #f0c466; --hub-netlify-danger-text: #ff8f84;
+    --hub-gh-add-bg: #17301f; --hub-gh-add-text: #93e0a6; --hub-gh-add-mark: #4fb46a;
+    --hub-gh-del-bg: #3a1c1b; --hub-gh-del-text: #ffa49b; --hub-gh-del-mark: #d9655a;
+    --hub-gh-claude: #f0915f; --hub-gh-codex: #7ea8f6; --hub-gh-auto: #dcc35a;
     /* 國道里程定位 D 路線圖的深色（A 的玻璃色兩個主題共用，定義在淺色那份） */
     --hub-fwv-line-page: #0f1714; --hub-fwv-line-grid: #1b2622; --hub-fwv-line-track: #3fcf8e; --hub-fwv-line-track-soft: #1c3a2d;
     --hub-fwv-line-station: #0f1714; --hub-fwv-line-warn-bg: #3a2f12; --hub-fwv-line-warn: #f0c24a; --hub-fwv-line-danger-bg: #3d1c1d; --hub-fwv-line-danger: #ff8080;
@@ -3619,6 +3737,12 @@
     --hub-ca-halo: #0e1613;
     --hub-ca-junction: #74c0fc;
     --hub-ca-junction-text: #a5d8ff;
+    --hub-rp-route: #6ea8ff; --hub-rp-alt: #5d6e84; --hub-rp-focus: #ffa94d; --hub-rp-halo: #0f1722; --hub-rp-pin-text: #10161f;
+    --hub-rp-hard: #ff8a4c; --hub-rp-hard-soft: #3a2216; --hub-rp-hard-text: #ffb38a;
+    --hub-rp-mid: #e0b54a; --hub-rp-mid-soft: #352b12; --hub-rp-mid-text: #f0cf7a;
+    --hub-rp-star: #f783ac; --hub-rp-star-soft: #3a1a28; --hub-rp-star-text: #faa2c1;
+    --hub-rp-sign: #146c43; --hub-rp-sign-text: #ffffff; --hub-rp-paper: #ffffff;
+    --hub-rp-origin: #51cf66; --hub-rp-dest: #ff6b6b; --hub-rp-via: #9775fa;
     --hub-charades-ticket: #2a2418;
     --hub-charades-ticket-line: #5b4b2b;
     --hub-charades-urgent: #f3b653;
