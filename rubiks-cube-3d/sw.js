@@ -1,4 +1,4 @@
-const CACHE = "rubiks-cube-3d-c93450b4df";
+const CACHE = "rubiks-cube-3d-5876bafda5";
 const FILES = ["./", "app.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "shared/rubiks-cube/core.js", "styles.css", "vendor/RoundedBoxGeometry.js", "vendor/three-LICENSE.txt", "vendor/three.core.js", "vendor/three.module.js"];
 
 self.addEventListener("install", (event) => {
