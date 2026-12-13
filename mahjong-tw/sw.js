@@ -1,4 +1,4 @@
-const CACHE = "mahjong-tw-49daded00a";
+const CACHE = "mahjong-tw-34965a7422";
 const FILES = ["./", "app.js", "calc-ui.js", "core.js", "game-ui.js", "game.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "lessons.js", "manifest.webmanifest", "styles.css", "tiles.js", "ui.js"];
 
 self.addEventListener("install", (event) => {
