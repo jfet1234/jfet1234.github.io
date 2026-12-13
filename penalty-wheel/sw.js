@@ -1,4 +1,4 @@
-const CACHE = "penalty-wheel-d538b43907";
+const CACHE = "penalty-wheel-56eec90aec";
 const FILES = ["./", "app.js", "assets/bg.jpg", "assets/machine-ball.png", "assets/machine-body.png", "assets/machine-stem.png", "bank.js", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css"];
 
 self.addEventListener("install", (event) => {
