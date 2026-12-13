@@ -1,4 +1,4 @@
-const CACHE = "two-truths-1db71c970a";
+const CACHE = "two-truths-5bb41c5b77";
 const FILES = ["./", "app.js", "assets/board.jpg", "assets/paper.jpg", "bank.js", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css"];
 
 self.addEventListener("install", (event) => {
