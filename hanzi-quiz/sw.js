@@ -1,4 +1,4 @@
-const CACHE = "hanzi-quiz-60342c5fb3";
+const CACHE = "hanzi-quiz-0d3f4e15bc";
 const FILES = ["./", "app.js", "bank.js", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "pad.js", "styles.css"];
 
 self.addEventListener("install", (event) => {
