@@ -1,4 +1,4 @@
-const CACHE = "rubiks-cube-4e0b0a07a3";
+const CACHE = "rubiks-cube-16730d0578";
 const FILES = ["./", "app.js", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css"];
 
 self.addEventListener("install", (event) => {
