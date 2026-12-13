@@ -1,4 +1,4 @@
-const CACHE = "word-chain-1c78d45954";
+const CACHE = "word-chain-a141f58c41";
 const FILES = ["./", "app.js", "assets/car.png", "assets/station.jpg", "bank.js", "core.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "styles.css", "words.js"];
 
 self.addEventListener("install", (event) => {
