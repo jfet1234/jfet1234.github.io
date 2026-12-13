@@ -1,4 +1,4 @@
-const CACHE = "photo-guide-ba8bd83a0c";
+const CACHE = "photo-guide-c30fcf1b07";
 const FILES = ["./", "app.js", "help.html", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "scenes.js", "styles.css", "views.js"];
 
 self.addEventListener("install", (event) => {
