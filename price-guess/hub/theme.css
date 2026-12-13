@@ -999,13 +999,43 @@
     --hub-rp-star: #c2255c; --hub-rp-star-soft: #fbe4ee; --hub-rp-star-text: #a61e4d;
     --hub-rp-sign: #0f6b3e; --hub-rp-sign-text: #ffffff; --hub-rp-paper: #ffffff;
     --hub-rp-origin: #237a35; --hub-rp-dest: #c92a2a; --hub-rp-via: #5f3dc4;
-    /* 路口 3D 預習：立體場景固定白天配色（深色模式也一樣，像一張照片） */
+    /* 路線 3D 地圖的立體部分（--hub-r3-*，名字沿用已移除的路口 3D 預習）：固定白天配色（深色模式也一樣） */
     --hub-r3-sky: #cfe2f3; --hub-r3-ground: #d9dfcf; --hub-r3-building: #ece8e1;
     --hub-r3-asphalt: #6b7079; --hub-r3-asphalt-fast: #585d66; --hub-r3-concrete: #d2d5d9; --hub-r3-pillar: #b8bcc2;
     --hub-r3-paint: #fbfbf7; --hub-r3-paint-yellow: #f0b92e;
     --hub-r3-route: #1c6dff; --hub-r3-route-paint: #ffffff; --hub-r3-car: #e8590c; --hub-r3-glass: #2b3440;
     --hub-r3-sign-fast: #0f6b3e; --hub-r3-sign-city: #1d4f9c; --hub-r3-sign-text: #ffffff;
     --hub-r3-go: #1c6dff; --hub-r3-go-text: #ffffff; --hub-r3-no: #c92a2a; --hub-r3-no-text: #ffffff;
+    /* 路線 3D 地圖「沉浸模式」（--hub-r3i-*）：夜間藍調，深淺主題共用 */
+    --hub-r3i-sky: #18213f; --hub-r3i-horizon: #3b4b7d; --hub-r3i-ground: #29335a; --hub-r3i-landuse: #2e3961;
+    --hub-r3i-park: #2a4752; --hub-r3i-water: #1b3a68; --hub-r3i-rail: #46507a; --hub-r3i-boundary: #5a6590;
+    --hub-r3i-road: #6b79a6; --hub-r3i-road-major: #7c8bbb; --hub-r3i-road-casing: #1f2744;
+    --hub-r3i-building: #6d77ad; --hub-r3i-building-flat: #46517f; --hub-r3i-light: #d4dcff;
+    --hub-r3i-label: #e6ebf8; --hub-r3i-label-soft: #b4bfe3; --hub-r3i-label-halo: #1d2645;
+    --hub-r3i-route: #2ec5f2; --hub-r3i-route-core: #d2f5ff;
+    --hub-r3i-concrete: #a3add6; --hub-r3i-pillar: #7781ad; --hub-r3i-deck: #5d6a99; --hub-r3i-paint: #e6ebf8;
+    --hub-r3i-car: #f3f5f8; --hub-r3i-glass: #1d2531; --hub-r3i-tail: #e03131;
+    --hub-r3i-asphalt: #5b6894; --hub-r3i-curb: #8390bd; --hub-r3i-zebra: #dfe5f6;
+    --hub-r3i-card: #0e5b53; --hub-r3i-card-deep: #0a4841; --hub-r3i-card-text: #ffffff; --hub-r3i-card-soft: #c3e3dd; --hub-r3i-near: #ffd59e;
+    --hub-r3i-panel: #161d36; --hub-r3i-panel-soft: #222b4b; --hub-r3i-panel-sunken: #0f1529; --hub-r3i-panel-line: #34406a;
+    --hub-r3i-panel-text: #e6ebf8; --hub-r3i-panel-muted: #a9b4d8; --hub-r3i-chip: #1c6fc4; --hub-r3i-chip-text: #ffffff;
+    --hub-r3i-hemi-sky: #c3cdf5; --hub-r3i-hemi-ground: #3d4875;
+    /* 路線 3D 地圖沉浸模式的「車道導航」外觀（--hub-r3l-*）：深灰底、灰色柏油、綠色車道帶，深淺主題共用 */
+    --hub-r3l-sky: #161b24; --hub-r3l-horizon: #343c4c; --hub-r3l-ground: #222731; --hub-r3l-landuse: #272d38;
+    --hub-r3l-park: #233236; --hub-r3l-water: #1b3048; --hub-r3l-rail: #3d4452; --hub-r3l-boundary: #4c5464;
+    --hub-r3l-road: #454c59; --hub-r3l-road-major: #515866; --hub-r3l-road-casing: #1b1f27;
+    --hub-r3l-building: #3a4150; --hub-r3l-building-flat: #2f3542; --hub-r3l-light: #e6e9f0;
+    --hub-r3l-label: #dde2ea; --hub-r3l-label-soft: #a3abb9; --hub-r3l-label-halo: #1b1f27;
+    --hub-r3l-route: #2fcf8a; --hub-r3l-route-edge: #c4f7de;
+    --hub-r3l-asphalt: #5a606c; --hub-r3l-deck: #5e6471; --hub-r3l-concrete: #b9bec7; --hub-r3l-pillar: #757c88;
+    --hub-r3l-paint: #f4f5f7; --hub-r3l-yellow: #e9b736; --hub-r3l-curb: #8d939e; --hub-r3l-zebra: #e9ecf1;
+    --hub-r3l-car: #f4f5f7; --hub-r3l-car-trim: #2a2f38; --hub-r3l-glass: #1a2029; --hub-r3l-tail: #e03131; --hub-r3l-head: #fff4d6;
+    --hub-r3l-hemi-sky: #e3e7ef; --hub-r3l-hemi-ground: #4a505c;
+    --hub-r3l-banner: #1d3a70; --hub-r3l-banner-deep: #142b55; --hub-r3l-banner-text: #ffffff; --hub-r3l-banner-soft: #bccbe9; --hub-r3l-near: #ffd36b;
+    --hub-r3l-paper: #ffffff; --hub-r3l-paper-text: #1b2230; --hub-r3l-paper-soft: #5d6677; --hub-r3l-ring: #d3d8e1;
+    --hub-r3l-pill-text: #12865a; --hub-r3l-locate: #2563eb; --hub-r3l-locate-text: #ffffff;
+    --hub-r3l-limit: #d9272e; --hub-r3l-cam: #ffc53d; --hub-r3l-cam-text: #1b2230;
+    --hub-r3l-star: #e8eeff; --hub-r3l-water-glow: #5cc8ff;
     /* App 圖示（首頁圖示格與卡片）：亮色品牌漸層，深淺主題共用 */
     --hub-app-highlight: rgba(255, 255, 255, 0.35);
     --hub-app-candles-from: #2b3a57; --hub-app-candles-to: #0d1424; --hub-app-candles-glyph: #ffffff; --hub-app-candles-a: #ff5a5f; --hub-app-candles-b: #2bd67b;
@@ -1041,8 +1071,6 @@
     --hub-app-ktv-neon-from: #ff2bd6; --hub-app-ktv-neon-to: #1a0b2e; --hub-app-ktv-neon-glyph: #ffffff; --hub-app-ktv-neon-a: #22e5ff;
     --hub-app-map-pin-from: #ff8fab; --hub-app-map-pin-to: #c2255c; --hub-app-map-pin-glyph: #ffffff;
     --hub-app-highway-from: #37b24d; --hub-app-highway-to: #1b5e2b; --hub-app-highway-glyph: #ffffff;
-    --hub-app-route-preview-from: #748ffc; --hub-app-route-preview-to: #3b5bdb; --hub-app-route-preview-glyph: #ffffff; --hub-app-route-preview-a: #ffd43b;
-    --hub-app-route-preview-3d-from: #4dabf7; --hub-app-route-preview-3d-to: #1864ab; --hub-app-route-preview-3d-glyph: #ffffff; --hub-app-route-preview-3d-a: #ffd43b;
     --hub-app-route-map-3d-from: #38d9a9; --hub-app-route-map-3d-to: #087f5b; --hub-app-route-map-3d-glyph: #ffffff; --hub-app-route-map-3d-a: #ffd43b;
     --hub-app-gps-report-from: #4dabf7; --hub-app-gps-report-to: #1864ab; --hub-app-gps-report-glyph: #ffffff; --hub-app-gps-report-pin: #ff6b6b;
     --hub-app-commute-from: #3bc9db; --hub-app-commute-to: #0b7285; --hub-app-commute-glyph: #ffffff; --hub-app-commute-clock: #ffd43b;
