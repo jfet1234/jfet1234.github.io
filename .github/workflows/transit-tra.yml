@@ -35,5 +35,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "更新台鐵時刻表" -- transit-data
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; [ $i = 3 ] && exit 1; sleep 10; done
-          # 機器人的提交不會自動發佈網站，要另外要求一次。
+          # 提交通常會自動發佈網站；GitHub 文件說機器人的提交不保證會，所以再要求一次當保險。
           gh api -X POST "repos/${{ github.repository }}/pages/builds"
