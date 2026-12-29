@@ -1,0 +1,39 @@
+# 時刻表：每天更新台鐵時刻表 transit-data/tra.json。
+# 由 tools-hub 的 tools/transit-timetable/scripts/push_action.py 推上來，不要直接在 GitHub 上改。
+name: 更新台鐵時刻表
+on:
+  schedule:
+    # 台鐵每天凌晨約 3:40 更新。臺灣時間 4:43 跑一次，6:43、12:43 再試（當天成功過就直接結束）。
+    - cron: "43 20,22,4 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 今天更新過也重跑
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pages: write
+concurrency: transit-tra
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+            transit-data
+      - run: python3 .github/transit-tra/tra_book.py transit-data/tra.json ${{ inputs.force && '--force' || '' }}
+      - name: 有變動才提交並發佈
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- transit-data; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "更新台鐵時刻表" -- transit-data
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; [ $i = 3 ] && exit 1; sleep 10; done
+          # 機器人的提交不會自動發佈網站，要另外要求一次。
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
