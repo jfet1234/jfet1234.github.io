@@ -1,0 +1,35 @@
+{
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "name": "時刻表",
+  "short_name": "時刻表",
+  "description": "桃園機場捷運、台北捷運、台鐵的下一班、轉乘、最晚出門時間、站點看板與整天時刻表。",
+  "background_color": "#f4f1fc",
+  "theme_color": "#f4f1fc",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-standalone>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f6f2">
+        <title>時刻表操作說明</title>
+        <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="hub/theme.css">
+        <link rel="stylesheet" href="hub/scrollbar.css">
+        <script src="hub/scrollbar.js" defer></script>
+        <link rel="stylesheet" href="hub/styles.css">
+        <script src="hub/theme.js"></script>
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="apple-touch-icon" href="icons/icon-180.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="時刻表">
+        <script>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+            }
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <div>
+                    <button class="theme-toggle" type="button" data-theme-toggle>切換深色</button>
+                    <a class="button button-outline" href="index.html">開啟時刻表</a>
+                </div>
+            </div>
+        </header>
+        <main class="main-shell docs-shell">
+            <p class="eyebrow">小工具</p>
+            <h1>時刻表操作說明</h1>
+            <p class="docs-intro">桃園機場捷運、台北捷運（含環狀線、三鶯線）和台鐵的下一班、轉乘、出門時間與整天時刻表。</p>
+            <section class="doc-section">
+                <h2>看下一班</h2>
+                <ol>
+                    <li>在「路線」選一條路線，最上面是幾分鐘後出發、出發與抵達時間。</li>
+                    <li>按雙箭頭圖示反轉成回程；鉛筆修改路線；加號新增。</li>
+                    <li>「其他班次」點一下就換成那一班，下面的分段時間跟著變。</li>
+                    <li>點任何一段，可以看那一段前後的班次。</li>
+                </ol>
+            </section>
+            <section class="doc-section">
+                <h2>換版面</h2>
+                <p>按右上角的調色盤，從五種裡選：彩色卡片、一眼倒數、旅程時間軸、總覽儀表板、車票卡滑動。用電腦時按 <kbd>S</kbd> 會換下一種。功能和資料都一樣，選好會記住；每一種都有淺色和深色。</p>
+            </section>
+            <section class="doc-section">
+                <h2>轉乘要不要趕</h2>
+                <p>轉乘的那一段，每班車會標：趕不上、要衝刺、要快走、正常步行剛好、可放慢。「接好的這班」是系統用正常步行速度幫你接的。</p>
+                <p>想趕早一班或放慢搭下一班，點那班車，再按「改搭這班」，後面的轉乘會重新接。</p>
+                <p>步行時間是用兩站距離估計的，不含電梯等候和人潮。</p>
+            </section>
+            <section class="doc-section">
+                <h2>想幾點到，最晚幾點出門</h2>
+                <ol>
+                    <li>在「路線」按「抵達規劃」，選日期、想幾點到，填家到車站和車站到目的地各要走幾分鐘。步行分鐘會記住。</li>
+                    <li>結果是最晚出門時間與每一段的班次，下面有提早一班、再晚一班，再晚一班會寫遲到幾分鐘。</li>
+                    <li>那個時間前後沒有車時會說明，並列出最接近的班次。</li>
+                </ol>
+            </section>
+            <section class="doc-section">
+                <h2>出門提醒</h2>
+                <p>「設出門提醒」可以選提前幾分鐘，但<strong>這個頁面要開著才會響</strong>，手機鎖定螢幕後也可能不響。要可靠的提醒請選「加入行事曆」，由手機的行事曆提醒。</p>
+            </section>
+            <section class="doc-section">
+                <h2>站點看板</h2>
+                <ol>
+                    <li>按放大鏡找車站，可以打站名、站號（例如 BL12）、路線或縣市；「台」和「臺」都找得到。同名的站依系統分開列。</li>
+                    <li>按星號收藏，收藏的站排在最上面。下次打開會回到上次看的站。</li>
+                    <li>每個方向先列 3 班，可以展開到 12 班；點一班看沿線各站幾點到。</li>
+                </ol>
+            </section>
+            <section class="doc-section">
+                <h2>整天時刻表</h2>
+                <ol>
+                    <li>按「時刻表」，看的是站點看板上次選的那一站；上面可以換站、換方向，方向會記住。</li>
+                    <li>打開就捲到現在這個小時：開走的變淡，下一班有底色。總覽儀表板和車票卡一次看一個小時，點其他小時或左右滑動。</li>
+                    <li>「今天」旁邊可以看另外兩種日子（平日、週六、假日），會寫是哪一天的表。過了半夜、末班車還沒開走時，「今天」仍是前一天的表。</li>
+                    <li>分鐘旁邊的小字：「直」是直達車，其他單字是提早到終點的車，表下面有對照；台鐵寫車種和車次。</li>
+                    <li>點一個分鐘，看那班車沿線各站幾點到。</li>
+                </ol>
+            </section>
+            <section class="doc-section">
+                <h2>自動換新版</h2>
+                <p>工具有新版時，開著的頁面會自己換上，不用重新整理，也會回到原本看的畫面。正在打字或開著視窗時會等你用完才換。頁面最下面的小字是目前版本。</p>
+            </section>
+            <section class="doc-section">
+                <h2>時間準不準</h2>
+                <ul>
+                    <li>全部依官方時刻表推算，<strong>不知道實際誤點</strong>，畫面下方會寫「延誤未知」。</li>
+                    <li>捷運官方只有各站的開車時刻，沿線各站的到站時間是用行駛時間推算，可能差一兩分鐘。</li>
+                    <li>文湖線官方只公布班距，所以只寫「約每幾分一班」，抵達時間用最長的班距估計。</li>
+                    <li>台鐵在電腦的工具中心每天更新一次；手機網站版用內建的時刻表，畫面下方會寫哪一天產生，臨時改點看不到。官方只公布未來約 60 天。</li>
+                    <li>國定假日依政府行事曆自動換成假日時刻表。</li>
+                </ul>
+            </section>
+            <section class="doc-section">
+                <h2>資料存在哪裡</h2>
+                <p>路線、收藏和設定存在這台裝置的瀏覽器，換手機或清除瀏覽器資料會消失。右上角設定可以匯出，再到另一台裝置匯入；匯入只會加進去，不會刪掉原本的。</p>
+                <p>資料來源：交通部 TDX 運輸資料流通服務、國營臺灣鐵路股份有限公司開放資料、行政院人事行政總處行事曆；捷運車站座標 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 貢獻者</a>。</p>
+            </section>
+        </main>
+    </body>
+</html>
