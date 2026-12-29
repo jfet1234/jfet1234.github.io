@@ -203,6 +203,64 @@
     /** 合併檔是哪天做的、到哪一天為止，給過期提醒用。 */
     const traBook = () => ({ made: book.made, last: book.dates.at(-1), daily: Boolean(book.daily) });
 
+    /* ---------- 台鐵即時誤點 ---------- */
+    let live = null;                 // { date, min, trains: { 車次: [誤點分鐘, 目前站碼] } }，min 是資料時間
+    const placeCache = new Map();
+
+    function setTraLive(data) {
+        live = data;
+        placeCache.clear();
+    }
+
+    /** 列車在自己停靠站裡的第幾站；快車常回報在不停的站，那時是「前一站＋0.5」。找不到是 -1。 */
+    function place(train, code) {
+        if (!placeCache.has(train)) {
+            let at = train.stops.findIndex(([id]) => id === `T${code}`);
+            const here = station(`T${code}`);
+            if (at < 0 && here) {
+                let best = Infinity;
+                for (let i = 0; i < train.stops.length - 1; i++) {
+                    const a = station(train.stops[i][0]);
+                    const b = station(train.stops[i + 1][0]);
+                    const detour = meters(a, here) + meters(here, b) - meters(a, b);
+                    if (detour < best) { best = detour; at = i + 0.5; }
+                }
+            }
+            placeCache.set(train, at);
+        }
+        return placeCache.get(train);
+    }
+
+    /** 這班車（iso 那天的）現在的誤點與位置；還沒發車、已經跑完或沒回報是 null。 */
+    function liveOf(train, iso) {
+        const row = live && live.trains[train.no];
+        if (!row) return null;
+        const [delay, code] = row;
+        const now = live.min + dayDiff(iso, live.date) * DAY;
+        const start = train.stops[0][2];
+        // 還沒發車的車也會回報「誤點 0」，那不代表準點；已知會晚發車的才先用。
+        if (now < (delay ? start - 60 : start) || now > train.stops.at(-1)[1] + delay + 60) return null;
+        return { delay, at: place(train, code) };
+    }
+
+    /** 加上誤點。sched 是表定開車時間；已經開過這一站的 gone，開車時間維持表定。 */
+    function timed(event, iso, shift, to) {
+        const arr = to ? arrival(event, to) : null;
+        const now = event.train ? liveOf(event.train, iso) : null;
+        const delay = now ? now.delay : 0;
+        const gone = Boolean(now && now.at > event.i);
+        const dep = event.dep + shift + (gone ? 0 : delay);
+        return { ...event, dep, arr: arr == null ? null : arr + shift + delay, shift, ready: dep, sched: event.dep + shift, live: Boolean(now), delay, gone };
+    }
+
+    /** 已經選好的那一趟，用最新的誤點重算時間（不換班次）。 */
+    function refresh(legs, base, trip) {
+        const rides = trip.legs.map((ride, i) => ride.train ? { ...ride, ...timed({ ...ride, dep: ride.sched - ride.shift }, addDays(base, ride.shift / DAY), ride.shift, legs[i].to) } : ride);
+        return asTrip(rides);
+    }
+
+    const asTrip = (rides) => ({ id: rides[0].sched ?? rides[0].dep, legs: rides, ready: rides[0].ready, dep: rides[0].dep, arr: rides[rides.length - 1].arr });
+
     /* ---------- 班次 ---------- */
     const dayCache = new Map();
     /** 某站某個營運日的全部班次（分鐘從那天 0 點起算）。 */
@@ -246,11 +304,14 @@
         for (let day = Math.floor(lo / DAY) - 1; day <= Math.floor(hi / DAY); day++) {
             const shift = day * DAY;
             for (const event of dayDepartures(id, addDays(base, day))) {
-                const dep = event.dep + shift;
-                if (dep < lo || dep > hi) continue;
-                const arr = to ? arrival(event, to) : null;
-                if (to && arr == null) continue;
-                out.push({ ...event, dep, arr: arr == null ? null : arr + shift, shift, ready: dep });
+                const plain = event.dep + shift;
+                // 誤點只會往後延，先用表定時間篩掉大部分，少算一點。
+                if (plain > hi || plain < lo && !(live && event.train)) continue;
+                const row = timed(event, addDays(base, day), shift, to);
+                if (row.dep < lo || row.dep > hi || to && row.arr == null) continue;
+                // 提早開走的車：表定時間還沒到，但已經過站了。
+                if (row.gone && row.dep >= live.min + dayDiff(base, live.date) * DAY) continue;
+                out.push(row);
             }
         }
         return out.sort((a, b) => a.dep - b.dep);
@@ -258,7 +319,7 @@
 
     /** 沿線各站：[{ id, name, at }]，at 是 null 代表不停。 */
     function stopsOf(event) {
-        if (event.train) return event.train.stops.slice(event.i).map(([id, arr, dep], i) => ({ id, name: station(id).name, at: (i ? arr : dep) + event.shift }));
+        if (event.train) return event.train.stops.slice(event.i).map(([id, arr], i) => ({ id, name: station(id).name, at: i ? arr + event.shift + (event.delay || 0) : event.dep }));
         if (event.freq) return pathBetween(event.from, event.to).map((id, i) => ({ id, name: station(id).name, at: event.dep + (i ? ride(event.from, id) : 0) }));
         return pathBetween(event.from, event.target).map((id, i) => ({
             id, name: station(id).name,
@@ -349,7 +410,7 @@
             if (!next) return null;
             rides.push(next);
         }
-        return { legs: rides, ready: first.ready, dep: first.dep, arr: rides[rides.length - 1].arr };
+        return asTrip(rides);
     }
 
     /** [lo, hi] 之間出發的全程接法；比別人早出發卻沒有比較早到的去掉。 */
@@ -396,11 +457,11 @@
         const need = i ? walk(legs[i - 1].to, leg.from) : 0;
         const chosen = trip.legs[i];
         const all = departures(leg.from, base, from, from + 720, leg.to);
-        const at = all.findIndex((event) => event.dep === chosen.dep && event.target === chosen.target && event.no === chosen.no);
+        const at = all.findIndex((event) => eventKey(event) === eventKey(chosen));
         // 等很久才接得上時，前面放不下也要看得到系統接的那班。
         const start = Math.max(0, at - count + 3);
         return all.slice(start, start + count).map((event) => ({
-            ...event, pick: event.dep === chosen.dep && event.target === chosen.target && event.no === chosen.no,
+            ...event, pick: eventKey(event) === eventKey(chosen),
             gap: i ? event.dep - trip.legs[i - 1].arr : null, margin: i ? margin(event.dep - trip.legs[i - 1].arr, need) : null
         }));
     }
@@ -413,7 +474,7 @@
             if (!next) return null;
             rides.push(next);
         }
-        return { legs: rides, ready: rides[0].ready, dep: rides[0].dep, arr: rides[rides.length - 1].arr };
+        return asTrip(rides);
     }
 
     /**
@@ -519,12 +580,12 @@
     }
 
     const eventName = (event) => event.train ? `${event.cls} ${event.no}　往${station(event.target).name}` : `${event.kind ? "直達車　" : ""}往${station(event.target).name}`;
-    const eventKey = (event) => `${event.from}|${event.dep}|${event.no || event.target}|${event.kind || 0}`;
+    const eventKey = (event) => `${event.from}|${event.sched ?? event.dep}|${event.no || event.target}|${event.kind || 0}`;
 
     return {
         DAY, SYSTEMS, MAX_LEGS, taipei, addDays, dayDiff, weekday, dayMask, calendarKnown, nextWorkday, clock, duration,
         stations, station, label, search, reachable, transfers, walk, ride, pathBetween, departures, dayDepartures, stopsOf,
         isFrequency, headway, validLeg, validRoute, reverse, trips, rebook, segment, margin, plan, board, table, dayChoices, serviceDay, eventName, eventKey,
-        setTraDay, setTraBook, traBook, traKnown, traSource
+        setTraDay, setTraLive, refresh, setTraBook, traBook, traKnown, traSource
     };
 }));

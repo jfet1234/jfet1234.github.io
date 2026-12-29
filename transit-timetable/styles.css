@@ -202,6 +202,14 @@ svg { width: 22px; height: 22px; flex: none; display: block; fill: none; stroke:
 .tr { --tone: var(--tt-tr); }
 .sys { flex: none; font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 5px; background: var(--tone); color: var(--tt-on-tone); }
 .tag { flex: none; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: var(--level); border: 1px solid var(--level); }
+/* 誤點標籤：和班次名稱同一行放不下就換到下一行，兩邊都不切掉。 */
+.delay { display: inline-block; white-space: nowrap; }
+.name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.grow:has(> .delay), .big-line:has(> .delay), .mid > span:has(> .delay) { white-space: normal; }
+.mid em, .mid .small { white-space: nowrap; }
+.print .line:has(> .delay), .line.print:has(> .delay), .card.seg .line:has(> .grow + .delay), .thin .line:has(> .grow + .delay), .line.thin:has(> .grow + .delay), .tile .line:has(> .delay) { flex-wrap: wrap; row-gap: 2px; }
+:is(.print, .tile, .thin, .card.seg) .line:has(> .delay) > .grow, .line.print:has(> .delay) > .grow, .line.thin:has(> .delay) > .grow { flex-basis: auto; }
+.node-text .line { flex-wrap: wrap; }
 .t0 { --level: var(--tt-bad); }
 .t1 { --level: var(--tt-rush); }
 .t2 { --level: var(--tt-fast); }
@@ -414,8 +422,10 @@ legend { float: left; width: 100%; font-size: 13px; font-weight: 700; color: var
 .hero { background: var(--tt-hero); color: var(--tt-on-hero); border-radius: 15px; padding: 12px 16px; }
 .hero .figure { color: var(--tt-hot); font-size: 40px; line-height: 1.2; font-weight: 700; }
 .hero .stops time, .hero .stops .skip { color: inherit; }
+.hero .delay { --level: currentColor; }
+.hero-legs .delay { display: block; width: fit-content; margin-top: 4px; }
 .hero-legs { display: flex; gap: 6px; margin-top: 8px; font-size: 13px; white-space: nowrap; }
-.hero-legs button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 10px; border-radius: 9px; background: var(--tt-hero-soft); overflow: hidden; text-overflow: ellipsis; }
+.hero-legs button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 6px 10px; border-radius: 9px; background: var(--tt-hero-soft); overflow: hidden; text-overflow: ellipsis; }
 .hero-walk { display: flex; align-items: center; gap: 3px; }
 .hero-walk svg { width: 16px; height: 16px; }
 .tile { display: block; width: 100%; min-width: 0; min-height: 48px; background: var(--hub-surface); border-radius: 13px; padding: 10px 12px; }

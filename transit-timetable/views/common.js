@@ -3,7 +3,7 @@
     "use strict";
     window.TransitViews = {
         common(h) {
-            const { core, icon, sys, paint, lineText, btn, tag, stops, esc } = h;
+            const { core, icon, sys, paint, lineText, btn, tag, delay, planned, stops, esc } = h;
             const at = core.clock;
             const tone = (leg) => core.station(leg.from).sys;
             const names = (leg) => `${core.station(leg.from).name} → ${core.station(leg.to).name}`;
@@ -16,7 +16,11 @@
                 return btn("open", key, `<b>${at(row.dep).slice(3)}</b>${row.mark ? `<i>${esc(row.mark)}</i>` : ""}`, `min${cls}${open === key ? " on" : ""}`, `aria-label="${at(row.dep)} ${esc(core.eventName(row))}${row === next ? "，下一班" : ""}" aria-expanded="${open === key}"`);
             };
             const walkOf = (legs, i) => core.walk(legs[i - 1].to, legs[i].from);
+            // 班次名稱後面接誤點標籤。
+            const title = (row) => `<span class="name">${esc(core.eventName(row))}</span> ${delay(row)}`;
+            const full = (row) => `<p class="small muted">${title(row)}${planned(row)}</p>`;
             return {
+                title, full,
                 at, tone, names, route, walkOf, hourText,
                 minutes: (rows, state) => {
                     const shown = rows.find((row) => core.eventKey(row) === state.open);
@@ -35,7 +39,7 @@
                 legTabs: (legs, leg) => `<div class="row scroll">${legs.map((item, i) => btn("leg", i, `${core.SYSTEMS[tone(item)]}　${names(item)}`, `pill ${lineText(item.from)}${i === leg ? " on" : ""}`, `aria-pressed="${i === leg}"`)).join("")}</div>`,
                 arriveText: (legs, leg, trip) => leg ? `${at(trip.legs[leg - 1].arr)} 到站，步行約 ${walkOf(legs, leg)} 分（估計）` : "",
                 waitOf: (row) => h.left(row.dep) < 0 ? "已開走" : h.count(h.left(row.dep)).full,
-                detail: (row, leg) => `<div class="detail"><p class="small muted">${esc(core.eventName(row))}</p>${stops(row, leg.to)}${row.pick || row.freq ? "" : btn("rebook", core.eventKey(row), "改搭這班，後面重新接", "more")}</div>`,
+                detail: (row, leg) => `<div class="detail">${full(row)}${stops(row, leg.to)}${row.pick || row.freq ? "" : btn("rebook", core.eventKey(row), "改搭這班，後面重新接", "more")}</div>`,
                 freqCard: (group) => `<div class="card">${group.freq === "closed" ? "現在沒有營運" : `<b class="soon accent">約每 ${group.freq.min}–${group.freq.max} 分一班</b>`}<p class="small muted">文湖線官方只公布班距，沒有逐班時刻</p></div>`,
                 freqRow: (row) => `<div class="card seg ${paint(row.from)}"><b>約每 ${row.freq.min}–${row.freq.max} 分一班</b><p class="small muted">官方沒有逐班時刻，以最長班距估計</p>${stops(row, row.to)}</div>`,
                 swipe: (action, cards, index) => `<div class="swipe" data-swipe="${action}" data-i="${index}">${cards.map(([value, html]) => `<article class="ticket" data-v="${esc(value)}">${html}</article>`).join("")}</div>

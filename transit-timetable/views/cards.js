@@ -3,7 +3,7 @@
     "use strict";
     window.TransitViews.cards = function (h) {
         const { core, esc, sys, paint, lineText, btn, tag, stops, count } = h;
-        const { at, route: legName, times, walkRow, walkText, noticeBox, empty, noPlan, leaveWord, back, legTabs, arriveText, waitOf, detail, freqCard, freqRow, hourText, hourState, minutes } = window.TransitViews.common(h);
+        const { title, full, at, route: legName, times, walkRow, walkText, noticeBox, empty, noPlan, leaveWord, back, legTabs, arriveText, waitOf, detail, freqCard, freqRow, hourText, hourState, minutes } = window.TransitViews.common(h);
 
         function big(minutes, small) {
             const c = count(minutes);
@@ -24,11 +24,11 @@
                         <div class="cd-box"><span class="small">出發</span><b>${picked.legs[0].freq ? "約 " : ""}${at(picked.dep)}</b></div>
                         <div class="cd-box"><span class="small">抵達</span><b>${at(picked.arr)}</b></div></div>
                     ${legs.map((leg, i) => (i ? walkRow(walkText(legs, i)) : "")
-                        + btn("seg", i, `<span class="line">${sys(leg.from)}<b class="grow">${legName(leg)}</b><b class="nowrap">${times(picked.legs[i])}</b></span>`, `card seg ${paint(leg.from)}`)).join("")}
+                        + btn("seg", i, `<span class="line">${sys(leg.from)}<b class="grow">${legName(leg)}</b>${h.delay(picked.legs[i])}<b class="nowrap">${times(picked.legs[i])}</b></span>`, `card seg ${paint(leg.from)}`)).join("")}
                     <div class="actions">${h.bell(picked.dep, picked)}</div>
                 </div><div>
                     <h2 class="sub">其他班次</h2>
-                    ${trips.slice(0, more ? 6 : 2).map((trip) => btn("trip", trip.dep, `<span class="line"><b class="accent nowrap">${count(h.left(trip.dep)).full}</b><span class="grow">${at(trip.dep)} 出發</span><span class="muted nowrap">${at(trip.arr)} 到</span></span>`, `card${trip.dep === picked.dep ? " on" : ""}`, `aria-pressed="${trip.dep === picked.dep}"`)).join("")}
+                    ${trips.slice(0, more ? 6 : 2).map((trip) => btn("trip", trip.id, `<span class="line"><b class="accent nowrap">${count(h.left(trip.dep)).full}</b><span class="grow">${at(trip.dep)} 出發</span><span class="muted nowrap">${at(trip.arr)} 到</span></span>`, `card${trip.dep === picked.dep ? " on" : ""}`, `aria-pressed="${trip.dep === picked.dep}"`)).join("")}
                     ${trips.length > 2 ? btn("more", "", more ? "收起" : "看更多班次", "more") : ""}
                 </div></div>`;
             },
@@ -41,7 +41,7 @@
                         <div class="cd-box"><span class="small">到目的地</span><b>${at(chosen.end)}</b><span class="small ${ok ? "good" : "bad"}">${h.lateText(chosen.late)}</span></div></div>
                     ${walkRow(`步行 ${before} 分到車站`)}
                     ${legs.map((leg, i) => (i ? walkRow(walkText(legs, i), h.wait(legs, chosen, i)) : "")
-                        + `<div class="card seg ${paint(leg.from)}"><span class="line">${sys(leg.from)}<b class="grow">${legName(leg)}</b><b class="nowrap">${times(chosen.legs[i])}</b></span></div>`).join("")}
+                        + `<div class="card seg ${paint(leg.from)}"><span class="line">${sys(leg.from)}<b class="grow">${legName(leg)}</b>${h.delay(chosen.legs[i])}<b class="nowrap">${times(chosen.legs[i])}</b></span></div>`).join("")}
                     ${walkRow(`步行 ${after} 分到目的地`)}
                     <div class="actions">${h.bell(chosen.leave, chosen)}</div>
                     ${result.options.length > 1 ? `<h2 class="sub">其他選擇</h2>` : ""}
@@ -53,7 +53,7 @@
                     if (row.freq) return freqRow(row);
                     const key = core.eventKey(row);
                     const shown = open === key;
-                    return `<div class="card seg ${paint(legs[leg].from)}">${btn("open", key, `<span class="line"><b class="time">${at(row.dep)}</b><span class="muted nowrap">→ ${at(row.arr)}</span><span class="grow pick">${row.pick ? "接好的這班" : ""}</span>${row.margin ? tag(row.margin) : `<b class="nowrap">${waitOf(row)}</b>`}</span>`, "fill", `aria-expanded="${shown}"`)}${shown ? detail(row, legs[leg]) : ""}</div>`;
+                    return `<div class="card seg ${paint(legs[leg].from)}">${btn("open", key, `<span class="line"><b class="time">${at(row.dep)}</b><span class="muted nowrap">→ ${at(row.arr)}</span><span class="grow pick">${row.pick ? "接好的這班" : ""}</span>${h.delay(row)}${row.margin ? tag(row.margin) : `<b class="nowrap">${waitOf(row)}</b>`}</span>`, "fill", `aria-expanded="${shown}"`)}${shown ? detail(row, legs[leg]) : ""}</div>`;
                 }).join("")}</div>`;
             },
 
@@ -63,7 +63,7 @@
                     ${group.rows.map((row, i) => {
                         const key = core.eventKey(row);
                         const shown = open === key;
-                        return `<div class="card seg ${paint(station.id)}">${btn("open", key, `<span class="line"><b class="accent nowrap wait${i ? "" : " soon"}">${count(h.left(row.dep)).full}</b><span class="grow">${esc(core.eventName(row))}</span><span class="muted nowrap">${at(row.dep)}</span></span>`, "fill", `aria-expanded="${shown}"`)}${shown ? stops(row) : ""}</div>`;
+                        return `<div class="card seg ${paint(station.id)}">${btn("open", key, `<span class="line"><b class="accent nowrap wait${i ? "" : " soon"}">${count(h.left(row.dep)).full}</b><span class="grow">${title(row)}</span><span class="muted nowrap">${at(row.dep)}</span></span>`, "fill", `aria-expanded="${shown}"`)}${shown ? (h.planned(row) ? full(row) : "") + stops(row) : ""}</div>`;
                     }).join("")}
                     ${!group.freq && !group.rows.length ? `<div class="card muted">查不到接下來的班次</div>` : ""}</section>`).join("")}</div>
                     ${groups.some((group) => group.rows.length > 2) ? btn("more", "", more ? "收起" : "每個方向看 12 班", "more") : ""}`;

@@ -1,4 +1,4 @@
-const CACHE = "transit-timetable-29ac0ecbf6";
+const CACHE = "transit-timetable-625f8cd424";
 const FILES = ["./", "app.js", "core.js", "help.html", "hub/datefield.css", "hub/datefield.js", "hub/menu.css", "hub/menu.js", "hub/scrollbar.css", "hub/scrollbar.js", "hub/styles.css", "hub/theme.css", "hub/theme.js", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "manifest.webmanifest", "metro-data.js", "styles.css", "tra-data.js", "version.js", "views/cards.js", "views/common.js", "views/dashboard.js", "views/glance.js", "views/ticket.js", "views/timeline.js"];
 
 self.addEventListener("install", (event) => {

@@ -126,6 +126,68 @@
         }).catch(() => { traFailed = true; render(); });      // 沒有伺服器就用內建的，畫面下方會標示
     }
 
+    /* 台鐵即時誤點：工具中心版問本機服務，網站版問個人 Netlify 的轉接服務（relay/）。先顯示時刻表，查到再補上；有人在看才查，免費額度有限。 */
+    const LIVE_URL = standalone ? "https://live--jfet-transit-live.netlify.app/api/transit/live" : "/api/transit/live";
+    const LIVE_EVERY = 115000;
+    const LIVE_KEEP = 6 * 60000;       // 資料時間超過這麼久就不用，改標延誤未知
+    const IDLE = 10 * 60000;
+    const live = { asked: 0, at: 0, state: "", error: "" };      // state：""還沒查、asking、ok、fail、idle
+    let touched = Date.now();
+
+    function wantLive() {
+        if (document.hidden || live.busy) return;
+        if (Date.now() - touched > IDLE) { if (live.state !== "ok") live.state = "idle"; return; }
+        if (Date.now() - live.asked < LIVE_EVERY) return;
+        live.asked = Date.now();
+        live.busy = true;
+        if (live.state !== "ok") live.state = "asking";
+        const done = (result) => {
+            live.busy = false;
+            const at = Date.parse(result?.updatedAt);
+            if (at && result.trains && Date.now() - at < LIVE_KEEP) {
+                const { date, min } = core.taipei(at);
+                live.at = at;
+                live.state = "ok";
+                core.setTraLive({ date, min, trains: result.trains });
+            } else if (live.state !== "ok") {
+                live.state = "fail";
+                live.error = result?.error || "";
+            }
+            render();
+        };
+        fetch(LIVE_URL, { signal: AbortSignal.timeout(40000) }).then((response) => response.json()).then(done).catch(() => done(null));
+    }
+
+    function expireLive() {
+        if (live.state !== "ok" || Date.now() - live.at < LIVE_KEEP) return;
+        live.state = Date.now() - touched > IDLE ? "idle" : "fail";
+        live.error = "";
+        core.setTraLive(null);
+    }
+
+    let seenNow = 0;      // 以畫面基準日計的現在，抵達規劃與跨午夜的分段檢視和 clock.min 不同
+
+    /** 台鐵班次的誤點標籤。沒有即時資料時不寫準點；很久以後才發車的不標。 */
+    function delay(event) {
+        if (!event || !event.train) return "";
+        const mark = (level, text) => `<span class="tag delay t${level}">${text}</span>`;
+        if (event.live) return event.delay ? mark(0, `晚 ${event.delay} 分`) : mark(3, "準點");
+        const wait = event.train.stops[0][2] + event.shift - seenNow;
+        if (wait > 180 || seenNow - (event.train.stops.at(-1)[1] + event.shift) > 60) return "";
+        if (live.state === "asking") return mark(4, "誤點查詢中");
+        return mark(4, wait > 0 && live.state === "ok" ? "未發車" : "延誤未知");
+    }
+
+    /** 晚點的車，展開時說明表定時間。 */
+    const planned = (event) => event.live && event.delay && !event.gone ? `　表定 ${core.clock(event.sched)}，預估 ${core.clock(event.dep)}，誤點可能縮短，請提早到` : "";
+
+    function liveText() {
+        if (live.state === "ok") return `台鐵誤點 ${core.clock(core.taipei(live.at).min)} 更新，時間已加上誤點`;
+        if (live.state === "asking") return "台鐵誤點查詢中";
+        if (live.state === "idle") return "台鐵誤點暫停更新，點一下畫面繼續";
+        return live.state === "fail" ? `台鐵延誤未知${live.error ? `（${esc(live.error)}）` : ""}` : "";
+    }
+
     /* 網站版：GitHub 每天清晨更新 transit-data/tra.json。先用上次存的，再抓新的；抓不到就繼續用手上最新的。 */
     const BOOK_URL = "../transit-data/tra.json";
     const BOOK_CACHE = "transit-tra-data";
@@ -193,12 +255,14 @@
 
     let shown = null;      // 畫面上正在看的那趟，給提醒與行事曆用
     const helpers = {
-        core, esc, icon, sys, paint, lineText, btn, tag, stops, count, left, lateText, dayWord,
+        core, esc, icon, sys, paint, lineText, btn, tag, delay, planned, stops, count, left, lateText, dayWord,
         noTrip: (legs) => legs.some((leg) => core.station(leg.from).sys === "tr") && !core.traKnown(clock.date)
             ? "沒有台鐵今天的時刻表，查不到這條路線" : "一天內都沒有接得上的班次，請檢查路線的轉乘站",
         wait: (legs, trip, i) => trip.legs[i].freq ? "" : tag(core.margin(trip.legs[i].dep - trip.legs[i - 1].arr, core.walk(legs[i - 1].to, legs[i].from))),
         bell(minute, trip) {
-            shown = { minute, trip };
+            // 誤點可能縮短，提醒用表定時間算，免得太晚出門。
+            const first = trip.legs[0];
+            shown = { minute: minute - (first.dep - (first.sched ?? first.dep)), trip };
             const on = data.reminder;
             return btn("bell", "", on ? `提醒已設 ${core.clock(core.taipei(on.at).min)}` : "設出門提醒", `outline${on ? " on" : ""}`, 'aria-haspopup="menu"');
         }
@@ -232,8 +296,8 @@
     function nextView() {
         const legs = currentLegs();
         const trips = core.trips(legs, clock.date, clock.min, clock.min + core.DAY, 6);
-        const picked = trips.find((trip) => trip.dep === ui.trip) || trips[0];
-        if (!picked || ui.trip !== picked.dep) ui.trip = null;
+        const picked = trips.find((trip) => trip.id === ui.trip) || trips[0];
+        if (!picked || ui.trip !== picked.id) ui.trip = null;
         ui.current = picked;
         const gap = trips.length ? left(trips[0].dep) : 0;
         const notice = gap > 90 ? `接下來 ${core.duration(gap)}沒有車，下一班是${trips[0].dep >= core.DAY ? "明天" : "今天"} ${core.clock(trips[0].dep)}` : "";
@@ -253,6 +317,7 @@
         const legs = currentLegs();
         const { date, time } = ui.plan;
         const now = clock.min - core.dayDiff(clock.date, date) * core.DAY;
+        seenNow = now;
         const result = core.plan(legs, { date, time, before: data.before, after: data.after, now });
         const chosen = result.options[Math.min(ui.plan.option ?? result.best, result.options.length - 1)];
         ui.planResult = result;
@@ -268,8 +333,10 @@
     const heldNow = () => clock.min - core.dayDiff(clock.date, ui.held.base) * core.DAY;
 
     function segmentView() {
-        const { legs, base, trip } = ui.held;
+        const { legs, base } = ui.held;
+        const trip = ui.held.trip = core.refresh(legs, base, ui.held.trip);
         const now = heldNow();
+        seenNow = now;
         const rows = core.segment(legs, base, trip, ui.leg, Math.min(now, trip.legs[0].dep));
         ui.rows = rows;
         // 跨過午夜時基準日不同，倒數要用那一天的「現在」。
@@ -343,8 +410,22 @@
     /** 現在看的是哪一天的班次。 */
     const viewDate = () => ui.page === "table" ? tableDay(boardStation()).chosen.date : ui.page === "route" && ui.tab === "plan" ? ui.plan.date : clock.date;
 
+    /** 目前畫面看得到今天的台鐵班次，才需要誤點。整天時刻表只列表定時間。 */
+    function usesLive() {
+        const traRoute = (route) => usesTra(route.legs);
+        if (ui.page === "table") return false;
+        if (ui.page === "board") return core.station(boardStation())?.sys === "tr";
+        if (ui.page === "segment" && ui.held) return usesTra(ui.held.legs);
+        if (!currentLegs()) return false;
+        if (ui.tab === "plan") return usesTra(currentLegs()) && core.dayDiff(ui.plan.date, clock.date) === 0;
+        return usesTra(currentLegs()) || Boolean(view.ownRoutes) && (data.routes.some(traRoute) || data.favs.some((id) => core.station(id).sys === "tr"));
+    }
+
     function footText(tra) {
-        const parts = [`時刻表推算・延誤未知　${core.clock(ui.updated.min)} 更新`];
+        const now = `${core.clock(ui.updated.min)} 更新`;
+        const wide = usesLive();
+        const parts = [wide ? `捷運依時刻表推算・延誤未知　${now}` : `時刻表推算・延誤未知　${now}`];
+        if (wide && liveText()) parts.push(liveText());
         if (tra) {
             const source = core.traSource(viewDate());
             const day = (text) => dayText(String(text).slice(0, 10));
@@ -361,7 +442,10 @@
     function render() {
         clock = core.taipei();
         ui.updated = clock;
+        seenNow = clock.min;
         shown = null;
+        expireLive();
+        if (usesLive()) wantLive();
         const box = $("view");
         const scrolls = [...box.querySelectorAll(".scroll")].map((node) => node.scrollLeft);
         const focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement : null;
@@ -710,7 +794,7 @@
         fav: (v) => { data.favs = data.favs.includes(v) ? data.favs.filter((id) => id !== v) : [...data.favs, v]; data.last = v; save(); render(); },
         go: (v) => { data.last = v; save(); go("board"); },
         find: () => openPicker({ title: "找車站", onPick: (id) => { actions.station(id); } }),
-        refresh: () => { asked.clear(); loadBook(true); render(); },
+        refresh: () => { asked.clear(); live.asked = 0; loadBook(true); render(); },
         settings: () => { message = ""; drawSettings(); $("settings").showModal(); },
         close: (_, node) => node.closest("dialog").close(),
         system: (v) => { picking.sys = v; drawPicker(); },
@@ -867,6 +951,15 @@
         const now = core.taipei();
         if (now.min !== clock.min || now.date !== clock.date) render();
     }, 1000);
+
+    // 十分鐘沒人碰就停止查誤點，一碰到畫面馬上接著查。
+    for (const name of ["pointerdown", "keydown", "wheel", "touchmove", "visibilitychange"]) {
+        document.addEventListener(name, () => {
+            const slept = Date.now() - touched > IDLE;
+            touched = Date.now();
+            if (slept && !document.hidden) setTimeout(render);
+        }, { passive: true });
+    }
 
     window.addEventListener("toolshub:themechange", applyLayout);
     fitKeyboard();
