@@ -108,7 +108,8 @@
     /* ---------- 台鐵當天資料 ---------- */
     const asked = new Map();
 
-    const standalone = document.documentElement.hasAttribute("data-standalone");      // 打包版沒有伺服器，只用內建的
+    const standalone = document.documentElement.hasAttribute("data-standalone");      // 打包版沒有伺服器，改讀每天更新的合併檔
+    let traFailed = false;      // 工具中心版：這次問伺服器沒有成功
 
     function wantTra(date) {
         if (standalone) return;
@@ -116,11 +117,55 @@
         if (Date.now() - last < 30 * 60000) return;
         asked.set(date, Date.now());
         fetch(`/api/transit/tra?date=${date}`).then((response) => response.ok ? response.json() : null).then((result) => {
+            traFailed = !result;
             if (result && Array.isArray(result.trains)) {
                 core.setTraDay(result);
                 render();
             }
-        }).catch(() => {});      // 沒有伺服器就用內建的，畫面下方會標示
+            else render();
+        }).catch(() => { traFailed = true; render(); });      // 沒有伺服器就用內建的，畫面下方會標示
+    }
+
+    /* 網站版：GitHub 每天清晨更新 transit-data/tra.json。先用上次存的，再抓新的；抓不到就繼續用手上最新的。 */
+    const BOOK_URL = "../transit-data/tra.json";
+    const BOOK_CACHE = "transit-tra-data";
+    let bookAt = 0;
+
+    async function loadBook(force) {
+        if (!standalone || !force && Date.now() - bookAt < 60 * 60000) return;
+        const first = !bookAt;
+        bookAt = Date.now();
+        const store = await window.caches?.open(BOOK_CACHE).catch(() => null);
+        try {
+            const saved = first && await store?.match(BOOK_URL);
+            if (saved && core.setTraBook(await saved.json())) render();
+        } catch { /* 存的壞了就等新的 */ }
+        try {
+            const response = await fetch(BOOK_URL, { cache: "no-cache", signal: AbortSignal.timeout(20000) });
+            if (!response.ok) throw new Error();
+            const copy = response.clone();
+            if (core.setTraBook(await response.json())) {
+                store?.put(BOOK_URL, copy).catch(() => {});
+                render();
+            }
+        } catch { bookAt = Date.now() - 50 * 60000; }      // 十分鐘後再試
+    }
+
+    /** 台鐵資料過期、快過期或很久沒更新時的說明；沒問題是空字串。date 是現在看的日期。 */
+    function traNote(date) {
+        if (core.traSource(date).kind === "live") return "";
+        const { made, last } = core.traBook();
+        const left = core.dayDiff(clock.date, last);
+        const old = core.dayDiff(made, clock.date);
+        const fix = standalone ? "請連上網路再重新整理；還是一樣就是自動更新壞了，需要處理" : "請確認電腦有連上網路，再按重新整理";
+        if (left < 0) return `台鐵時刻表過期了，只到 ${dayText(last)}，查不到台鐵班次。${fix}`;
+        if (!core.traKnown(date) && left >= 45) return `台鐵官方目前只公布到 ${dayText(last)}`;
+        if (!core.traKnown(date)) return `手上的台鐵時刻表只到 ${dayText(last)}，查不到這一天。${fix}`;
+        // 工具中心版每天向官方抓，問失敗才需要提醒。
+        if (!standalone && !traFailed) return "";
+        if (left < 14) return `台鐵時刻表只到 ${dayText(last)}，快過期了，需要更新`;
+        if (old >= 4) return `台鐵時刻表 ${old} 天沒更新，臨時改點可能不準`;
+        return "";
     }
 
     /* ---------- 畫面共用 ---------- */
@@ -150,7 +195,7 @@
     const helpers = {
         core, esc, icon, sys, paint, lineText, btn, tag, stops, count, left, lateText, dayWord,
         noTrip: (legs) => legs.some((leg) => core.station(leg.from).sys === "tr") && !core.traKnown(clock.date)
-            ? "沒有台鐵這幾天的時刻表，暫時查不到這條路線" : "一天內都沒有接得上的班次，請檢查路線的轉乘站",
+            ? "沒有台鐵今天的時刻表，查不到這條路線" : "一天內都沒有接得上的班次，請檢查路線的轉乘站",
         wait: (legs, trip, i) => trip.legs[i].freq ? "" : tag(core.margin(trip.legs[i].dep - trip.legs[i - 1].arr, core.walk(legs[i - 1].to, legs[i].from))),
         bell(minute, trip) {
             shown = { minute, trip };
@@ -215,7 +260,6 @@
         if (core.dayDiff(clock.date, date) < 0) notes.push("這一天已經過了，請選今天以後的日期");
         else if (result.status === "late") notes.push(`${core.clock(time)} 前到不了，最快 ${core.clock(result.options[0].end)} 到`);
         else if (result.status === "night") notes.push(`${core.clock(time)} 前後沒有剛好的車，以下是最接近的班次`);
-        if (usesTra(legs) && !core.traKnown(date)) notes.push(`台鐵時刻表目前只公布到 ${dayText(core.traSource(date).last)}`);
         if (!core.calendarKnown(date)) notes.push(`${date.slice(0, 4)} 年的國定假日還沒公布，只依週末判斷假日`);
         return view.plan({ legs, result, chosen, before: data.before, after: data.after, name: esc(routeName(currentRoute(), legs)), notice: notes.map((text) => `<p class="notice">${text}</p>`).join("") });
     }
@@ -256,7 +300,9 @@
         const s = id && core.station(id);
         const head = stationHead(id);
         if (!s) return head;
-        return head + view.board({ groups: core.board(id, clock.date, clock.min, ui.more ? 12 : view.boardRows || 3), open: ui.open, more: ui.more, station: s, card: ui.card });
+        const groups = core.board(id, clock.date, clock.min, ui.more ? 12 : view.boardRows || 3);
+        if (!groups.length) return `${head}<p class="empty">${s.sys === "tr" && !core.traKnown(clock.date) ? "沒有今天的台鐵時刻表" : "查不到從這一站開出的班次"}</p>`;
+        return head + view.board({ groups, open: ui.open, more: ui.more, station: s, card: ui.card });
     }
 
     /* ---------- 整天時刻表 ---------- */
@@ -282,7 +328,7 @@
             return `${top}<p class="small muted center">文湖線官方只公布班距，沒有逐班時刻；兩個方向相同</p><div class="bands">${t.bands.map(([start, end, min, max]) => `<div class="thin line${now !== null && now >= start && now < end ? " now" : ""}"><b class="time grow">${core.clock(start)} – ${core.clock(end)}</b><span>約每 ${min === max ? min : `${min}–${max}`} 分一班</span></div>`).join("")}</div>`;
         }
         const unknown = core.station(id).sys === "tr" && !core.traKnown(chosen.date);
-        if (!t.count) return `${top}<p class="empty">${unknown ? `台鐵時刻表目前只公布到 ${dayText(core.traSource(chosen.date).last)}` : "這一天沒有從這一站開出的班次"}</p>`;
+        if (!t.count) return `${top}<p class="empty">${unknown ? "沒有這一天的台鐵時刻表" : "這一天沒有從這一站開出的班次"}</p>`;
         const rows = t.hours.flatMap((item) => item.rows);
         const next = now === null ? null : rows.find((row) => row.dep >= now) || null;
         // 儀表板與車票一次看一個小時：選過的優先，其次是下一班那個小時，不是今天的表就看現在這個鐘點。
@@ -294,13 +340,16 @@
     }
 
     /* ---------- 畫出來 ---------- */
+    /** 現在看的是哪一天的班次。 */
+    const viewDate = () => ui.page === "table" ? tableDay(boardStation()).chosen.date : ui.page === "route" && ui.tab === "plan" ? ui.plan.date : clock.date;
+
     function footText(tra) {
         const parts = [`時刻表推算・延誤未知　${core.clock(ui.updated.min)} 更新`];
         if (tra) {
-            const source = core.traSource(ui.page === "table" ? tableDay(boardStation()).chosen.date : ui.page === "route" && ui.tab === "plan" ? ui.plan.date : clock.date);
+            const source = core.traSource(viewDate());
             const day = (text) => dayText(String(text).slice(0, 10));
             if (source.kind === "live") parts.push(source.stale ? `台鐵是舊資料，${day(source.fetchedAt)} 下載` : "台鐵官方當日時刻表");
-            if (source.kind === "built-in") parts.push(`台鐵用內建時刻表，${day(source.made)} 產生`);
+            if (source.kind === "built-in") parts.push(source.daily ? `台鐵時刻表 ${day(source.made)} 更新` : `台鐵用內建時刻表，${day(source.made)} 產生`);
         }
         if (saveFailed) parts.push("這個瀏覽器不能儲存，關掉後設定會不見");
         if (broken) parts.push("存在這台裝置的資料壞了，這次的修改不會儲存");
@@ -350,6 +399,11 @@
             if (ui.page === "route" && ui.tab === "plan") wantTra(ui.plan.date);
             else if (clock.min > 1200) wantTra(core.addDays(clock.date, 1));
         }
+        // 儀表板的下一班頁也列其他路線與收藏站，裡面有台鐵就要一起看。
+        const listed = view.ownRoutes && ui.page === "route" && ui.tab === "next" && (data.favs.some((id) => core.station(id).sys === "tr") || data.routes.some((route) => usesTra(route.legs)));
+        const note = tra || listed ? traNote(viewDate()) : "";
+        $("tra-note").hidden = !note;
+        if ($("tra-note").textContent !== note) $("tra-note").textContent = note;
         $("foot").innerHTML = footText(tra);
         box.querySelectorAll(".swipe").forEach(bindSwipe);
         const rows = box.querySelectorAll(".scroll");
@@ -656,7 +710,7 @@
         fav: (v) => { data.favs = data.favs.includes(v) ? data.favs.filter((id) => id !== v) : [...data.favs, v]; data.last = v; save(); render(); },
         go: (v) => { data.last = v; save(); go("board"); },
         find: () => openPicker({ title: "找車站", onPick: (id) => { actions.station(id); } }),
-        refresh: () => { asked.clear(); render(); },
+        refresh: () => { asked.clear(); loadBook(true); render(); },
         settings: () => { message = ""; drawSettings(); $("settings").showModal(); },
         close: (_, node) => node.closest("dialog").close(),
         system: (v) => { picking.sys = v; drawPicker(); },
@@ -758,6 +812,7 @@
     }
 
     async function checkUpdate() {
+        loadBook();
         applyUpdate();
         try {
             if (standalone) {

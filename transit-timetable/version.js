@@ -1,2 +1,2 @@
 // 版本序。每次改動都要加一號：開著的頁面每 5 分鐘讀一次這個檔案，不同就自動換新版。
-window.TransitVersion = "v2026.12.29.05";
+window.TransitVersion = "v2026.12.29.06";

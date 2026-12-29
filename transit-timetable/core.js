@@ -135,20 +135,33 @@
     const liveTra = new Map();       // 日期 → 伺服器給的當天資料
     const traCache = new Map();
     const builtIn = new Map();
+    // 目前用的 60 天合併檔：先用內建的，網站版抓到每天更新的 tra.json 就換掉。
+    let book = { made: tra.made, dates: tra.dates, trains: tra.trains, codes: tra.stations.map((row) => row[0]) };
+
+    /** 換上比較新的合併檔（格式見 tra_book.py）；看不懂或比較舊就不換，回傳有沒有換。 */
+    function setTraBook(data) {
+        const good = data && /^\d{4}-\d\d-\d\d$/.test(data.made) && Array.isArray(data.dates) && data.dates.length && Array.isArray(data.trains) && data.trains.length && Array.isArray(data.codes);
+        if (!good || data.made < book.made || data.made === book.made && book.daily) return false;
+        book = { made: data.made, dates: data.dates, trains: data.trains, codes: data.codes, daily: true };
+        builtIn.clear();
+        traCache.clear();
+        return true;
+    }
 
     function decodeBuiltIn(iso) {
-        const at = tra.dates.indexOf(iso);
+        const at = book.dates.indexOf(iso);
         if (at < 0) return null;
         if (!builtIn.has(iso)) {
             const list = [];
-            for (const [no, cls, dir, flat, bits] of tra.trains) {
+            for (const [no, cls, dir, flat, bits] of book.trains) {
                 if (!(BigInt(`0x${bits}`) >> BigInt(at) & 1n)) continue;
                 const stops = [];
                 let last = 0;
                 for (let i = 0; i < flat.length; i += 3) {
                     const arr = last + flat[i + 1];
                     last = arr + flat[i + 2];
-                    stops.push([`T${tra.stations[flat[i]][0]}`, arr, last]);
+                    const id = `T${book.codes[flat[i]]}`;
+                    if (stations.has(id)) stops.push([id, arr, last]);
                 }
                 list.push({ no, cls, dir, stops });
             }
@@ -184,9 +197,11 @@
         return traCache.get(iso);
     }
 
-    const traKnown = (iso) => liveTra.has(iso) || tra.dates.includes(iso);
+    const traKnown = (iso) => liveTra.has(iso) || book.dates.includes(iso);
     /** 台鐵這一天的資料來源，給畫面標示用。 */
-    const traSource = (iso) => liveTra.has(iso) ? { kind: "live", ...liveTra.get(iso) } : traKnown(iso) ? { kind: "built-in", made: tra.made } : { kind: "none", last: tra.dates[tra.dates.length - 1] };
+    const traSource = (iso) => liveTra.has(iso) ? { kind: "live", ...liveTra.get(iso) } : traKnown(iso) ? { kind: "built-in", made: book.made, daily: Boolean(book.daily) } : { kind: "none", last: book.dates.at(-1) };
+    /** 合併檔是哪天做的、到哪一天為止，給過期提醒用。 */
+    const traBook = () => ({ made: book.made, last: book.dates.at(-1), daily: Boolean(book.daily) });
 
     /* ---------- 班次 ---------- */
     const dayCache = new Map();
@@ -510,6 +525,6 @@
         DAY, SYSTEMS, MAX_LEGS, taipei, addDays, dayDiff, weekday, dayMask, calendarKnown, nextWorkday, clock, duration,
         stations, station, label, search, reachable, transfers, walk, ride, pathBetween, departures, dayDepartures, stopsOf,
         isFrequency, headway, validLeg, validRoute, reverse, trips, rebook, segment, margin, plan, board, table, dayChoices, serviceDay, eventName, eventKey,
-        setTraDay, traKnown, traSource
+        setTraDay, setTraBook, traBook, traKnown, traSource
     };
 }));
